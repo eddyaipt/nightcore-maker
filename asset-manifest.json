@@ -1,0 +1,18 @@
+{
+  "available": [
+    "/images/booth-hands.png",
+    "/images/cable-hands.png",
+    "/images/headphones-night.png",
+    "/images/speaker-close.png",
+    "/images/vision-manifest.json",
+    "/images/entities/songs-a-month.svg",
+    "/images/entities/songs-in-one-batch.svg",
+    "/images/entities/longest-file.svg",
+    "/images/entities/saved-setups.svg",
+    "/images/entities/treble-lift.svg",
+    "/images/entities/songs-per-month.svg",
+    "/images/entities/songs-per-batch.svg",
+    "/images/entities/max-file-minutes.svg"
+  ],
+  "missing": []
+}

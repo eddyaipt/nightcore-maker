@@ -1,0 +1,180 @@
+{
+  "title": "Nightcore Maker checkout",
+  "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio, then pay for the monthly or yearly period you choose.",
+  "h1": "Checkout",
+  "heroText": "These plans are for people who make nightcore often enough to want a paid plan. The working tool stays on [Make a nightcore from your song](/).",
+  "ctas": [
+    {
+      "label": "Pay monthly for Plus",
+      "href": "/checkout/",
+      "primary": true,
+      "action": "checkout",
+      "product": "plus",
+      "provider": "stripe"
+    },
+    {
+      "label": "Pay yearly for Plus",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "plus_yearly",
+      "provider": "stripe"
+    },
+    {
+      "label": "Pay monthly for Studio",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
+    },
+    {
+      "label": "Pay yearly for Studio",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio_yearly",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "The toggle opens on monthly. Each card shows the amount charged today.",
+      "items": [
+        {
+          "title": "Plus",
+          "body": "$6.99 a month. For someone who makes nightcore through the month."
+        },
+        {
+          "title": "Plus yearly",
+          "body": "$5.75 a month, save 17.7%, billed $69 yearly."
+        },
+        {
+          "title": "Studio",
+          "body": "$12.99 a month. For someone who prepares many songs in one sitting."
+        },
+        {
+          "title": "Studio yearly",
+          "body": "$10.75 a month, save 17.2%, billed $129 yearly."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What differs",
+      "body": "These rows are the limits that differ. A yearly view uses the column of its monthly plan.",
+      "table": {
+        "caption": "Plus and Studio limits",
+        "columns": [
+          "Limit",
+          "Plus",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Songs per month",
+              "60",
+              "200"
+            ],
+            "status": "working",
+            "recordKey": "songs-per-month",
+            "observedAt": "2026-11-29"
+          },
+          {
+            "cells": [
+              "Songs per batch",
+              "1",
+              "20"
+            ],
+            "status": "working",
+            "recordKey": "songs-per-batch",
+            "observedAt": "2026-11-29"
+          },
+          {
+            "cells": [
+              "Max file minutes",
+              "20",
+              "30"
+            ],
+            "status": "working",
+            "recordKey": "max-file-minutes",
+            "observedAt": "2026-11-29"
+          },
+          {
+            "cells": [
+              "Saved setups",
+              "20",
+              "100"
+            ],
+            "status": "working",
+            "recordKey": "saved-setups",
+            "observedAt": "2026-11-29"
+          }
+        ],
+        "lastCheckedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "trust",
+      "title": "Before you pay",
+      "body": "Secure checkout. Cancel anytime."
+    }
+  ],
+  "faq": [
+    {
+      "question": "When will I be charged again?",
+      "answer": "The first charge happens when you confirm a plan. Later charges fall on the same calendar point each month or each year, matching the period you chose."
+    },
+    {
+      "question": "How do I cancel a plan?",
+      "answer": "Open your [account](/account/) and end renewal there, before the next charge. The period already paid for runs to its end."
+    },
+    {
+      "question": "Can I get a refund?",
+      "answer": "A wrong charge, or a paid download that did not arrive, can be reviewed. Use the [contact page](/contact/) and include the plan name, the charge date, and what you expected. Where the law requires money back, that right still stands. Details are on the [refunds](/refund/) page."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Nightcore Maker checkout",
+        "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio, then pay for the monthly or yearly period you choose.",
+        "url": "https://site.example/checkout/"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "When will I be charged again?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The first charge happens when you confirm a plan. Later charges fall on the same calendar point each month or each year, matching the period you chose."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I cancel a plan?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open your account and end renewal there, before the next charge. The period already paid for runs to its end."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I get a refund?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A wrong charge, or a paid download that did not arrive, can be reviewed. Use the contact page and include the plan name, the charge date, and what you expected. Where the law requires money back, that right still stands. Details are on the refunds page."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "title": "Nightcore Maker contact",
+  "description": "Write to the owner through the form on this page. Include the result you expected, or the plan name and charge date for a billing question.",
+  "h1": "Contact",
+  "heroText": "Use the form on this page to write to the owner. The form keeps the message for the owner. Include an address where a reply can reach you.",
+  "ctas": [
+    {
+      "label": "See plan names",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-to-write",
+      "title": "What to write",
+      "body": "One message, one subject, so it can be acted on. There is no stated reply window.",
+      "items": [
+        {
+          "title": "A wrong result",
+          "body": "Include the input you gave and the result you expected, plus the result you actually got."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Name the job you wanted done. The tool lives on [Make a nightcore from your song](/)."
+        },
+        {
+          "title": "A plan or a charge",
+          "body": "Include the plan name, the charge date, and whether you mean a renewal, a switch, or a review. Plan names are on [pricing](/pricing/). Reviews are explained on [refunds](/refund/)."
+        },
+        {
+          "title": "Privacy or deletion",
+          "body": "Say whether you want a copy of account data or deletion, and include the address on the account. What is stored is on the [privacy](/privacy/) page."
+        }
+      ]
+    },
+    {
+      "id": "what-we-cannot-help",
+      "title": "What we cannot help with",
+      "body": "Some requests cannot be completed from this form, even with a clear message.",
+      "items": [
+        {
+          "title": "Rights you do not have",
+          "body": "We cannot give you the right to use a song you do not already have the right to use."
+        },
+        {
+          "title": "Audio from another site",
+          "body": "We cannot fetch a track from a video site or a streaming service."
+        },
+        {
+          "title": "A charge we cannot match",
+          "body": "A billing note without the plan name and the charge date cannot be matched to a payment."
+        }
+      ]
+    },
+    {
+      "id": "a-reply",
+      "title": "A reply",
+      "body": "A reply, when one is sent, goes to the address you put in the message.",
+      "items": [
+        {
+          "title": "What not to omit",
+          "body": "Without an address in the message, the owner can read it and still have nowhere to answer."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Nightcore Maker contact",
+    "description": "Write to the owner through the form on this page. Include the result you expected, or the plan name and charge date for a billing question.",
+    "url": "https://site.example/contact/"
+  }
+}

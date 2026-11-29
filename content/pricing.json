@@ -1,0 +1,207 @@
+{
+  "title": "Nightcore Maker pricing",
+  "description": "Plans for people who remake songs or finish several at once. Monthly opens first. The browser path stays free to try.",
+  "h1": "Nightcore Maker pricing",
+  "heroText": "Plans for people who remake songs and want the same ratios back, or who finish several songs in one sitting.",
+  "ctas": [
+    {
+      "label": "Get Plus",
+      "href": "/checkout/",
+      "primary": true,
+      "action": "checkout",
+      "product": "plus",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Plus yearly",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "plus-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Studio",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Studio yearly",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio-annual",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Monthly opens first. Yearly shows a lower monthly figure, with the yearly bill beside it.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "$0. For a song you want as nightcore now. [Make a nightcore](/) on this site, with nothing spoken after the music."
+        },
+        {
+          "title": "Plus",
+          "body": "$6.99 a month. Most popular. For someone who remakes songs and wants the same ratios back, with saved setups and a light treble lift."
+        },
+        {
+          "title": "Plus",
+          "body": "$5.75 a month, save 18%, billed $69 yearly. Yearly payment for people who remake songs often."
+        },
+        {
+          "title": "Studio",
+          "body": "$12.99 a month. For someone finishing several songs in one sitting, with a batch in that sitting."
+        },
+        {
+          "title": "Studio",
+          "body": "$10.75 a month, save 17%, billed $129 yearly. One yearly payment when a sitting holds several songs."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What changes",
+      "body": "These limits are the differences between the plans.",
+      "table": {
+        "caption": "Plan limits",
+        "columns": [
+          "Limit",
+          "Free",
+          "Plus",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Songs a month",
+              "30",
+              "60",
+              "200"
+            ],
+            "recordKey": "songs-a-month",
+            "observedAt": "2026-11-29T13:28:10.202Z"
+          },
+          {
+            "cells": [
+              "Songs in one batch",
+              "1",
+              "1",
+              "20"
+            ],
+            "recordKey": "songs-in-one-batch",
+            "observedAt": "2026-11-29T13:28:10.202Z"
+          },
+          {
+            "cells": [
+              "Longest file",
+              "15 minutes",
+              "20 minutes",
+              "30 minutes"
+            ],
+            "recordKey": "longest-file",
+            "observedAt": "2026-11-29T13:28:10.202Z"
+          },
+          {
+            "cells": [
+              "Saved setups",
+              "0",
+              "20",
+              "100"
+            ],
+            "recordKey": "saved-setups",
+            "observedAt": "2026-11-29T13:28:10.202Z"
+          },
+          {
+            "cells": [
+              "Treble lift",
+              "No",
+              "Yes",
+              "Yes"
+            ],
+            "recordKey": "treble-lift",
+            "observedAt": "2026-11-29T13:28:10.202Z"
+          }
+        ],
+        "lastCheckedAt": "2026-11-29T13:28:10.202Z"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Checkout",
+      "body": "Secure checkout. Cancel anytime."
+    }
+  ],
+  "faq": [
+    {
+      "question": "When am I charged?",
+      "answer": "You pay at checkout for the month or the year shown. The page opens on monthly. A yearly plan bills once for that year."
+    },
+    {
+      "question": "How do I stop the next renewal?",
+      "answer": "Stop the renewal and the next charge does not run. The time you already paid still runs out on its own. Write through the [contact form](/contact/) and name the plan."
+    },
+    {
+      "question": "How do refunds work?",
+      "answer": "Plans are prepaid for a month or a year. Refunds follow the hosted checkout rules on the [refund page](/refund/). Include the plan name and the charge date."
+    },
+    {
+      "question": "Does Nightcore Maker see my card number?",
+      "answer": "No. The site server does not receive the card number. Hosted checkout takes the payment."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Nightcore Maker pricing",
+        "url": "https://site.example/pricing/",
+        "description": "Plans for people who remake songs or finish several at once. Monthly opens first. The browser path stays free to try."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "When am I charged?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You pay at checkout for the month or the year shown. The page opens on monthly. A yearly plan bills once for that year."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I stop the next renewal?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Stop the renewal and the next charge does not run. The time you already paid still runs out on its own. Write through the contact form and name the plan."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do refunds work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Plans are prepaid for a month or a year. Refunds follow the hosted checkout rules on the refund page. Include the plan name and the charge date."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Nightcore Maker see my card number?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The site server does not receive the card number. Hosted checkout takes the payment."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

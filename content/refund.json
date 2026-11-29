@@ -1,0 +1,75 @@
+{
+  "title": "Nightcore Maker refunds",
+  "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
+  "h1": "Refunds",
+  "heroText": "This page says what ending a plan does, and when a charge can be reviewed.",
+  "ctas": [
+    {
+      "label": "Request a review",
+      "href": "/contact/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "cancel",
+      "title": "Cancel a plan",
+      "body": "Cancellation stops the next charge. It does not cut short the days you already paid for.",
+      "items": [
+        {
+          "title": "Where",
+          "body": "Open your [account](/account/) and end renewal there. You can do that at any point before the next charge."
+        },
+        {
+          "title": "The period you paid",
+          "body": "Songs left in the paid period stay available until that period ends."
+        },
+        {
+          "title": "Prices",
+          "body": "What each plan costs is on [Nightcore Maker pricing](/pricing/), not restated here."
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "A charge to review",
+      "body": "Nightcore Maker does not advertise a goodwill refund window. A wrong charge, or a paid download that did not arrive, can be reviewed.",
+      "items": [
+        {
+          "title": "What to include",
+          "body": "Use the [contact page](/contact/). Include the plan name, the charge date, and what you expected."
+        },
+        {
+          "title": "The law",
+          "body": "Where the law requires a refund, this page does not remove that right."
+        },
+        {
+          "title": "Not by itself a reason",
+          "body": "A finished file that matches what the plan promised is not, by itself, a reason for a review."
+        },
+        {
+          "title": "Use of the file",
+          "body": "What you may do with a file is in the [terms](/terms/)."
+        }
+      ]
+    },
+    {
+      "id": "after-you-cancel",
+      "title": "After you cancel",
+      "body": "Ending renewal does not delete the account by itself.",
+      "items": [
+        {
+          "title": "Deletion",
+          "body": "A deletion request is a separate message on the contact page, also covered in the privacy page."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Nightcore Maker refunds",
+    "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
+    "url": "https://site.example/refund/"
+  }
+}

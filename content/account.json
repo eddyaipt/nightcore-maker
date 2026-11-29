@@ -1,0 +1,61 @@
+{
+  "title": "Nightcore Maker account",
+  "description": "See your Nightcore Maker plan, songs left this month, and saved setups. Switch plans or end renewal from the account page.",
+  "h1": "Account",
+  "heroText": "Your account is where a signed-in plan and the setups you saved live after you sign in.",
+  "ctas": [
+    {
+      "label": "Make a nightcore from your song",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Change plan",
+      "href": "/checkout/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-you-see",
+      "title": "What you see",
+      "body": "The page shows the plan name, how many songs are left this month, and the setups you have saved.",
+      "items": [
+        {
+          "title": "The plan name",
+          "body": "The name matches the plan you paid for. Allowances for each plan are on [pricing](/pricing/)."
+        },
+        {
+          "title": "Songs left",
+          "body": "The figure is songs left in the current month on that plan. It is not a second allowance."
+        }
+      ]
+    },
+    {
+      "id": "what-you-can-change",
+      "title": "What you can change",
+      "body": "You can move to another plan, or end renewal, from this page.",
+      "items": [
+        {
+          "title": "Switch",
+          "body": "Choosing another plan opens [checkout](/checkout/) for that plan."
+        },
+        {
+          "title": "End renewal",
+          "body": "Ending renewal is covered on the [refunds](/refund/) page. The period already paid for runs to its end."
+        },
+        {
+          "title": "Deletion",
+          "body": "A deletion request goes through the [contact page](/contact/)."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Nightcore Maker account",
+    "description": "See your Nightcore Maker plan, songs left this month, and saved setups. Switch plans or end renewal from the account page.",
+    "url": "https://site.example/account/"
+  }
+}

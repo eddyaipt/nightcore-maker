@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-29T16:51:46.003Z",
+  "assets": {
+    "/images/booth-hands.png": {
+      "path": "/images/booth-hands.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#1a1919",
+        "#575759",
+        "#252627",
+        "#392723",
+        "#5c5d61"
+      ],
+      "contentDescription": "A hand rests on a laptop trackpad at a dark desk; the screen shows a tower wallpaper, with a mug and phone nearby.",
+      "subjectTags": [
+        "laptop",
+        "hand",
+        "desk",
+        "workspace",
+        "night"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 86,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-29T16:51:46.003Z",
+      "sourceEtag": "adcbc08e9182ef0d6f31f5eafb36e0fb"
+    },
+    "/images/cable-hands.png": {
+      "path": "/images/cable-hands.png",
+      "width": 1880,
+      "height": 1256,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#d9a795",
+        "#c6a458",
+        "#b68659",
+        "#bcb5aa",
+        "#776c61"
+      ],
+      "contentDescription": "A hand holds four color-coded audio connectors labeled RB, LF, LB, and RF, with black cables hanging down.",
+      "subjectTags": [
+        "audio cables",
+        "connectors",
+        "hand",
+        "color coding"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 84,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-29T16:51:46.003Z",
+      "sourceEtag": "3742fb7aeb1cf09fd6efdf9c0d950ebb"
+    },
+    "/images/headphones-night.png": {
+      "path": "/images/headphones-night.png",
+      "width": 1880,
+      "height": 1255,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#161614",
+        "#080706",
+        "#2a2826",
+        "#3a3635",
+        "#897c69"
+      ],
+      "contentDescription": "Silver over-ear headphones, a black Nikon lens cap, and a dark mouse rest on a black surface.",
+      "subjectTags": [
+        "headphones",
+        "lens cap",
+        "mouse",
+        "desk",
+        "audio gear"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 88,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-29T16:51:46.003Z",
+      "sourceEtag": "031850b58f810b115070d864613bf727"
+    },
+    "/images/speaker-close.png": {
+      "path": "/images/speaker-close.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#1c1b1b",
+        "#573528",
+        "#7a5547",
+        "#835949",
+        "#522a1c"
+      ],
+      "contentDescription": "Close-up of a copper-toned woven speaker cone with a brushed-metal center dome and black surround.",
+      "subjectTags": [
+        "speaker",
+        "cone",
+        "audio",
+        "texture",
+        "metal"
+      ],
+      "composition": "texture",
+      "textDensity": "none",
+      "qualityScore": 90,
+      "suitableRoles": [
+        "decorative-texture",
+        "gallery-media",
+        "section-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-29T16:51:46.003Z",
+      "sourceEtag": "bd770d0ac8f7a5241047118444c84701"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-11-29T16:51:46.003Z"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Nightcore Maker terms",
+  "description": "Terms for using Nightcore Maker. Add only a song you have the right to use. The site is independent and does not supply tracks.",
+  "h1": "Terms",
+  "heroText": "These terms cover using Nightcore Maker to make a faster, higher-pitched version of a song you already have.",
+  "ctas": [
+    {
+      "label": "Make a nightcore from your song",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "your-rights",
+      "title": "Your rights",
+      "body": "Add only a song you already have the right to use. Nightcore Maker does not supply tracks and does not clear rights for you.",
+      "items": [
+        {
+          "title": "Your file",
+          "body": "A download from this site is the full song you made here, including a wav."
+        },
+        {
+          "title": "Not a source of tracks",
+          "body": "This site does not fetch audio from a video site or a streaming service."
+        },
+        {
+          "title": "Who runs it",
+          "body": "It is an independent site run by its owner. It is not an official tool of any artist, label, or streaming service."
+        }
+      ]
+    },
+    {
+      "id": "plans-and-files",
+      "title": "Plans and files",
+      "body": "A paid plan renews until you cancel it. Prices and limits are on [Nightcore Maker pricing](/pricing/) and at [checkout](/checkout/).",
+      "items": [
+        {
+          "title": "Cancel and refunds",
+          "body": "Ending a plan, and when a charge can be reviewed, is set out on the [refunds](/refund/) page."
+        },
+        {
+          "title": "The tool",
+          "body": "The working tool is on [Make a nightcore from your song](/)."
+        }
+      ]
+    },
+    {
+      "id": "acceptable-use",
+      "title": "Acceptable use",
+      "body": "Do not use Nightcore Maker to break the law or to pass off a file as a track you do not have rights to.",
+      "items": [
+        {
+          "title": "Your account",
+          "body": "You are responsible for activity under a sign-in you control."
+        },
+        {
+          "title": "Stopping a misuse",
+          "body": "The owner may refuse a plan that is used to infringe someone else's rights."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Nightcore Maker terms",
+    "description": "Terms for using Nightcore Maker. Add only a song you have the right to use. The site is independent and does not supply tracks.",
+    "url": "https://site.example/terms/"
+  }
+}
