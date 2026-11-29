@@ -1,5 +1,5 @@
 {
-  "title": "Nightcore Maker \u2014 make a faster, higher nightcore from a song you already have",
+  "title": "Nightcore Maker — make a faster, higher nightcore from a song you already have",
   "description": "Upload a song you already have, hear a faster and higher nightcore in the browser, and download the whole file. No account for the first song.",
   "brandName": "Nightcore Maker",
   "domain": "nightcore-maker.shipsite-preview.dev",
@@ -329,10 +329,6 @@
         {
           "label": "Account",
           "href": "/account/"
-        },
-        {
-          "label": "Log in",
-          "href": "/login/"
         }
       ]
     }
@@ -804,15 +800,15 @@
           "options": [
             {
               "value": "1.15",
-              "label": "Mild 1.15\u00d7"
+              "label": "Mild 1.15×"
             },
             {
               "value": "1.25",
-              "label": "Classic 1.25\u00d7"
+              "label": "Classic 1.25×"
             },
             {
               "value": "1.40",
-              "label": "Extreme 1.40\u00d7"
+              "label": "Extreme 1.40×"
             }
           ]
         },
@@ -883,7 +879,7 @@
     "toolPromises": [
       "Turn one song the visitor already has into a faster, higher-pitched nightcore preview and a downloadable whole-song file, with speed and pitch rising together unless the visitor separates them."
     ],
-    "requiresAuth": true,
+    "requiresAuth": false,
     "requiresBilling": false
   },
   "publicSalesAllowed": false,
@@ -1151,20 +1147,12 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
-        },
-        {
-          "label": "Checkout",
-          "href": "/checkout/"
         }
       ]
     },
     {
       "title": "Account",
       "links": [
-        {
-          "label": "Log in",
-          "href": "/login/"
-        },
         {
           "label": "Account",
           "href": "/account/"

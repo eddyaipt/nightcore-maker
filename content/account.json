@@ -11,7 +11,7 @@
     },
     {
       "label": "Change plan",
-      "href": "/checkout/",
+      "href": "/pricing/",
       "primary": false
     }
   ],
@@ -38,7 +38,7 @@
       "items": [
         {
           "title": "Switch",
-          "body": "Choosing another plan opens [checkout](/checkout/) for that plan."
+          "body": "Choosing another plan opens checkout for that plan."
         },
         {
           "title": "End renewal",

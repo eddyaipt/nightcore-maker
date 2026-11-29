@@ -5,12 +5,6 @@
   "heroText": "Sign in to keep a paid plan and your saved setups on later visits.",
   "ctas": [
     {
-      "label": "Sign in with Google",
-      "href": "/account/",
-      "primary": true,
-      "action": "google_login"
-    },
-    {
       "label": "Make a nightcore from your song",
       "href": "/",
       "primary": false

@@ -3,40 +3,7 @@
   "description": "Plans for people who remake songs or finish several at once. Monthly opens first. The browser path stays free to try.",
   "h1": "Nightcore Maker pricing",
   "heroText": "Plans for people who remake songs and want the same ratios back, or who finish several songs in one sitting.",
-  "ctas": [
-    {
-      "label": "Get Plus",
-      "href": "/checkout/",
-      "primary": true,
-      "action": "checkout",
-      "product": "plus",
-      "provider": "stripe"
-    },
-    {
-      "label": "Get Plus yearly",
-      "href": "/checkout/",
-      "primary": false,
-      "action": "checkout",
-      "product": "plus-annual",
-      "provider": "stripe"
-    },
-    {
-      "label": "Get Studio",
-      "href": "/checkout/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio",
-      "provider": "stripe"
-    },
-    {
-      "label": "Get Studio yearly",
-      "href": "/checkout/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio-annual",
-      "provider": "stripe"
-    }
-  ],
+  "ctas": [],
   "sections": [
     {
       "id": "plans",

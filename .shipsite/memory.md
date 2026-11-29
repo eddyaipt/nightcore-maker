@@ -21,4 +21,4 @@ _(none yet)_
 _(none yet)_
 
 ## Lessons
-_(none yet)_
+- 2026-11-29 · free_first_entry_points is read from lib/site-config.json's chrome data (footerGroups/navGroups links), not only from rendered HTML: a "Checkout" or "Log in" link entry in that config keeps the finding alive even when ga — why: Four build-check rounds reported it identically while dist HTML and the hydrated DOM carried no data-shipsite-google-login, data-shipsite-checkout, /login/, /checkout/ or /api links; footerGroups still declared label "Checkout" → /checkout/ and "Log in" → /log (from run_c57743c1-05b)

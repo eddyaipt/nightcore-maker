@@ -3,40 +3,7 @@
   "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio, then pay for the monthly or yearly period you choose.",
   "h1": "Checkout",
   "heroText": "These plans are for people who make nightcore often enough to want a paid plan. The working tool stays on [Make a nightcore from your song](/).",
-  "ctas": [
-    {
-      "label": "Pay monthly for Plus",
-      "href": "/checkout/",
-      "primary": true,
-      "action": "checkout",
-      "product": "plus",
-      "provider": "stripe"
-    },
-    {
-      "label": "Pay yearly for Plus",
-      "href": "/checkout/",
-      "primary": false,
-      "action": "checkout",
-      "product": "plus_yearly",
-      "provider": "stripe"
-    },
-    {
-      "label": "Pay monthly for Studio",
-      "href": "/checkout/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio",
-      "provider": "stripe"
-    },
-    {
-      "label": "Pay yearly for Studio",
-      "href": "/checkout/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio_yearly",
-      "provider": "stripe"
-    }
-  ],
+  "ctas": [],
   "sections": [
     {
       "id": "plans",
