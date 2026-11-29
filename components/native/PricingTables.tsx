@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { UiStrings } from "@/lib/ui-strings";
 import {
   TIERS,
+  checkoutHref,
   money,
   monthlyEquivalent,
   stripPriceClause,
@@ -42,6 +43,9 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
           </button>
         ))}
       </div>
+      <p className="pricing__billing-note">
+        {billing === "monthly" ? ui.billedMonthly : ui.billingNoteYearly}
+      </p>
 
       <div className="plans">
         <article className="plan plan--free">
@@ -77,9 +81,7 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
                       <span className="plan__per">{ui.perMonth}</span>
                     </p>
                     <p className="plan__note">
-                      {monthlyView ? (
-                        <span>{ui.billedMonthly}</span>
-                      ) : (
+                      {monthlyView ? null : (
                         <>
                           <span>{money(tier.yearly) + ui.perYear}</span>
                           <span className="plan__save">
@@ -91,9 +93,18 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
                     <div className="plan__copy">
                       <RichText text={stripPriceClause(copy.body ?? "")} />
                     </div>
-                    <span className="btn btn--block plan__cta plan__cta--soon" aria-disabled="true">
-                      {ui.comingSoon}
-                    </span>
+                    <a
+                      className={
+                        tier.popular
+                          ? "btn btn--primary btn--block plan__cta"
+                          : "btn btn--secondary btn--block plan__cta"
+                      }
+                      href={checkoutHref(view === "yearly" ? tier.yearlyPlanId : tier.monthlyPlanId)}
+                      data-shipsite-checkout=""
+                      data-product={view === "yearly" ? tier.yearlyPlanId : tier.monthlyPlanId}
+                    >
+                      {ui.checkoutCta}
+                    </a>
                   </div>
                 );
               })}

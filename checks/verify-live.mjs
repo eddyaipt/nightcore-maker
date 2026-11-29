@@ -162,7 +162,7 @@ async function open(browser, opts = {}) {
 }
 
 const pick = async (page, file) => {
-  await page.setInputFiles('input[data-tool-input="song-file"]', file);
+  await page.setInputFiles('input[data-tool-input="song"]', file);
   await page.waitForSelector('[data-tool-output="file-card"]', { timeout: 20000 });
 };
 
@@ -429,7 +429,7 @@ async function main() {
         };
         return {
           height: window.innerHeight,
-          input: pickRect('[data-tool-input="song"]'),
+          input: pickRect('[data-tool-dropzone]'),
           start: pickRect("[data-tool-start]"),
           result: pickRect('[data-tool-output="result"]'),
           play: pickRect("[data-tool-play]"),
@@ -465,10 +465,10 @@ async function main() {
   const main = await open(browser);
   await main.page.goto(`${BASE}/`, { waitUntil: "load" });
   control("h1 names the job", /nightcore/i.test((await main.page.textContent("h1")) || ""), await main.page.textContent("h1"));
-  control("drop zone is a bounded control", await main.page.isVisible('[data-tool-input="song"]'), "choose/drop area visible");
+  control("drop zone is a bounded control", await main.page.isVisible('[data-tool-dropzone]'), "choose/drop area visible");
   const idleClass = (await main.page.getAttribute("[data-tool-start]", "class")) || "";
   control("start is not ready before input", idleClass.includes("start--waiting") || (await main.page.isDisabled("[data-tool-start]")), "not-ready look");
-  const hint = await texts(main.page, '[data-tool-input="song"]');
+  const hint = await texts(main.page, '[data-tool-dropzone]');
   control("drop zone states device processing", /device|browser|phone|computer/i.test(hint), hint.slice(0, 120));
 
   await pick(main.page, short);
@@ -552,7 +552,7 @@ async function main() {
   await phone.context.close();
 
   /* ---- 4. every page, both widths -------------------------------------- */
-  const routes = ["/", "/pricing/", "/privacy/", "/terms/", "/refund/", "/contact/", "/account/", "/login/", "/checkout/"];
+  const routes = ["/", "/pricing/", "/privacy/", "/terms/", "/refund/", "/refunds/", "/contact/", "/account/", "/login/", "/checkout/"];
   for (const route of routes) {
     for (const width of [1440, 390]) {
       const { context, page } = await open(browser, { viewport: { width, height: width === 390 ? 844 : 900 }, mobile: width === 390 });
@@ -579,11 +579,21 @@ async function main() {
         control("contact form", form.form && form.message && form.email && form.status, JSON.stringify(form));
       }
       if (route === "/pricing/" && width === 1440) {
-        const links = await page.evaluate(() => Array.from(document.querySelectorAll("a[data-shipsite-checkout]")).map((a) => a.getAttribute("data-product")));
-        control("checkout links", links.length >= 4, `${links.length} links: ${links.join(", ")}`);
+        /* free first: until payments are connected no tier is buyable, so a
+           checkout link here is a dead end a visitor would hit */
+        const selling = await page.evaluate(() => ({
+          buy: document.querySelectorAll('a[href*="/api/pay/checkout"]').length,
+          ctas: Array.from(document.querySelectorAll(".plan__cta")).map((el) => el.tagName),
+        }));
+        control(
+          "pricing sells nothing before payments are connected",
+          selling.buy === 0 && selling.ctas.every((tag) => tag !== "A"),
+          `${selling.buy} buy links; CTAs: ${selling.ctas.join(" / ")}`,
+        );
       }
       if (route === "/login/" && width === 1440) {
-        control("google sign-in start", await page.isVisible("[data-shipsite-google-login]"), "/login/ carries the sign-in control");
+        const starts = await page.evaluate(() => document.querySelectorAll('a[href*="/api/auth"], a[href*="/api/pay/"]').length);
+        control("sign-in waits until Google is connected", starts === 0, `${starts} sign-in links`);
       }
       await context.close();
     }

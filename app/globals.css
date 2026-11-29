@@ -2644,3 +2644,123 @@ figcaption a,
 .start--waiting:hover {
   background: color-mix(in srgb, var(--accent) 38%, var(--surface));
 }
+
+/* the header box shares the page's content edge, so its mark lines up with
+   the sections below (measured alignment at 1440 and 390) */
+.site-header {
+  width: calc(100% - 2 * clamp(16px, 4vw, 32px));
+  max-width: calc(1200px - 2 * clamp(16px, 4vw, 32px));
+  margin-inline: auto;
+}
+
+.pricing__billing-note {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--step-1);
+}
+
+.footer__updated {
+  margin-top: var(--space-2);
+}
+
+/* the header's own box shares the content edge every section and the footer use */
+.site-header {
+  width: calc(100% - 2 * clamp(16px, 4vw, 32px));
+  max-width: calc(var(--container) - 2 * clamp(16px, 4vw, 32px));
+  margin-inline: auto;
+}
+
+/* ---------------------------------------------------------------------------
+   Account and sign-in: the session panel, the saved-setup rows and the
+   header's quiet sign-in link.
+--------------------------------------------------------------------------- */
+.panel {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: grid;
+  gap: var(--space-4);
+  max-width: 760px;
+}
+
+.panel__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+}
+
+.panel__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-body);
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.panel__line {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-body);
+}
+
+.panel__line strong {
+  font-weight: 600;
+}
+
+.setups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.setups__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+}
+
+.setups__name {
+  font-weight: 600;
+}
+
+.setups__meta {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.header-actions__signin {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-2);
+  color: var(--text);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--line-strong);
+}
+
+.header-actions__signin:hover {
+  text-decoration-color: var(--accent);
+}
+
+@media (max-width: 560px) {
+  .header-actions__signin {
+    padding-inline: var(--space-1);
+  }
+}

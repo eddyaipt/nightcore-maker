@@ -105,7 +105,7 @@ export function PricingPage() {
           <p className="pricing__trust">
             Card payment through the site&apos;s checkout. Cancel any time from your account; a refund
             request goes through the{" "}
-            <Link prefetch={false} href="/refund/">refund page</Link>.
+            <Link prefetch={false} href="/refunds/">refund page</Link>.
           </p>
         </div>
       </main>

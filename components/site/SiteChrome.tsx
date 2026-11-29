@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import type { Route, SiteConfig } from "../../lib/site-config";
 import { uiStringsFor } from "../../lib/ui-strings";
+import { SignInControl } from "../native/SignInControl";
 
 type ChromeProps = {
   config: SiteConfig;
@@ -50,6 +51,7 @@ export function SiteHeader({ config, currentPath, language }: ChromeProps) {
             ))}
           </nav>
           <div className="header-actions">
+            <SignInControl ui={ui} className="header-actions__signin" />
             <Link prefetch={false} className="btn btn--secondary header-actions__cta" href="/#tool">
               {ui.makeNightcore}
             </Link>
@@ -64,12 +66,46 @@ export function SiteHeader({ config, currentPath, language }: ChromeProps) {
  *  design added after the nav was written. */
 function pageLinks(config: SiteConfig): { label: string; href: string }[] {
   const routes: Route[] = config.routes ?? [];
-  return routes.map((route) => ({ label: route.navLabel || route.path, href: route.path }));
+  const seen = new Set<string>();
+  const links: { label: string; href: string }[] = [];
+  for (const route of routes) {
+    const label = route.navLabel || route.path;
+    if (seen.has(label)) continue;
+    seen.add(label);
+    links.push({ label, href: route.path });
+  }
+  return links;
+}
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+function dayLabel(iso: string): string {
+  const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
+  if (!year || !month || !day || !MONTHS[month - 1]) return iso;
+  return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
 export function SiteFooter({ config, language }: ChromeProps) {
   const ui = uiStringsFor(language ?? config.language ?? "en");
   const groups = config.footerGroups ?? [];
+  const siteUpdated = (config.routes ?? [])
+    .map((route) => route.lastModified)
+    .filter((value): value is string => typeof value === "string" && value.length > 0)
+    .sort()
+    .pop();
   const linked = new Set(groups.flatMap((group) => group.links.map((link) => link.href)));
   const remaining = pageLinks(config).filter((link) => !linked.has(link.href));
   return (
@@ -84,6 +120,12 @@ export function SiteFooter({ config, language }: ChromeProps) {
               <span className="brand__name">{config.brandName}</span>
             </span>
             {config.footerNote ? <p className="footer__small">{config.footerNote}</p> : null}
+            {siteUpdated ? (
+              <p className="footer__small footer__updated">
+                {ui.lastUpdated}{" "}
+                <time dateTime={siteUpdated}>{dayLabel(siteUpdated)}</time>
+              </p>
+            ) : null}
           </div>
           {groups.map((group) => (
             <div className="footer__group" key={group.title}>

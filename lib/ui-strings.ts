@@ -92,6 +92,20 @@ export interface UiStrings {
   signInUnavailable: string;
   checkoutUnavailable: string;
   comingSoon: string;
+  accountChecking: string;
+  manageBilling: string;
+  noSetups: string;
+  notSignedIn: string;
+  savedSetups: string;
+  setupDeleteFailed: string;
+  setupDeleted: string;
+  signInForSetups: string;
+  signInPitch: string;
+  signInFailed: string;
+  signedOut: string;
+  billingNoteYearly: string;
+  loadingSong: string;
+  lastUpdated: string;
   billedMonthly: string;
   accountsSoon: string;
   choosePlan: string;
@@ -202,6 +216,20 @@ const en: UiStrings = {
   signInUnavailable: "Sign-in is not connected yet, so accounts open soon.",
   checkoutUnavailable: "Payments are not connected yet. Nothing has been charged.",
   comingSoon: "Coming soon",
+  accountChecking: "Checking your account…",
+  manageBilling: "Manage billing",
+  noSetups: "No saved setups yet. Save one from the tool after you make a nightcore.",
+  notSignedIn: "You are not signed in.",
+  savedSetups: "Saved setups",
+  setupDeleteFailed: "That setup could not be deleted. Try again.",
+  setupDeleted: "Setup deleted.",
+  signInForSetups: "Your saved setups and paid effects live with your account.",
+  signInPitch: "Sign in with Google to keep saved setups and paid effects on every device. The first song stays free without an account.",
+  signInFailed: "That sign-in did not finish. Try again.",
+  signedOut: "You are signed out.",
+  billingNoteYearly: "Billed once a year, cancel whenever you like.",
+  loadingSong: "Reading the song…",
+  lastUpdated: "Last updated",
   billedMonthly: "Billed monthly, cancel whenever you like.",
   accountsSoon: "Accounts open with the paid plans. The tool on the home page needs no account.",
   choosePlan: "Choose this plan",

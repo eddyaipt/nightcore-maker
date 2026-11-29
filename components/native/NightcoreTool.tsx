@@ -108,6 +108,9 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const stageText =
     stage === "decode" ? ui.workingDecode : stage === "render" ? ui.workingRender : ui.workingEncode;
 
+  const pendingStartRef = useRef(false);
+  const [decoding, setDecoding] = useState(false);
+
   async function loadFile(next: File) {
     setStatus(null);
     if (next.size > MAX_FILE_BYTES) {
@@ -120,12 +123,15 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     }
     setFile(next);
     setBusy(true);
+    setDecoding(true);
     setStage("decode");
     setProgress(0.05);
+    let decoded: AudioBuffer | null = null;
     try {
       const bytes = await next.arrayBuffer();
       const buffer = await decodeAudioBytes(bytes);
       if (!buffer || buffer.length === 0) throw new Error("empty");
+      decoded = buffer;
       setSource(buffer);
       setSourceSeconds(buffer.duration);
       if (sourceUrl) URL.revokeObjectURL(sourceUrl);
@@ -139,22 +145,24 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
       setStatus({ tone: "error", text: ui.unreadableError });
     } finally {
       setBusy(false);
+      setDecoding(false);
       setProgress(0);
+      // A start pressed while the song was still being read runs now, with the
+      // song the visitor already chose, instead of reporting that none was added.
+      if (decoded && pendingStartRef.current) {
+        pendingStartRef.current = false;
+        void render(decoded);
+      }
     }
   }
 
-  async function start() {
-    if (!source) {
-      setStatus({ tone: "error", text: ui.noSongError });
-      inputRef.current?.focus();
-      return;
-    }
+  async function render(sourceBuffer: AudioBuffer) {
     setStatus(null);
     setBusy(true);
     setProgress(0.08);
     setStage("decode");
     try {
-      const buffer = await renderNightcore(source, {
+      const buffer = await renderNightcore(sourceBuffer, {
         rate,
         semitoneOffset: pitchApart ? pitch : 0,
         treble,
@@ -182,6 +190,20 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function start() {
+    if (!source) {
+      if (decoding) {
+        pendingStartRef.current = true;
+        setStatus({ tone: "info", text: ui.loadingSong });
+        return;
+      }
+      setStatus({ tone: "error", text: ui.noSongError });
+      inputRef.current?.focus();
+      return;
+    }
+    await render(source);
   }
 
   async function togglePlay() {

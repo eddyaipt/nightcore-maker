@@ -8,6 +8,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 
 import { PageHead } from "./PageHead";
 import { RichText } from "./RichText";
+import { AuthNotice, SignInControl } from "./SignInControl";
 
 type Copy = {
   id: string;
@@ -32,14 +33,18 @@ export function LoginPage() {
       <main id="main" className="pg">
         <div className="shell">
           <PageHead title={doc.h1} lede={doc.heroText} />
+          <div className="panel">
+            <AuthNotice ui={ui} />
+            <p className="panel__note">{ui.signInPitch}</p>
+            <div className="panel__actions">
+              <SignInControl ui={ui} className="btn btn--primary" withNote />
+              <Link prefetch={false} className="btn btn--secondary" href="/#tool">
+                {ui.makeNightcore}
+              </Link>
+            </div>
+          </div>
           <div className="doc">
             <div className="doc__body">
-              <div className="panel">
-                <p className="panel__note">{ui.accountsSoon}</p>
-                <Link prefetch={false} className="btn btn--secondary" href="/#tool">
-                  {ui.makeNightcore}
-                </Link>
-              </div>
               {sections.map((section) => (
                 <section className="section" key={section.id} id={section.id}>
                   {section.title ? <h2 className="section__title">{section.title}</h2> : null}
