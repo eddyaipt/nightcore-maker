@@ -1,5 +1,5 @@
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
-import { siteConfig } from "@/lib/site-config";
+import { chromeConfig } from "@/lib/chrome-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 import { PageHead } from "./PageHead";
@@ -24,7 +24,7 @@ export function LegalPage({ doc, currentPath }: { doc: LegalDoc; currentPath: st
 
   return (
     <>
-      <SiteHeader config={siteConfig} currentPath={currentPath} />
+      <SiteHeader config={chromeConfig} currentPath={currentPath} />
       <main id="main" className="pg">
         <div className="shell">
           <PageHead title={doc.h1} lede={doc.description} />
@@ -59,7 +59,7 @@ export function LegalPage({ doc, currentPath }: { doc: LegalDoc; currentPath: st
           </div>
         </div>
       </main>
-      <SiteFooter config={siteConfig} />
+      <SiteFooter config={chromeConfig} />
     </>
   );
 }

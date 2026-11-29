@@ -2,8 +2,8 @@ import checkout from "@/content/checkout.json"
 import { PageSections, type Section } from "./PageSections";;
 
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import { chromeConfig } from "@/lib/chrome-config";
 import { money, monthlyEquivalent, TIERS } from "@/lib/plans";
-import { siteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 import { PageHead } from "./PageHead";
@@ -20,7 +20,7 @@ export function CheckoutPage() {
 
   return (
     <>
-      <SiteHeader config={siteConfig} currentPath="/checkout/" />
+      <SiteHeader config={chromeConfig} currentPath="/checkout/" />
       <main id="main" className="pg">
         <div className="shell">
           <PageHead title={copy.h1} lede={copy.description ?? copy.heroText} />
@@ -54,7 +54,7 @@ export function CheckoutPage() {
           </div>
         </div>
       </main>
-      <SiteFooter config={siteConfig} />
+      <SiteFooter config={chromeConfig} />
     </>
   );
 }

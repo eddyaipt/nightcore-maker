@@ -1,7 +1,7 @@
 import contact from "@/content/contact.json";
 
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
-import { siteConfig } from "@/lib/site-config";
+import { chromeConfig } from "@/lib/chrome-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 import { ContactForm } from "./ContactForm";
@@ -23,7 +23,7 @@ export function ContactPage() {
 
   return (
     <>
-      <SiteHeader config={siteConfig} currentPath="/contact/" />
+      <SiteHeader config={chromeConfig} currentPath="/contact/" />
       <main id="main" className="pg">
         <div className="shell">
           <PageHead title={copy.h1} lede={copy.description ?? copy.heroText} />
@@ -35,7 +35,7 @@ export function ContactPage() {
           </div>
         </div>
       </main>
-      <SiteFooter config={siteConfig} />
+      <SiteFooter config={chromeConfig} />
     </>
   );
 }

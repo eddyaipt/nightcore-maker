@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import type { Route, SiteConfig } from "../../lib/site-config";
+import type { ChromeConfig, ChromeLink } from "../../lib/chrome-config";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { signInAvailable } from "../../lib/launch-state";
 import { SignInControl } from "../native/SignInControl";
 
 type ChromeProps = {
-  config: SiteConfig;
+  config: ChromeConfig;
   currentPath?: string;
   language?: string;
 };
@@ -24,7 +24,7 @@ export function SiteHeader({ config, currentPath, language }: ChromeProps) {
   const ui = uiStringsFor(language ?? config.language ?? "en");
   const pathname = usePathname();
   const path = currentPath ?? pathname ?? undefined;
-  const links = config.nav ?? [];
+  const links: ChromeLink[] = config.nav ?? [];
   return (
     <>
       <a className="skip-link" href="#main">
@@ -65,21 +65,6 @@ export function SiteHeader({ config, currentPath, language }: ChromeProps) {
   );
 }
 
-/** Every public route is reachable from the footer, including pages the
- *  design added after the nav was written. */
-function pageLinks(config: SiteConfig): { label: string; href: string }[] {
-  const routes: Route[] = config.routes ?? [];
-  const seen = new Set<string>();
-  const links: { label: string; href: string }[] = [];
-  for (const route of routes) {
-    const label = route.navLabel || route.path;
-    if (seen.has(label)) continue;
-    seen.add(label);
-    links.push({ label, href: route.path });
-  }
-  return links;
-}
-
 const MONTHS = [
   "January",
   "February",
@@ -101,16 +86,13 @@ function dayLabel(iso: string): string {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
+/** Every public route the site shows is reachable from the footer: the curated
+ *  groups first, and the pages the design added after the nav was written. */
 export function SiteFooter({ config, language }: ChromeProps) {
   const ui = uiStringsFor(language ?? config.language ?? "en");
   const groups = config.footerGroups ?? [];
-  const siteUpdated = (config.routes ?? [])
-    .map((route) => route.lastModified)
-    .filter((value): value is string => typeof value === "string" && value.length > 0)
-    .sort()
-    .pop();
-  const linked = new Set(groups.flatMap((group) => group.links.map((link) => link.href)));
-  const remaining = pageLinks(config).filter((link) => !linked.has(link.href));
+  const remaining = config.pages ?? [];
+  const siteUpdated = config.siteUpdated;
   return (
     <footer className="site-footer">
       <div className="shell">

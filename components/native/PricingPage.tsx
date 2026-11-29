@@ -4,6 +4,7 @@ import pricing from "@/content/pricing.json";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { salesOpen } from "@/lib/launch-state";
 import { siteConfig } from "@/lib/site-config";
+import { chromeConfig } from "@/lib/chrome-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 import { PageHead } from "./PageHead";
@@ -31,7 +32,7 @@ export function PricingPage() {
 
   return (
     <>
-      <SiteHeader config={siteConfig} currentPath="/pricing/" />
+      <SiteHeader config={chromeConfig} currentPath="/pricing/" />
       <main id="main" className="pg">
         <div className="shell">
           <PageHead title={doc.h1} lede={doc.heroText} />
@@ -124,7 +125,7 @@ export function PricingPage() {
           </p>
         </div>
       </main>
-      <SiteFooter config={siteConfig} />
+      <SiteFooter config={chromeConfig} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import account from "@/content/account.json";
 
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
-import { siteConfig } from "@/lib/site-config";
+import { chromeConfig } from "@/lib/chrome-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 import { AccountPanel } from "./AccountPanel";
@@ -18,7 +18,7 @@ export function AccountPage() {
 
   return (
     <>
-      <SiteHeader config={siteConfig} currentPath="/account/" />
+      <SiteHeader config={chromeConfig} currentPath="/account/" />
       <main id="main" className="pg">
         <div className="shell">
           <PageHead title={copy.h1} lede={copy.description ?? copy.heroText} />
@@ -28,7 +28,7 @@ export function AccountPage() {
           </div>
         </div>
       </main>
-      <SiteFooter config={siteConfig} />
+      <SiteFooter config={chromeConfig} />
     </>
   );
 }

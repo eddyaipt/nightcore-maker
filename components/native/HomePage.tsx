@@ -3,8 +3,8 @@ import { NightcoreTool } from "./NightcoreTool";
 import { PageSections, type Section } from "./PageSections";
 import { RichText } from "./RichText";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import { chromeConfig } from "@/lib/chrome-config";
 import home from "@/content/home.json";
-import { siteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 type FaqItem = { question: string; answer: string };
@@ -19,7 +19,7 @@ export function HomePage() {
 
   return (
     <>
-      <SiteHeader config={siteConfig} currentPath="/" />
+      <SiteHeader config={chromeConfig} currentPath="/" />
       <main id="main">
         <div className="shell hero">
           <div className="hero__copy">
@@ -70,7 +70,7 @@ export function HomePage() {
           ) : null}
         </div>
       </main>
-      <SiteFooter config={siteConfig} />
+      <SiteFooter config={chromeConfig} />
     </>
   );
 }

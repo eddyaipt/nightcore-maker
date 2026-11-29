@@ -29,3 +29,19 @@ export const salesOpen =
   !deferred.has("payment_platform") &&
   facts.publicSalesAllowed === true &&
   facts.runtimeCapabilityTruth?.billingE2E === true;
+
+/**
+ * A route that exists only for a feature the owner has not switched on yet:
+ * the sign-in page while there is no sign-in, the checkout page while nothing
+ * is on sale. Free-first launch means free use needs no account and there is
+ * nothing to buy, so the site links to neither: its chrome, its copy and its
+ * plan cards say nothing is for sale today instead of offering a door. The
+ * pages themselves stay (they explain the state) and every link comes back
+ * with `signInAvailable` / `salesOpen`.
+ */
+export function gatedRoute(href: string): boolean {
+  const path = (href.split(/[?#]/)[0] ?? "").replace(/\/+$/, "") || "/";
+  if (!signInAvailable && path === "/login") return true;
+  if (!salesOpen && path === "/checkout") return true;
+  return false;
+}
