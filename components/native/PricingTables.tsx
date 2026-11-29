@@ -102,7 +102,6 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
                             : "btn btn--secondary btn--block plan__cta"
                         }
                         href={checkoutHref(view === "yearly" ? tier.yearlyPlanId : tier.monthlyPlanId)}
-                        data-shipsite-checkout=""
                         data-product={view === "yearly" ? tier.yearlyPlanId : tier.monthlyPlanId}
                       >
                         {ui.checkoutCta}

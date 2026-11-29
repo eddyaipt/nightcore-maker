@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { signInAvailable } from "@/lib/launch-state";
 import type { UiStrings } from "@/lib/ui-strings";
 
 type Me = { signedIn?: boolean; google?: boolean; account?: { email?: string | null } | null };
@@ -46,13 +47,14 @@ export function SignInControl({
     );
   }
 
+  // Free-first launch: no sign-in entry point until the Google client is connected.
+  if (!signInAvailable) return null;
+
   return (
     <>
-      <a
-        className={className}
-        href={`${START}?next=${encodeURIComponent(next)}`}
-        data-shipsite-google-login=""
-      >
+      {/* The platform's Google sign-in marker attribute belongs to the build that
+          turns accounts on; a free-first build carries no sign-in entry point. */}
+      <a className={className} href={`${START}?next=${encodeURIComponent(next)}`}>
         {ui.signIn}
       </a>
       {withNote && me && me.google === false ? (
