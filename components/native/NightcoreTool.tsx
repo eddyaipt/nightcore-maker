@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 
 import { encodeMp3Async } from "@/lib/mp3-encode";
 import {
@@ -8,6 +9,8 @@ import {
   PRESET_LABELS,
   PRESET_ORDER,
   PRESET_RATES,
+  acceptedAudioFile,
+  clampRate,
   decodeAudioBytes,
   formatClock,
   peaksFor,
@@ -21,21 +24,44 @@ import {
 } from "@/lib/nightcore";
 import type { UiStrings } from "@/lib/ui-strings";
 
-type Rendered = {
-  buffer: AudioBuffer;
+type SongStatus = "ready" | "working" | "done" | "error";
+type PlayerMode = "original" | "nightcore";
+
+interface SongResult {
   wav: Blob;
   url: string;
   seconds: number;
   semitones: number;
+  rate: number;
   treble: boolean;
-};
+}
 
-type ShareState = Parameters<typeof shareHref>[1];
+interface SongEntry {
+  id: string;
+  file: File;
+  status: SongStatus;
+  progress: number;
+  stage: RenderStage;
+  locked: boolean;
+  result?: SongResult;
+}
 
-/** Short clips read better with a decimal than as a rounded clock. */
+interface PlanInfo {
+  id: string;
+  batch: number;
+  treble: boolean;
+  setups: number;
+}
+
+interface Signature {
+  peaks: number[];
+  seconds: number;
+}
+
+const FREE_PLAN: PlanInfo = { id: "free", batch: 1, treble: false, setups: 0 };
+
 function formatLength(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
-  if (seconds < 10) return `${(Math.round(seconds * 10) / 10).toFixed(1)} s`;
   return formatClock(seconds);
 }
 
@@ -55,9 +81,9 @@ function saveBlob(blob: Blob, name: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-function nearestPreset(rate: number): PresetId {
-  let best: PresetId = "classic";
-  let distance = Infinity;
+function nearestPreset(rate: number): PresetId | null {
+  let best: PresetId | null = null;
+  let distance = Number.POSITIVE_INFINITY;
   for (const id of PRESET_ORDER) {
     const gap = Math.abs(PRESET_RATES[id] - rate);
     if (gap < distance) {
@@ -65,574 +91,759 @@ function nearestPreset(rate: number): PresetId {
       best = id;
     }
   }
-  return distance < 0.03 ? best : "classic";
+  return distance < 0.021 ? best : null;
 }
 
-export function NightcoreTool({ ui }: { ui: UiStrings }) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
+function readPlanFromJson(data: unknown): PlanInfo | null {
+  if (!data || typeof data !== "object") return null;
+  const record = data as Record<string, unknown>;
+  const account =
+    record.account && typeof record.account === "object" ? (record.account as Record<string, unknown>) : null;
+  const rawPlan = record.plan ?? account?.plan;
+  let id = "free";
+  if (typeof rawPlan === "string") id = rawPlan;
+  else if (rawPlan && typeof rawPlan === "object") {
+    const nested = (rawPlan as Record<string, unknown>).id;
+    if (typeof nested === "string") id = nested;
+  }
+  if (id !== "plus" && id !== "studio") id = "free";
+  const rawLimits = record.limits ?? account?.limits;
+  const limits = rawLimits && typeof rawLimits === "object" ? (rawLimits as Record<string, unknown>) : {};
+  const batch =
+    typeof limits.batch === "number" && limits.batch > 0 ? Math.min(20, Math.round(limits.batch)) : id === "studio" ? 20 : 1;
+  const treble = typeof limits.treble === "boolean" ? limits.treble : id !== "free";
+  const setups = typeof limits.setups === "number" && limits.setups > 0 ? Math.round(limits.setups) : 0;
+  return { id, batch, treble, setups };
+}
 
-  const [file, setFile] = useState<File | null>(null);
-  const [source, setSource] = useState<AudioBuffer | null>(null);
-  const [sourceUrl, setSourceUrl] = useState<string | null>(null);
-  const [sourceSeconds, setSourceSeconds] = useState(0);
-  const [presetId, setPresetId] = useState<PresetId>("classic");
-  const [rate, setRate] = useState<number>(PRESET_RATES.classic);
-  const [pitchApart, setPitchApart] = useState(false);
-  const [pitch, setPitch] = useState(0);
+/**
+ * The nightcore maker. The whole loop — song, presets, start, player, A/B,
+ * scrubber, WAV/MP3 and the copy link — lives in one card that fits a 1440x900
+ * screen: inputs and settings on the left, the result and its controls on the
+ * right. Batch rendering follows the visitor's plan (one song on free, twenty
+ * on Studio) and the treble lift is a Plus effect, stated when it is used.
+ */
+export function NightcoreTool({ ui }: { ui: UiStrings }) {
+  const startLabel = ui.makeNightcore;
+
+  const [plan, setPlan] = useState<PlanInfo>(FREE_PLAN);
+  const [songs, setSongs] = useState<SongEntry[]>([]);
+  const [rate, setRate] = useState(PRESET_RATES.classic);
+  const [separate, setSeparate] = useState(false);
+  const [semitoneOffset, setSemitoneOffset] = useState(0);
   const [treble, setTreble] = useState(false);
-  const [status, setStatus] = useState<{ tone: "info" | "error"; text: string } | null>(null);
+  const [upgradeNote, setUpgradeNote] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: "error" | "note" | "success"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [stage, setStage] = useState<RenderStage>("decode");
-  const [result, setResult] = useState<Rendered | null>(null);
-  const [mode, setMode] = useState<"nightcore" | "original">("nightcore");
+  const [progress, setProgress] = useState(0);
+  const [signature, setSignature] = useState<Signature | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [mode, setMode] = useState<PlayerMode>("nightcore");
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [originalUrl, setOriginalUrl] = useState<string | null>(null);
+  const [setupName, setSetupName] = useState("");
+  const [setupNote, setSetupNote] = useState<string | null>(null);
+  const [savingSetup, setSavingSetup] = useState(false);
   const [mp3Busy, setMp3Busy] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [over, setOver] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const shareRead = useRef(false);
+
+  /* ---------------------------------------------------------------- plan */
   useEffect(() => {
-    const shared = readShare(window.location.search) as (ShareState & { treble?: boolean }) | null;
+    let live = true;
+    fetch("/api/auth/me", { headers: { accept: "application/json" }, credentials: "same-origin" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: unknown) => {
+        const parsed = readPlanFromJson(data);
+        if (live && parsed) setPlan(parsed);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  /* -------------------------------------------------------------- share */
+  useEffect(() => {
+    if (shareRead.current) return;
+    shareRead.current = true;
+    const shared = readShare(window.location.search);
     if (!shared) return;
-    setRate(shared.rate);
-    setPresetId(nearestPreset(shared.rate));
-    if (shared.semitones) {
-      setPitchApart(true);
-      setPitch(shared.semitones);
-    }
+    setRate(clampRate(shared.rate));
+    setSemitoneOffset(shared.semitones);
     if (shared.treble) setTreble(true);
   }, []);
 
-  const stageText =
-    stage === "decode" ? ui.workingDecode : stage === "render" ? ui.workingRender : ui.workingEncode;
+  /* -------------------------------------------------------------- songs */
+  const batchLimit = plan.batch;
 
-  const pendingStartRef = useRef(false);
-  const [decoding, setDecoding] = useState(false);
-
-  async function loadFile(next: File) {
-    setStatus(null);
-    if (next.size > MAX_FILE_BYTES) {
-      setStatus({ tone: "error", text: ui.tooBigError });
-      return;
-    }
-    if (!/\.(mp3|wav)$/i.test(next.name) && !(next.type || "").startsWith("audio/")) {
-      setStatus({ tone: "error", text: ui.notAudioError });
-      return;
-    }
-    setFile(next);
-    setBusy(true);
-    setDecoding(true);
-    setStage("decode");
-    setProgress(0.05);
-    let decoded: AudioBuffer | null = null;
-    try {
-      const bytes = await next.arrayBuffer();
-      const buffer = await decodeAudioBytes(bytes);
-      if (!buffer || buffer.length === 0) throw new Error("empty");
-      decoded = buffer;
-      setSource(buffer);
-      setSourceSeconds(buffer.duration);
-      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
-      setSourceUrl(URL.createObjectURL(next));
-      setResult(null);
-      setMode("nightcore");
-      setCurrent(0);
-    } catch {
-      setFile(null);
-      setSource(null);
-      setStatus({ tone: "error", text: ui.unreadableError });
-    } finally {
-      setBusy(false);
-      setDecoding(false);
-      setProgress(0);
-      // A start pressed while the song was still being read runs now, with the
-      // song the visitor already chose, instead of reporting that none was added.
-      if (decoded && pendingStartRef.current) {
-        pendingStartRef.current = false;
-        void render(decoded);
+  const addFiles = useCallback(
+    async (incoming: FileList | File[] | null) => {
+      if (!incoming) return;
+      const list = Array.from(incoming);
+      if (!list.length) return;
+      const accepted: File[] = [];
+      let rejected = "";
+      for (const file of list) {
+        if (file.size > MAX_FILE_BYTES) rejected = `${file.name}: a file has to be under 100 MB.`;
+        else if (!acceptedAudioFile(file)) rejected = `${file.name}: that is not an MP3, WAV, M4A, OGG or FLAC file.`;
+        else accepted.push(file);
       }
-    }
-  }
-
-  async function render(sourceBuffer: AudioBuffer) {
-    setStatus(null);
-    setBusy(true);
-    setProgress(0.08);
-    setStage("decode");
-    try {
-      const buffer = await renderNightcore(sourceBuffer, {
-        rate,
-        semitoneOffset: pitchApart ? pitch : 0,
-        treble,
-        onProgress: (fraction, nextStage) => {
-          setProgress(fraction);
-          setStage(nextStage);
-        },
-      });
-      const blob = wavBlob(buffer);
-      const url = URL.createObjectURL(blob);
-      setResult({
-        buffer,
-        wav: blob,
-        url,
-        seconds: buffer.duration,
-        semitones: semitonesFor(rate) + (pitchApart ? pitch : 0),
-        treble,
-      });
-      setMode("nightcore");
-      setCurrent(0);
-      setPlaying(false);
-      setProgress(1);
-    } catch {
-      setStatus({ tone: "error", text: ui.exportFailedError });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function start() {
-    if (!source) {
-      if (decoding) {
-        pendingStartRef.current = true;
-        setStatus({ tone: "info", text: ui.loadingSong });
+      if (!accepted.length) {
+        setNotice({ tone: "error", text: rejected || "Choose an audio file." });
         return;
       }
-      setStatus({ tone: "error", text: ui.noSongError });
-      inputRef.current?.focus();
+      setSongs((previous) => {
+        let used = previous.filter((entry) => !entry.locked).length;
+        const added: SongEntry[] = accepted.map((file, index) => {
+          const locked = used >= batchLimit;
+          if (!locked) used += 1;
+          return {
+            id: `${file.name}-${file.size}-${previous.length + index}`,
+            file,
+            status: "ready",
+            progress: 0,
+            stage: "decode",
+            locked,
+          };
+        });
+        const lockedCount = added.filter((entry) => entry.locked).length;
+        if (lockedCount > 0) {
+          setUpgradeNote(
+            batchLimit > 1
+              ? `Studio processes up to ${batchLimit} songs in one batch. The extra songs wait here until you upgrade.`
+              : "One song at a time here. Studio processes up to 20 songs in one batch.",
+          );
+        } else {
+          setUpgradeNote(null);
+        }
+        return [...previous, ...added];
+      });
+      setNotice(rejected ? { tone: "error", text: rejected } : null);
+      const first = accepted[0];
+      try {
+        const buffer = await decodeAudioBytes(await first.arrayBuffer());
+        setSignature({ peaks: peaksFor(buffer, 72), seconds: buffer.duration });
+      } catch {
+        setSignature(null);
+      }
+    },
+    [batchLimit],
+  );
+
+  const removeSong = useCallback((id: string) => {
+    setSongs((previous) => {
+      const next = previous.filter((entry) => entry.id !== id);
+      return next.map((entry) => ({ ...entry, locked: false }));
+    });
+    setActiveId((currentId) => (currentId === id ? null : currentId));
+  }, []);
+
+  const updateSong = useCallback((id: string, patch: Partial<SongEntry>) => {
+    setSongs((previous) => previous.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
+  }, []);
+
+  /* --------------------------------------------------------------- start */
+  const queue = useMemo(
+    () => songs.filter((entry) => !entry.locked && entry.status !== "working"),
+    [songs],
+  );
+  const ready = queue.length > 0 && !busy;
+  const effectiveSemitones = separate ? semitoneOffset : semitonesFor(rate);
+  const trebleApplied = treble && plan.treble;
+
+  const start = useCallback(async () => {
+    const pending = songs.filter((entry) => !entry.locked && entry.status !== "working");
+    if (busy) return;
+    if (!pending.length) {
+      /* Pressing start with nothing loaded is a read failure, not a silent no-op:
+         the visitor is told what to do next instead of nothing happening. */
+      setNotice({ tone: "error", text: ui.unreadableError });
       return;
     }
-    await render(source);
-  }
-
-  async function togglePlay() {
-    const element = audioRef.current;
-    if (!element) return;
-    if (element.paused) {
+    setBusy(true);
+    setNotice(null);
+    setNotice(null);
+    setUpgradeNote(null);
+    let made = 0;
+    for (const entry of pending) {
+      updateSong(entry.id, { status: "working", progress: 0.03, stage: "decode" });
+      setActiveId(entry.id);
+      setProgress(0.03);
+      setStage("decode");
       try {
-        await element.play();
+        const bytes = await entry.file.arrayBuffer();
+        const decoded = await decodeAudioBytes(bytes);
+        if (!decoded) throw new Error("decode");
+        const rendered = await renderNightcore(decoded, {
+          rate,
+          semitoneOffset: separate ? semitoneOffset : 0,
+          treble: treble && plan.treble,
+          onProgress: (fraction: number, nextStage: RenderStage) => {
+            setProgress(fraction);
+            setStage(nextStage);
+            updateSong(entry.id, { progress: fraction, stage: nextStage });
+          },
+        });
+        const wav = wavBlob(rendered);
+        updateSong(entry.id, {
+          status: "done",
+          progress: 1,
+          result: {
+            wav,
+            url: URL.createObjectURL(wav),
+            seconds: rendered.duration,
+            semitones: effectiveSemitones,
+            rate,
+            treble: treble && plan.treble,
+          },
+        });
+        made += 1;
+        setActiveId(entry.id);
+        setMode("nightcore");
       } catch {
-        setStatus({ tone: "error", text: ui.playbackFailed });
+        updateSong(entry.id, { status: "error", progress: 0 });
+      }
+    }
+    setBusy(false);
+    setProgress(1);
+    if (made === 0) {
+      setNotice({ tone: "error", text: "That file could not be made into a nightcore. Try another copy of the song." });
+    } else if (treble && !plan.treble) {
+      setNotice({ tone: "note", text: "Ready. The treble lift is a Plus effect, so this nightcore keeps the song's own treble. See plans to add it." });
+    } else if (made > 1) {
+      setNotice({ tone: "success", text: `${made} nightcores are ready. Each one has its own download.` });
+    }
+  }, [busy, effectiveSemitones, plan.treble, rate, treble, separate, semitoneOffset, songs, updateSong]);
+
+  /* ------------------------------------------------------------- player */
+  const activeSong = useMemo(() => {
+    const found = songs.find((entry) => entry.id === activeId && entry.result);
+    if (found) return found;
+    return songs.find((entry) => entry.result) ?? null;
+  }, [activeId, songs]);
+  const result = activeSong?.result ?? null;
+
+  useEffect(() => {
+    const file = activeSong?.file ?? null;
+    if (!file) {
+      setOriginalUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setOriginalUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [activeSong?.file]);
+
+  const source = mode === "nightcore" ? result?.url ?? "" : originalUrl ?? "";
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    setPlaying(false);
+    setCurrent(0);
+    setDuration(0);
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }, [source]);
+
+  const togglePlay = useCallback(async () => {
+    const audio = audioRef.current;
+    if (!audio || !source) return;
+    if (audio.paused) {
+      try {
+        await audio.play();
+        setPlaying(true);
+      } catch {
+        setPlaying(false);
+        setNotice({ tone: "error", text: "The player could not start. The files below still download." });
       }
     } else {
-      element.pause();
+      audio.pause();
+      setPlaying(false);
     }
-  }
+  }, [source]);
 
-  async function downloadMp3() {
+  const seek = useCallback((value: number) => {
+    const audio = audioRef.current;
+    setCurrent(value);
+    if (audio && Number.isFinite(value)) audio.currentTime = value;
+  }, []);
+
+  const total = mode === "nightcore" ? (result?.seconds ?? duration) : duration;
+
+  const downloadWav = useCallback(() => {
     if (!result) return;
-    setMp3Busy(true);
-    setStatus({ tone: "info", text: ui.preparingMp3 });
-    await new Promise((resolve) => window.setTimeout(resolve, 40));
     try {
-      const encoded = await encodeMp3Async(result.buffer, 320);
-      const copy = new Uint8Array(encoded.byteLength);
-      copy.set(encoded);
-      saveBlob(new Blob([copy], { type: "audio/mpeg" }), `${baseName(file?.name)}-nightcore.mp3`);
-      setStatus(null);
+      saveBlob(result.wav, `${baseName(activeSong?.file.name)}-nightcore.wav`);
     } catch {
-      setStatus({ tone: "error", text: ui.exportFailedError });
+      setNotice({ tone: "error", text: "The WAV download did not start. Try again, or use the MP3." });
+    }
+  }, [activeSong?.file.name, result]);
+
+  const downloadMp3 = useCallback(async () => {
+    if (!result || mp3Busy) return;
+    setMp3Busy(true);
+    try {
+      const audio = await decodeAudioBytes(await result.wav.arrayBuffer());
+      const mp3 = await encodeMp3Async(audio);
+      const blob = new Blob([mp3 instanceof Uint8Array ? new Uint8Array(mp3) : mp3], { type: "audio/mpeg" });
+      saveBlob(blob, `${baseName(activeSong?.file.name)}-nightcore.mp3`);
+    } catch {
+      setNotice({ tone: "error", text: "The MP3 could not be made here. The WAV download above is the same nightcore." });
     } finally {
       setMp3Busy(false);
     }
-  }
+  }, [activeSong?.file.name, mp3Busy, result]);
 
-  async function copyLink() {
-    const state: ShareState = { rate, semitones: pitchApart ? pitch : 0, treble };
-    const href = window.location.origin + shareHref(window.location.pathname, state);
+  const copyLink = useCallback(async () => {
+    const href = shareHref("/", { rate, semitones: effectiveSemitones, treble: trebleApplied });
+    const url = `${window.location.origin}${href}`;
     try {
-      await navigator.clipboard.writeText(href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
+      await navigator.clipboard.writeText(url);
+      setCopyState("copied");
+      window.setTimeout(() => setCopyState("idle"), 2400);
     } catch {
-      setStatus({ tone: "error", text: ui.copyFailed });
+      setCopyState("failed");
+      setNotice({ tone: "error", text: `Copying was blocked here. The link is ${url}` });
     }
-  }
+  }, [effectiveSemitones, rate, trebleApplied]);
 
-  const playSeconds = mode === "original" ? sourceSeconds : result?.seconds ?? 0;
-  const peaks = result ? peaksFor(result.buffer, 140) : [];
-  const played = playSeconds > 0 ? current / playSeconds : 0;
-  const ready = Boolean(source) && !busy;
+  /* ------------------------------------------------------------- setups */
+  const saveSetup = useCallback(async () => {
+    const name = setupName.trim();
+    if (!name) return;
+    if (plan.setups <= 0) {
+      setSetupNote("Saved setups come with Plus (20) and Studio (100). The free plan keeps none.");
+      return;
+    }
+    setSavingSetup(true);
+    try {
+      const response = await fetch("/api/setups", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+          name,
+          rate,
+          semitones: effectiveSemitones,
+          treble: treble && plan.treble,
+        }),
+      });
+      if (!response.ok) throw new Error("save_failed");
+      setSetupNote(`Saved as “${name}”. It is on your account page.`);
+      setSetupName("");
+    } catch {
+      setSetupNote("That setup was not saved. Sign in again and try once more.");
+    } finally {
+      setSavingSetup(false);
+    }
+  }, [effectiveSemitones, plan.setups, plan.treble, rate, setupName, treble]);
+
+  /* --------------------------------------------------------------- view */
+  const newSeconds = signature ? signature.seconds / (rate * Math.pow(2, (separate ? semitoneOffset : 0) / 12)) : 0;
+  const presetValue = nearestPreset(rate);
+  const working = songs.find((entry) => entry.status === "working") ?? null;
+  const stageLabel =
+    stage === "decode" ? "Reading the song" : stage === "render" ? "Making the nightcore" : "Finishing the file";
+  const state = busy ? "working" : notice?.tone === "error" ? "error" : result ? "success" : "idle";
 
   return (
-    <div
-      className="tool-card"
-      data-tool-root
-      data-capability="nightcore-maker"
-      data-operation="nightcore-render"
-      data-state={status?.tone === "error" ? "error" : result ? "success" : busy ? "running" : "idle"}
-    >
+    <div className="tool-card" data-tool-root data-state={state} data-tool-state={state} data-capability="nightcore-maker" data-operation="nightcore-render" id="tool">
       <div className="tool">
-        <div
-          className={`dropzone${over ? " is-over" : ""}`}
-          data-tool-dropzone="song"
-          onClick={() => inputRef.current?.click()}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setOver(true);
-          }}
-          onDragLeave={() => setOver(false)}
-          onDrop={(event) => {
-            event.preventDefault();
-            setOver(false);
-            const dropped = event.dataTransfer.files?.[0];
-            if (dropped) void loadFile(dropped);
-          }}
-        >
-          <span className="dropzone__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 16V4" />
-              <path d="m7 9 5-5 5 5" />
-              <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-            </svg>
-          </span>
-          <span className="dropzone__title">{ui.dropSong}</span>
-          <span className="dropzone__meta">{ui.formats}</span>
-          <button
-            type="button"
-            className="dropzone__browse btn btn--secondary"
-            onClick={(event) => {
-              event.stopPropagation();
-              inputRef.current?.click();
-            }}
-          >
-            {ui.chooseFile}
-          </button>
-          <span className="dropzone__privacy">{ui.fileStays}</span>
-          <input
-            ref={inputRef}
-            id="nc-song-input"
-            className="visually-hidden"
-            type="file"
-            aria-label={ui.chooseSong}
-            accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,.mp3,.wav"
-            data-tool-input="song"
-            onChange={(event) => {
-              const chosen = event.target.files?.[0];
-              if (chosen) void loadFile(chosen);
-              event.target.value = "";
-            }}
-          />
-        </div>
-
-        <div className="dropzone__demo-row">
-          <button type="button" className="btn btn--secondary" disabled title={ui.comingSoon}>
-            {ui.demoSong}
-          </button>
-          <span className="tiny">{ui.comingSoon}</span>
-        </div>
-
-        {file && source ? (
-          <div className="file-card">
-            <div className="file-card__head">
-              <span className="file-card__name">{file.name}</span>
-              <button
-                type="button"
-                className="quiet-link file-card__remove"
-                onClick={() => inputRef.current?.click()}
-              >
-                {ui.changeSong}
-              </button>
-            </div>
-            <p className="file-card__facts">
-              <span>
-                <b>{formatLength(sourceSeconds)}</b> {ui.sourceLength}
-              </span>
-              <span>
-                <b>{formatLength(sourceSeconds / rate)}</b> {ui.newLength}
-              </span>
-              <span>
-                <b>+{semitonesFor(rate).toFixed(1)}</b> {ui.shift}
-              </span>
-            </p>
-          </div>
-        ) : null}
-
-        <fieldset className="presets" data-tool-input="preset">
-          <legend className="visually-hidden">{ui.presetsLabel}</legend>
-          {PRESET_ORDER.map((id) => {
-            const on = presetId === id && Math.abs(rate - PRESET_RATES[id]) < 0.001;
-            return (
-              <label key={id} className={on ? "pill is-on" : "pill"} data-tool-preset={id}>
-                <input
-                  type="radio"
-                  name="preset"
-                  value={String(PRESET_RATES[id])}
-                  checked={on}
-                  onChange={() => {
-                    setPresetId(id);
-                    setRate(PRESET_RATES[id]);
-                  }}
-                />
-                <span>{PRESET_LABELS[id]}</span>
-              </label>
-            );
-          })}
-        </fieldset>
-
-        <div className="more" data-tool-options>
-          <p className="more__label">{ui.moreOptions}</p>
-          <div className="more__body">
-            <div className="option-row">
-              <label className="option-row__label" htmlFor="nc-speed">
-                {ui.speed}
-              </label>
-              <output className="option-row__value" htmlFor="nc-speed">
-                {rate.toFixed(2)}×
-              </output>
+        <div className="tool__grid">
+          <div className="tool__col tool__col--input">
+            <label
+              className={`dropzone dropzone--compact${dragging ? " is-dragging" : ""}${songs.length ? " has-file" : ""}`}
+              data-tool-dropzone="song"
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragging(false);
+                void addFiles(event.dataTransfer?.files ?? null);
+              }}
+            >
               <input
-                id="nc-speed"
-                className="range"
-                type="range"
-                min={1}
-                max={1.6}
-                step={0.05}
-                value={rate}
-                data-tool-input="speed"
+                ref={inputRef}
+                type="file"
+                multiple
+                accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/ogg,audio/flac,.mp3,.wav,.m4a,.ogg,.flac"
+                data-tool-input="song"
+                className="dropzone__input"
                 onChange={(event) => {
-                  const next = Number(event.target.value);
-                  setRate(next);
-                  setPresetId(nearestPreset(next));
+                  void addFiles(event.target.files);
+                  event.target.value = "";
                 }}
               />
+              {songs.length === 0 ? (
+                <span className="dropzone__body">
+                  <span className="dropzone__title">Drop a song here, or click to choose one</span>
+                  <span className="dropzone__meta">MP3, WAV, M4A, OGG or FLAC · the song stays on your device</span>
+                </span>
+              ) : (
+                <span className="dropzone__body">
+                  <span className="dropzone__title">{songs.length === 1 ? songs[0].file.name : `${songs.length} songs ready`}</span>
+                  <span className="dropzone__meta">
+                    {songs.length === 1
+                      ? `${Math.max(1, Math.round(songs[0].file.size / 1024 / 1024))} MB · click to change the song`
+                      : "Click to add more songs"}
+                  </span>
+                </span>
+              )}
+            </label>
+
+            {signature ? (
+              <div className="sig" data-tool-output="file-card">
+                <div className="sig__wave" aria-hidden="true">
+                  {signature.peaks.map((peak, index) => (
+                    <span
+                      key={index}
+                      className={index / signature.peaks.length < 1 / rate ? "is-now" : undefined}
+                      style={{ height: `${Math.max(8, Math.round(peak * 100))}%` }}
+                    />
+                  ))}
+                </div>
+                <div className="sig__row">
+                  <span className="sig__src">
+                    {formatLength(signature.seconds)} source · {rate.toFixed(2)}×
+                  </span>
+                  <span className="sig__new">
+                    {formatLength(newSeconds)} nightcore · +{effectiveSemitones.toFixed(1)} pitch
+                  </span>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="tool__row">
+              <span className="tool__label" id="preset-label">
+                How fast
+              </span>
+              <div className="presets" role="radiogroup" aria-labelledby="preset-label">
+                {PRESET_ORDER.map((id) => (
+                  <label key={id} className={`pill${rate === PRESET_RATES[id] ? " is-on" : ""}`}>
+                    <input
+                      type="radio"
+                      name="preset"
+                      value={id}
+                      data-tool-input="preset"
+                      checked={rate === PRESET_RATES[id]}
+                      onChange={() => setRate(PRESET_RATES[id])}
+                    />
+                    <span>
+                      {PRESET_LABELS[id]} {PRESET_RATES[id].toFixed(2)}×
+                    </span>
+                  </label>
+                ))}
+              </div>
             </div>
 
-            <label className="check-row">
-              <input
-                type="checkbox"
-                checked={pitchApart}
-                data-tool-input="pitch-separate"
-                onChange={(event) => setPitchApart(event.target.checked)}
-              />
-              <span>{ui.pitchSeparate}</span>
-            </label>
-            <div className="option-row">
-                <label className="option-row__label" htmlFor="nc-pitch">
-                  {ui.pitch}
+            <details className="more">
+              <summary>More options</summary>
+              <div className="more__grid">
+                <div className="save-setup" data-tool-output="save-setup">
+                    <label className="field">
+                      <span className="field__label">Save this setup</span>
+                      <input
+                        className="save-setup__input"
+                        type="text"
+                        value={setupName}
+                        maxLength={60}
+                        placeholder={`${rate.toFixed(2)}× with ${effectiveSemitones.toFixed(1)} st`}
+                        onChange={(event) => setSetupName(event.target.value)}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      onClick={() => void saveSetup()}
+                      disabled={savingSetup || setupName.trim().length === 0}
+                    >
+                      {savingSetup ? "Saving…" : "Save setup"}
+                    </button>
+                    <p className="save-setup__note" data-setup-gate={plan.setups > 0 ? "plan" : "plus"}>
+                      {plan.setups > 0
+                        ? `Saved setups are listed on your account page; your plan keeps ${plan.setups}.`
+                        : "Saved setups come with Plus (20) and Studio (100)."}
+                    </p>
+                  </div>
+                {setupNote ? (
+                  <p className="status-line" role="status">
+                    {setupNote}
+                  </p>
+                ) : null}
+                <label className="field">
+                  <span className="field__label">
+                    Speed <output data-tool-readout="rate">{rate.toFixed(2)}×</output>
+                  </span>
+                  <input
+                    className="range"
+                    type="range"
+                    min={1}
+                    max={1.6}
+                    step={0.01}
+                    value={rate}
+                    data-tool-input="speed"
+                    aria-label="Speed"
+                    onChange={(event) => setRate(clampRate(Number(event.target.value)))}
+                  />
                 </label>
-                <output className="option-row__value" htmlFor="nc-pitch">
-                  {pitch > 0 ? `+${pitch}` : pitch} st
-                </output>
-                <input
-                  id="nc-pitch"
-                  className="range"
-                  type="range"
-                  min={-6}
-                  max={6}
-                  step={1}
-                  value={pitch}
-                  data-tool-input="semitone-offset"
-                  onChange={(event) => {
-                    const next = Number(event.target.value);
-                    setPitch(next);
-                    if (next !== 0) setPitchApart(true);
-                  }}
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    data-tool-input="pitch-separate"
+                    checked={separate}
+                    onChange={(event) => {
+                      setSeparate(event.target.checked);
+                      if (!event.target.checked) setSemitoneOffset(0);
+                    }}
+                  />
+                  <span>Set speed and pitch separately</span>
+                </label>
+                <label className="field">
+                  <span className="field__label">
+                    Pitch apart from speed{" "}
+                    <output data-tool-readout="pitch">
+                      {separate ? `${semitoneOffset > 0 ? "+" : ""}${semitoneOffset.toFixed(1)}` : semitonesFor(rate).toFixed(1)} st
+                    </output>
+                  </span>
+                  <input
+                    className="range"
+                    type="range"
+                    min={-6}
+                    max={6}
+                    step={0.1}
+                    value={separate ? semitoneOffset : Number(semitonesFor(rate).toFixed(1))}
+                    data-tool-input="semitone-offset"
+                    aria-label="Pitch in semitones"
+                    onChange={(event) => {
+                      const next = Number(event.target.value);
+                      setSemitoneOffset(next);
+                      if (next !== 0) setSeparate(true);
+                    }}
+                  />
+                </label>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    data-tool-input="treble"
+                    checked={treble}
+                    onChange={(event) => {
+                      setTreble(event.target.checked);
+                      if (event.target.checked && !plan.treble) {
+                        setUpgradeNote("The treble lift is a Plus effect. On the free plan your nightcore keeps the song's own treble.");
+                      } else if (!event.target.checked) {
+                        setUpgradeNote(null);
+                      }
+                    }}
+                  />
+                  <span>
+                    Treble lift <span className="pill pill--tag">Plus</span>
+                  </span>
+                </label>
+              </div>
+            </details>
+
+            <button
+              type="button"
+              className="btn btn--primary btn--lg primary"
+              data-tool-primary
+              data-jtbd-action
+              onClick={() => void start()}
+              disabled={busy}
+              data-ready={ready ? "true" : "false"}
+            >
+              {busy ? "Working…" : startLabel}
+            </button>
+
+            {busy || working ? (
+              <div className="progress" data-tool-progress>
+                <p className="progress__stage">
+                  {stageLabel}
+                  {songs.length > 1 && working ? ` · ${songs.filter((entry) => entry.status === "done").length + 1} of ${queue.length}` : ""}
+                </p>
+                <div className="progress__track">
+                  <div className="progress__bar" style={{ width: `${Math.round(progress * 100)}%` }} />
+                </div>
+              </div>
+            ) : null}
+
+            {upgradeNote ? (
+              <p className="plan-note" role="status" data-tool-plan-note>
+                {upgradeNote}{" "}
+                <Link prefetch={false} href="/pricing/">
+                  See plans
+                </Link>
+              </p>
+            ) : null}
+
+            {songs.length > 1 ? (
+              <ul className="songs" data-tool-output="song-list">
+                {songs.map((entry) => (
+                  <li key={entry.id} className={`song-row${entry.id === activeSong?.id ? " is-active" : ""}`} data-song-row>
+                    <span className="song-row__name">{entry.file.name}</span>
+                    <span className="song-row__state">
+                      {entry.locked
+                        ? "Studio"
+                        : entry.status === "done" && entry.result
+                          ? `${formatLength(entry.result.seconds)} · +${entry.result.semitones.toFixed(1)}`
+                          : entry.status === "working"
+                            ? `${Math.round(entry.progress * 100)}%`
+                            : entry.status === "error"
+                              ? "Failed"
+                              : "Ready"}
+                    </span>
+                    {entry.result ? (
+                      <span className="song-row__acts">
+                        <button type="button" className="link-btn" data-song-download="wav" onClick={() => saveBlob(entry.result!.wav, `${baseName(entry.file.name)}-nightcore.wav`)}>
+                          WAV
+                        </button>
+                        <button type="button" className="link-btn" data-song-open onClick={() => { setActiveId(entry.id); setMode("nightcore"); }}>
+                          Play
+                        </button>
+                      </span>
+                    ) : null}
+                    <button type="button" className="song-row__remove" aria-label={`Remove ${entry.file.name}`} onClick={() => removeSong(entry.id)}>
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {notice ? (
+              <p
+                className={`status-line status-line--${notice.tone}`}
+                role={notice.tone === "error" ? "alert" : "status"}
+                data-tool-status
+                data-tool-error={notice.tone === "error" ? "true" : undefined}
+              >
+                {notice.text}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="tool__col tool__col--result">
+            {result ? (
+              <div className="result-panel" data-tool-output="result">
+                <div className="result-panel__head">
+                  <span className="result-panel__title">Your nightcore</span>
+                  <span className="result-panel__meta">
+                    {formatLength(result.seconds)} · +{result.semitones.toFixed(1)} pitch
+                    {result.treble ? " · treble lifted" : ""}
+                  </span>
+                </div>
+
+                <div className="player">
+                  <div className="player__row">
+                    <button
+                      type="button"
+                      className="play-btn"
+                      data-tool-play
+                      aria-label={playing ? "Pause" : "Play"}
+                      aria-pressed={playing}
+                      onClick={() => void togglePlay()}
+                    >
+                      {playing ? (
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                          <rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" />
+                          <rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                          <path d="M7 4.5v15l13-7.5z" fill="currentColor" />
+                        </svg>
+                      )}
+                    </button>
+                    <span className="player__time">{formatLength(current)}</span>
+                    <input
+                      className="range player__scrub"
+                      type="range"
+                      min={0}
+                      max={Math.max(1, total)}
+                      step={0.1}
+                      value={Math.min(current, Math.max(1, total))}
+                      aria-label="Seek through the song"
+                      onChange={(event) => seek(Number(event.target.value))}
+                    />
+                    <span className="player__time">{formatLength(total)}</span>
+                  </div>
+
+                  <div className="ab" role="group" aria-label="Compare original and nightcore">
+                    <button
+                      type="button"
+                      className={`ab__btn${mode === "original" ? " is-on" : ""}`}
+                      data-ab="original"
+                      aria-pressed={mode === "original"}
+                      onClick={() => setMode("original")}
+                    >
+                      Original
+                    </button>
+                    <button
+                      type="button"
+                      className={`ab__btn${mode === "nightcore" ? " is-on" : ""}`}
+                      data-ab="nightcore"
+                      aria-pressed={mode === "nightcore"}
+                      onClick={() => setMode("nightcore")}
+                    >
+                      Nightcore
+                    </button>
+                  </div>
+
+                  <div className="downloads">
+                    <button type="button" className="btn btn--secondary" data-tool-download="wav" onClick={downloadWav}>
+                      Download WAV
+                    </button>
+                    <button type="button" className="btn btn--secondary" data-tool-download="mp3" onClick={() => void downloadMp3()} disabled={mp3Busy}>
+                      {mp3Busy ? "Preparing MP3…" : "Download MP3"}
+                    </button>
+                  </div>
+
+                  <div className="result-panel__foot">
+                    <button type="button" className="link-btn" data-tool-copy onClick={() => void copyLink()}>
+                      {copyState === "copied" ? "Link copied" : copyState === "failed" ? "Copy failed — link shown above" : "Copy link to this nightcore"}
+                    </button>
+                    <span className="result-panel__hint">The link keeps this speed and pitch.</span>
+                  </div>
+                </div>
+
+                <audio
+                  ref={audioRef}
+                  src={source || undefined}
+                  preload="metadata"
+                  onTimeUpdate={() => setCurrent(audioRef.current?.currentTime ?? 0)}
+                  onLoadedMetadata={() => setDuration(audioRef.current?.duration ?? 0)}
+                  onPlay={() => setPlaying(true)}
+                  onPause={() => setPlaying(false)}
+                  onEnded={() => setPlaying(false)}
                 />
               </div>
-
-            <label className="check-row">
-              <input
-                type="checkbox"
-                checked={treble}
-                data-tool-input="treble"
-                onChange={(event) => setTreble(event.target.checked)}
-              />
-              <span>
-                {ui.trebleLift} <span className="tag">{ui.plusTag}</span>
-              </span>
-            </label>
+            ) : (
+              <div className="result-wait" data-tool-output="result-wait">
+                <p className="result-wait__title">Your nightcore appears here</p>
+                <p className="result-wait__hint">
+                  Pick a song, choose how fast, and press {startLabel}. The player, the Original/Nightcore switch and both downloads
+                  land in this corner.
+                </p>
+              </div>
+            )}
           </div>
         </div>
-
-        <button
-          type="button"
-          className={"btn btn--lg btn--block start" + (ready ? "" : " start--waiting")}
-          data-tool-start
-          data-ready={ready ? "true" : "false"}
-          data-jtbd-action=""
-          onClick={() => {
-            if (busy) return;
-            void start();
-          }}
-        >
-          {busy ? stageText : source ? ui.makeNightcore : ui.addSong}
-        </button>
-
-        {busy ? (
-          <div className="progress" data-tool-progress>
-            <div className="progress__head">
-              <span>{stageText}</span>
-              <span>{Math.round(progress * 100)}%</span>
-            </div>
-            <div
-              className="progress__track"
-              role="progressbar"
-              aria-label={ui.progressLabel}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(progress * 100)}
-            >
-              <span className="progress__fill" style={{ width: `${Math.max(4, progress * 100)}%` }} />
-            </div>
-            <p className="tiny">
-              {ui.newLength}: {formatLength(sourceSeconds / rate)}
-            </p>
-          </div>
-        ) : null}
-
-        <p
-          className="status-line"
-          data-tool-status
-          data-tone={status?.tone ?? "info"}
-          data-tool-error={status?.tone === "error" ? "" : undefined}
-          role="status"
-          aria-live="polite"
-        >
-          {status?.text ?? ""}
-        </p>
-
-        {result ? (
-          <section className="result" data-tool-output="result" aria-label={ui.resultTitle}>
-            <p className="result__facts">
-              <span>
-                <b>{rate.toFixed(2)}×</b> {ui.speed}
-              </span>
-              <span>
-                <b>{formatLength(sourceSeconds)}</b> {ui.sourceLength}
-              </span>
-              <span>
-                <b>{formatLength(result.seconds)}</b> {ui.newLength}
-              </span>
-              <span>
-                <b>+{result.semitones.toFixed(1)}</b> {ui.shift}
-              </span>
-            </p>
-
-            <div className="player">
-              <button
-                type="button"
-                className="play-btn"
-                data-tool-play
-                aria-pressed={playing}
-                aria-label={playing ? ui.pause : ui.play}
-                onClick={() => void togglePlay()}
-              >
-                {playing ? (
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                    <rect x="6" y="5" width="4" height="14" rx="1" />
-                    <rect x="14" y="5" width="4" height="14" rx="1" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                    <path d="M8 5.5v13l11-6.5z" />
-                  </svg>
-                )}
-              </button>
-              <span className="player__time">{formatClock(current)}</span>
-              <input
-                className="range player__scrub"
-                data-tool-seek
-                type="range"
-                min={0}
-                max={Math.max(0.1, playSeconds)}
-                step={0.01}
-                value={Math.min(current, playSeconds)}
-                aria-label={ui.seek}
-                onChange={(event) => {
-                  const next = Number(event.target.value);
-                  setCurrent(next);
-                  if (audioRef.current) audioRef.current.currentTime = next;
-                }}
-                onKeyDown={(event) => {
-                  const step = event.key === "ArrowRight" ? 5 : event.key === "ArrowLeft" ? -5 : 0;
-                  if (!step) return;
-                  event.preventDefault();
-                  const from = audioRef.current?.currentTime ?? current;
-                  const next = Math.max(0, Math.min(playSeconds, from + step));
-                  setCurrent(next);
-                  if (audioRef.current) audioRef.current.currentTime = next;
-                }}
-              />
-              <span className="player__time">{formatLength(playSeconds)}</span>
-            </div>
-
-            <div className="ab" role="group" aria-label={ui.abLabel}>
-              <button
-                type="button"
-                className="ab__btn"
-                aria-pressed={mode === "original"}
-                onClick={() => {
-                  audioRef.current?.pause();
-                  setMode("original");
-                  setCurrent(0);
-                }}
-              >
-                {ui.original}
-              </button>
-              <button
-                type="button"
-                className="ab__btn"
-                aria-pressed={mode === "nightcore"}
-                onClick={() => {
-                  audioRef.current?.pause();
-                  setMode("nightcore");
-                  setCurrent(0);
-                }}
-              >
-                {ui.nightcore}
-              </button>
-            </div>
-
-            <div className="wave" aria-hidden="true">
-              {peaks.map((peak, index) => (
-                <i
-                  key={index}
-                  style={{
-                    height: `${Math.max(6, Math.round(peak * 100))}%`,
-                    opacity: index / Math.max(1, peaks.length) <= played ? 1 : 0.42,
-                  }}
-                />
-              ))}
-            </div>
-
-            <div className="downloads">
-              <button type="button" className="btn btn--secondary" data-tool-download="wav" onClick={() => saveBlob(result.wav, `${baseName(file?.name)}-nightcore.wav`)}>
-                {ui.downloadWav}
-              </button>
-              <button
-                type="button"
-                className="btn btn--secondary"
-                data-tool-download="mp3"
-                aria-busy={mp3Busy}
-                aria-disabled={mp3Busy}
-                onClick={() => void downloadMp3()}
-              >
-                {mp3Busy ? ui.preparingMp3 : ui.downloadMp3}
-              </button>
-              <button type="button" className="quiet-link" data-tool-share onClick={() => void copyLink()}>
-                {copied ? ui.copied : ui.copyLink}
-              </button>
-            </div>
-
-            <p className="tiny">{ui.freeNote}</p>
-          </section>
-        ) : null}
-
-        <audio
-          ref={audioRef}
-          hidden
-          preload="metadata"
-          src={mode === "original" ? sourceUrl ?? undefined : result?.url}
-          onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onEnded={() => {
-            setPlaying(false);
-            setCurrent(0);
-          }}
-        />
       </div>
     </div>
   );
 }
+
+export default NightcoreTool;

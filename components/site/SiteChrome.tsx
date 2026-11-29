@@ -49,11 +49,15 @@ export function SiteHeader({ config, currentPath, language }: ChromeProps) {
               </Link>
             ))}
           </nav>
-          <div className="header-actions">
-            <Link prefetch={false} className="btn btn--secondary header-actions__cta" href="/#tool">
-              {ui.makeNightcore}
-            </Link>
-          </div>
+          {/* On the home page the tool's own start button sits in the first
+              screen; a second button with the same words would be a duplicate. */}
+          {isCurrent(path, "/") ? null : (
+            <div className="header-actions">
+              <Link prefetch={false} className="btn btn--secondary header-actions__cta" href="/#tool">
+                {ui.makeNightcore}
+              </Link>
+            </div>
+          )}
         </div>
       </header>
     </>

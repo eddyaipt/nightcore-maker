@@ -1,6 +1,6 @@
 {
   "title": "Nightcore Maker account",
-  "description": "See your Nightcore Maker plan, songs left this month, and saved setups. Switch plans or end renewal from the account page.",
+  "description": "See your Nightcore Maker plan and the setups you saved. Switch plans or end renewal from the account page.",
   "h1": "Account",
   "heroText": "Your account is where a signed-in plan and the setups you saved live after you sign in.",
   "ctas": [
@@ -19,15 +19,15 @@
     {
       "id": "what-you-see",
       "title": "What you see",
-      "body": "The page shows the plan name, how many songs are left this month, and the setups you have saved.",
+      "body": "The page shows the plan name, how many songs your plan processes in one batch, and the setups you have saved.",
       "items": [
         {
           "title": "The plan name",
           "body": "The name matches the plan you paid for. Allowances for each plan are on [pricing](/pricing/)."
         },
         {
-          "title": "Songs left",
-          "body": "The figure is songs left in the current month on that plan. It is not a second allowance."
+          "title": "Songs in one batch",
+          "body": "The figure is how many songs the plan renders in one batch: one song on Free and Plus, up to 20 on Studio."
         }
       ]
     },
@@ -55,7 +55,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Nightcore Maker account",
-    "description": "See your Nightcore Maker plan, songs left this month, and saved setups. Switch plans or end renewal from the account page.",
+    "description": "See your Nightcore Maker plan, the songs it processes in one batch, and saved setups. Switch plans or end renewal from the account page.",
     "url": "https://site.example/account/"
   }
 }

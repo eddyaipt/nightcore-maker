@@ -22,6 +22,13 @@ const doc = login as unknown as {
   sections?: Copy[];
 };
 
+/**
+ * The sign-in page's primary action: a control that starts Google sign-in in
+ * the Worker. While the site launches free first and no Google client is
+ * connected, the route answers with a page in words (never raw JSON), so the
+ * visitor is told plainly what sign-in will do and that the tool needs no
+ * account.
+ */
 export function LoginPage() {
   const ui = uiStringsFor("en");
   const sections = doc.sections ?? [];
@@ -32,13 +39,17 @@ export function LoginPage() {
       <main id="main" className="pg">
         <div className="shell">
           <PageHead title={doc.h1} lede={doc.heroText} />
-          <div className="panel">
-            {/* Free-first launch: there is no sign-in to offer yet, so the panel
-                says when accounts open and hands the visitor the tool. */}
+          <div className="panel" data-login-panel>
+            <a className="btn btn--primary" href="/api/auth/google/start" rel="nofollow">
+              Sign in with Google
+            </a>
             <p className="panel__note">{ui.accountsSoon}</p>
             <div className="panel__actions">
-              <Link prefetch={false} className="btn btn--primary" href="/#tool">
+              <Link prefetch={false} className="btn btn--secondary" href="/#tool">
                 {ui.makeNightcore}
+              </Link>
+              <Link prefetch={false} className="btn btn--secondary" href="/pricing/">
+                {ui.upgrade}
               </Link>
             </div>
           </div>

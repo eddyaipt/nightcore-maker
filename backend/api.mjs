@@ -25,11 +25,11 @@ const PLANS = [
     amount_usd: 0,
     period: "month",
     entitlements: [
-      "30 songs a month",
+      "One song at a time, rendered in your browser",
       "1 song in one batch",
       "Files up to 15 minutes",
-      "Free WAV and 320 kbps MP3 download",
-      "Rendered in your browser",
+      "Whole-song WAV and 320 kbps MP3 download",
+      "No saved setups, no treble lift",
     ],
   },
   {
@@ -38,7 +38,7 @@ const PLANS = [
     amount_usd: 6.99,
     period: "month",
     entitlements: [
-      "60 songs a month",
+      "Unlimited songs, one at a time",
       "20 saved setups",
       "Light treble lift at export",
       "Files up to 20 minutes",
@@ -51,7 +51,7 @@ const PLANS = [
     amount_usd: 69,
     period: "year",
     entitlements: [
-      "60 songs a month",
+      "Unlimited songs, one at a time",
       "20 saved setups",
       "Light treble lift at export",
       "Files up to 20 minutes",
@@ -64,7 +64,7 @@ const PLANS = [
     amount_usd: 12.99,
     period: "month",
     entitlements: [
-      "200 songs a month",
+      "Unlimited songs in your browser",
       "100 saved setups",
       "Light treble lift at export",
       "Files up to 30 minutes",
@@ -77,7 +77,7 @@ const PLANS = [
     amount_usd: 129,
     period: "year",
     entitlements: [
-      "200 songs a month",
+      "Unlimited songs in your browser",
       "100 saved setups",
       "Light treble lift at export",
       "Files up to 30 minutes",
@@ -87,9 +87,9 @@ const PLANS = [
 ];
 
 const TIER_LIMITS = {
-  free: { setups: 0, songs: 30 },
-  plus: { setups: 20, songs: 60 },
-  studio: { setups: 100, songs: 200 },
+  free: { setups: 0, batch: 1, treble: false, maxMinutes: 15 },
+  plus: { setups: 20, batch: 1, treble: true, maxMinutes: 20 },
+  studio: { setups: 100, batch: 20, treble: true, maxMinutes: 30 },
 };
 
 function tierOf(planId) {
@@ -114,6 +114,70 @@ function redirect(location, status = 303, extraHeaders = {}) {
   return new Response(null, {
     status,
     headers: { location, "cache-control": "no-store", ...extraHeaders },
+  });
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
+function wantsHtml(request) {
+  /* A visitor following a link gets a page; only a caller that asks for JSON
+     (?format=json or Accept: application/json) gets JSON. */
+  const accept = String(request.headers.get("accept") || "");
+  if (accept.includes("application/json")) return false;
+  try {
+    if (new URL(request.url).searchParams.get("format") === "json") return false;
+  } catch {
+    /* an unparsable URL is still a navigation */
+  }
+  return true;
+}
+
+/**
+ * The site launches before accounts and payments are connected. A visitor who
+ * follows a link to one of those routes gets a page in words, never raw JSON.
+ */
+function humanPage(title, body, links = [], status = 200) {
+  const anchors = links
+    .map(([label, href]) => `<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`)
+    .join("\n        ");
+  const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>${escapeHtml(title)} | Nightcore Maker</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; padding: 48px 20px; background: #0c1220; color: #eef3f8;
+        font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      main { max-width: 46rem; margin: 0 auto; }
+      h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.15; margin: 0 0 12px; }
+      p { margin: 0 0 20px; color: #a9b7cc; }
+      a { display: inline-block; min-height: 44px; margin: 0 16px 8px 0; padding: 10px 18px;
+        border-radius: 10px; border: 1px solid #4a5d7e; color: #eef3f8; text-decoration: none; }
+      a:first-of-type { background: #ff5a1f; border-color: #ff5a1f; color: #101010; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>${escapeHtml(title)}</h1>
+      <p>${escapeHtml(body)}</p>
+      ${anchors}
+    </main>
+  </body>
+</html>`;
+  return new Response(html, {
+    status,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
   });
 }
 
@@ -278,7 +342,19 @@ async function planFor(env, accountId) {
 
 async function handleGoogleStart(request, env) {
   if (!googleConfigured(env)) {
-    return redirect("/login/?state=signin_unavailable");
+    if (wantsHtml(request)) {
+      return humanPage(
+        "Sign-in opens with the paid plans",
+        "Nightcore Maker launches free first: the tool on the home page needs no account, and no sign-in client is connected yet. Everything the free lane promises works without one, and accounts open here once sign-in is switched on.",
+        [
+          ["Make a nightcore", "/"],
+          ["See the plans", "/pricing/"],
+          ["Read the account page", "/account/"],
+        ],
+        200,
+      );
+    }
+    return json({ error: "sign_in_not_configured" }, 503);
   }
   const state = randomHex(16);
   const redirectUri = `${siteOrigin(request)}/api/auth/google/callback`;
@@ -432,7 +508,7 @@ async function handleSetups(request, env, path) {
   if (path === "/api/setups") {
     if (request.method === "GET") {
       const rows = await env.DB.prepare(
-        "SELECT id, name, rate, semitones, treble, created_at FROM setups WHERE account_id = ? ORDER BY created_at DESC LIMIT 200",
+        "SELECT id, name, rate, semitones, treble, created_at FROM nightcore_setups WHERE account_id = ? ORDER BY created_at DESC LIMIT 200",
       )
         .bind(session.account_id)
         .all();
@@ -459,14 +535,14 @@ async function handleSetups(request, env, path) {
       }
       const setup = cleanSetup(body);
       if (!setup) return json({ error: "invalid_setup" }, 400);
-      const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM setups WHERE account_id = ?")
+      const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM nightcore_setups WHERE account_id = ?")
         .bind(session.account_id)
         .first();
       if (Number(count?.n || 0) >= limit) return json({ error: "setup_limit_reached", limit }, 403);
       const id = "setup_" + randomHex(8);
       const now = new Date().toISOString();
       await env.DB.prepare(
-        "INSERT INTO setups (id, account_id, name, rate, semitones, treble, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO nightcore_setups (id, account_id, name, rate, semitones, treble, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
       )
         .bind(id, session.account_id, setup.name, setup.rate, setup.semitones, setup.treble ? 1 : 0, now)
         .run();
@@ -479,7 +555,7 @@ async function handleSetups(request, env, path) {
   if (!id) return json({ error: "not_found" }, 404);
   if (request.method !== "DELETE") return json({ error: "method_not_allowed" }, 405);
   if (limit === 0) return json({ error: "upgrade_required" }, 403);
-  const result = await env.DB.prepare("DELETE FROM setups WHERE id = ? AND account_id = ?")
+  const result = await env.DB.prepare("DELETE FROM nightcore_setups WHERE id = ? AND account_id = ?")
     .bind(id, session.account_id)
     .run();
   if (!result.meta || result.meta.changes === 0) return json({ error: "not_found" }, 404);
@@ -555,8 +631,23 @@ async function handleReturn(request, env) {
   return redirect("/account/?state=" + encodeURIComponent(url.searchParams.get("state") || "returned"));
 }
 
-async function handlePortal(request) {
-  return redirect("/account/?state=portal_unavailable");
+async function handlePortal(request, env) {
+  if (paymentsConfigured(env) && env.PAYMENT_PORTAL_URL) {
+    return redirect(env.PAYMENT_PORTAL_URL, 303);
+  }
+  if (wantsHtml(request)) {
+    return humanPage(
+      "Plan changes are not open yet",
+      "No payment platform is connected to this site yet, so no plan renews and nothing is charged today. When payments are switched on, this is where a plan is changed or its renewal ended. A question about a charge goes to the contact page.",
+      [
+        ["Back to your account", "/account/"],
+        ["See the plans", "/pricing/"],
+        ["Contact", "/contact/"],
+      ],
+      200,
+    );
+  }
+  return json({ error: "payments_not_connected" }, 503);
 }
 
 function timingSafeEqual(a, b) {

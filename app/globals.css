@@ -381,7 +381,8 @@ textarea.field {
 }
 
 .hero h1 {
-  max-width: 16ch;
+  max-width: 22ch;
+  text-wrap: balance;
 }
 
 .hero__lede {

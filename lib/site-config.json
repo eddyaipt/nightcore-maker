@@ -883,14 +883,6 @@
     "requiresBilling": false
   },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in",
-      "payment_platform"
-    ]
-  },
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1181,5 +1173,13 @@
       ]
     }
   ],
-  "footerNote": "Nightcore Maker is an independent site run by its owner. It is not affiliated with YouTube, any record label, or the tools named for comparison."
+  "footerNote": "Nightcore Maker is an independent site run by its owner. It is not affiliated with YouTube, any record label, or the tools named for comparison.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in",
+      "payment_platform"
+    ]
+  }
 }
