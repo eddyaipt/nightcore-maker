@@ -1,126 +1,115 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { siteConfig, type SiteConfig } from "@/lib/site-config";
-import { uiStringsFor, type UiStrings } from "@/lib/ui-strings";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import type { Route, SiteConfig } from "../../lib/site-config";
+import { uiStringsFor } from "../../lib/ui-strings";
 
 type ChromeProps = {
-  config?: SiteConfig;
+  config: SiteConfig;
+  currentPath?: string;
   language?: string;
 };
 
-function BrandMark({ config }: { config: SiteConfig }) {
-  return (
-    <a className="brand" href="/">
-      {config.brandLogo ? (
-        <img src={config.brandLogo} alt="" width={28} height={28} />
-      ) : null}
-      <span>{config.brandName}</span>
-    </a>
-  );
+function isCurrent(currentPath: string | undefined, href: string): boolean {
+  if (!currentPath) return false;
+  const clean = (value: string) => value.replace(/\/+$/, "") || "/";
+  return clean(currentPath) === clean(href);
 }
 
-export function SiteHeader({ config = siteConfig, language = "en" }: ChromeProps) {
-  const ui = uiStringsFor(language);
-  const [open, setOpen] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/auth/session", { credentials: "same-origin" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body) => {
-        if (!cancelled && body && body.signedIn) setSignedIn(true);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
+export function SiteHeader({ config, currentPath, language }: ChromeProps) {
+  const ui = uiStringsFor(language ?? config.language ?? "en");
+  const pathname = usePathname();
+  const path = currentPath ?? pathname ?? undefined;
+  const links = config.nav ?? [];
   return (
-    <header className="site-header">
-      <a className="skip-link" href="#content">
+    <>
+      <a className="skip-link" href="#main">
         {ui.skipToContent}
       </a>
-      <div className="shell header-bar">
-        <BrandMark config={config} />
-        <nav className="header-nav" aria-label={ui.navLabel}>
-          {config.nav.map((item) => (
-            <a key={item.href} href={item.href}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        <div className="header-actions">
-          {signedIn ? (
-            <a className="header-account" href="/account/">
-              {ui.account}
-            </a>
-          ) : (
-            <a className="header-signin" href="/login/" data-shipsite-google-login>
-              {ui.signIn}
-            </a>
-          )}
-          <button
-            type="button"
-            className="menu-button"
-            aria-expanded={open}
-            aria-controls="site-menu"
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? ui.closeMenu : ui.openMenu}
-          </button>
-        </div>
-      </div>
-      {open ? (
-        <div className="header-menu" id="site-menu">
-          <nav aria-label={ui.navLabel}>
-            {config.nav.map((item) => (
-              <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
-                {item.label}
-              </a>
+      <header className="site-header">
+        <div className="site-header__inner">
+          <Link prefetch={false} className="brand" href="/" aria-label={config.brandName}>
+            {config.brandLogo ? (
+              // The mark is decorative; the words beside it carry the name.
+              <img className="brand__mark" src={config.brandLogo} alt="" width={26} height={26} />
+            ) : null}
+            <span className="brand__name">{config.brandName}</span>
+          </Link>
+          <nav className="nav" aria-label={ui.navLabel}>
+            {links.map((link) => (
+              <Link prefetch={false}
+                key={link.href}
+                className="nav__link"
+                href={link.href}
+                aria-current={isCurrent(path, link.href) ? "page" : undefined}
+              >
+                {link.label}
+              </Link>
             ))}
-            {signedIn ? (
-              <a href="/account/">{ui.account}</a>
-            ) : (
-              <a href="/login/" data-shipsite-google-login>
-                {ui.signIn}
-              </a>
-            )}
           </nav>
+          <div className="header-actions">
+            <Link prefetch={false} className="btn btn--secondary header-actions__cta" href="/#tool">
+              {ui.makeNightcore}
+            </Link>
+          </div>
         </div>
-      ) : null}
-    </header>
+      </header>
+    </>
   );
 }
 
-export function SiteFooter({ config = siteConfig, language = "en" }: ChromeProps) {
-  const ui = uiStringsFor(language);
-  void ui;
+/** Every public route is reachable from the footer, including pages the
+ *  design added after the nav was written. */
+function pageLinks(config: SiteConfig): { label: string; href: string }[] {
+  const routes: Route[] = config.routes ?? [];
+  return routes.map((route) => ({ label: route.navLabel || route.path, href: route.path }));
+}
+
+export function SiteFooter({ config, language }: ChromeProps) {
+  const ui = uiStringsFor(language ?? config.language ?? "en");
+  const groups = config.footerGroups ?? [];
+  const linked = new Set(groups.flatMap((group) => group.links.map((link) => link.href)));
+  const remaining = pageLinks(config).filter((link) => !linked.has(link.href));
   return (
     <footer className="site-footer">
-      <div className="shell footer-grid">
-        {(config.footerGroups ?? []).map((group) => (
-          <nav key={group.title} aria-label={group.title}>
-            <p className="footer-title">{group.title}</p>
-            <ul>
-              {group.links.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href}>{link.label}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
-      </div>
-      <div className="shell footer-note">
-        <p>{config.footerNote}</p>
-        {config.freePlanCredit ? (
-          <p>
-            <a href={config.freePlanCredit.href}>{config.freePlanCredit.label}</a>
-          </p>
-        ) : null}
+      <div className="shell">
+        <div className="footer__grid">
+          <div className="footer__brand">
+            <span className="brand">
+              {config.brandLogo ? (
+                <img className="brand__mark" src={config.brandLogo} alt="" width={24} height={24} />
+              ) : null}
+              <span className="brand__name">{config.brandName}</span>
+            </span>
+            {config.footerNote ? <p className="footer__small">{config.footerNote}</p> : null}
+          </div>
+          {groups.map((group) => (
+            <div className="footer__group" key={group.title}>
+              <h2>{group.title}</h2>
+              <ul className="footer__links">
+                {group.links.map((link) => (
+                  <li key={`${group.title}-${link.href}`}>
+                    <Link prefetch={false} href={link.href}>{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {remaining.length ? (
+            <div className="footer__group">
+              <h2>{ui.footerPages}</h2>
+              <ul className="footer__links">
+                {remaining.map((link) => (
+                  <li key={`pages-${link.href}`}>
+                    <Link prefetch={false} href={link.href}>{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
       </div>
     </footer>
   );

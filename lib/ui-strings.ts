@@ -1,185 +1,225 @@
+/** Every word the site's own code writes for a visitor, by key. */
 export type Language = "en";
 
 export interface UiStrings {
+  /* chrome */
   navLabel: string;
-  openMenu: string;
-  closeMenu: string;
+  skipToContent: string;
   signIn: string;
   account: string;
   signOut: string;
-  skipToContent: string;
+  footerPages: string;
+  /* tool — before any input */
+  toolTitle: string;
   chooseSong: string;
+  chooseFile: string;
   dropSong: string;
-  fileStays: string;
   formats: string;
-  demoSoon: string;
+  fileStays: string;
+  demoSong: string;
+  demoUnavailable: string;
   addSong: string;
   makeNightcore: string;
-  making: string;
-  stageDecode: string;
-  stageRender: string;
-  stageEncode: string;
-  fileTooBig: string;
-  fileType: string;
-  fileEmpty: string;
-  decodeFailed: string;
-  renderFailed: string;
-  exportFailed: string;
-  previewKept: string;
-  play: string;
-  pause: string;
-  hearSource: string;
-  hearNightcore: string;
+  changeSong: string;
+  /* tool — presets and options */
+  speed: string;
+  presetsLabel: string;
+  moreOptions: string;
+  pitch: string;
+  pitchSeparate: string;
+  trebleLift: string;
+  plusTag: string;
+  trebleNeedsPlus: string;
+  semitoneUnit: string;
+  /* tool — working */
+  workingDecode: string;
+  workingRender: string;
+  workingEncode: string;
+  progressLabel: string;
+  /* tool — result */
+  resultTitle: string;
   sourceLength: string;
   newLength: string;
-  semitoneShift: string;
+  shift: string;
+  play: string;
+  pause: string;
+  seek: string;
+  original: string;
+  nightcore: string;
   downloadWav: string;
   downloadMp3: string;
+  preparingMp3: string;
   copyLink: string;
-  linkCopied: string;
-  moreOptions: string;
-  hideOptions: string;
-  speed: string;
-  pitchApart: string;
-  treble: string;
-  trebleHint: string;
-  waveformLabel: string;
-  seek: string;
-  progressLabel: string;
-  freeLine: string;
-  saveSetup: string;
-  setupName: string;
-  setupSaved: string;
-  setupSaveFailed: string;
-  signInToSave: string;
-  deleteSetup: string;
-  setupDeleted: string;
-  noSetups: string;
-  loadingSetups: string;
+  copied: string;
+  copyFailed: string;
+  freeNote: string;
+  waveLabel: string;
+  /* errors */
+  notAudioError: string;
+  tooBigError: string;
+  unreadableError: string;
+  noSongError: string;
+  exportFailedError: string;
+  playbackFailed: string;
+  /* contact */
   contactSending: string;
   contactStored: string;
   contactFailed: string;
   contactEmailInvalid: string;
   contactMessageMissing: string;
-  billingMonthly: string;
-  billingAnnual: string;
-  recommended: string;
+  emailLabel: string;
+  messageLabel: string;
+  emailPlaceholder: string;
+  messagePlaceholder: string;
+  sendMessage: string;
+  /* billing */
+  monthly: string;
+  yearly: string;
+  questions: string;
+  abLabel: string;
+  continueWithGoogle: string;
+  checkoutCta: string;
+  freePlan: string;
+  perYear: string;
+  currentPlan: string;
+  upgrade: string;
+  perMonth: string;
+  onThisPage: string;
+  contactSend: string;
+  contactSuccess: string;
+  signedInAs: string;
+  planLabel: string;
+  signInUnavailable: string;
+  checkoutUnavailable: string;
+  comingSoon: string;
+  billedMonthly: string;
+  accountsSoon: string;
+  choosePlan: string;
+  accountLoading: string;
+  accountSignInFirst: string;
+  accountNoSetups: string;
   thenPrice: string;
   billedYearly: string;
   savePercent: string;
-  currentPlan: string;
-  manageBilling: string;
-  checkoutStart: string;
-  signedInAs: string;
-  notSignedIn: string;
-  perMonth: string;
-  perYear: string;
-  songsThisMonth: string;
-  resetOn: string;
-  fileCard: string;
-  removeFile: string;
-  rateLive: string;
-  semitoneLive: string;
-  abLabel: string;
-  workingHint: string;
-  shareTitle: string;
-  planFree: string;
-  planPlus: string;
-  planStudio: string;
-  trebleNeedsPlus: string;
-  secondSongHint: string;
-  cancelRender: string;
+  mostPopular: string;
+  /* account */
+  setupsTitle: string;
+  setupsEmpty: string;
+  saveSetup: string;
+  setupName: string;
+  deleteSetup: string;
+  loading: string;
+  signedOutNotice: string;
 }
 
 const en: UiStrings = {
-  navLabel: "Primary",
-  openMenu: "Open menu",
-  closeMenu: "Close menu",
+  navLabel: "Main",
+  skipToContent: "Skip to content",
   signIn: "Sign in",
   account: "Account",
   signOut: "Sign out",
-  skipToContent: "Skip to content",
-  chooseSong: "Choose a song",
+  footerPages: "Pages",
+
+  toolTitle: "Make a nightcore",
+  chooseSong: "Choose a song to speed up",
+  chooseFile: "Choose file",
   dropSong: "Drop your song here",
-  fileStays: "The file stays on this device.",
-  formats: "MP3 or WAV, up to 100 MB.",
-  demoSoon: "Demo song",
-  addSong: "Add a song",
-  makeNightcore: "Make nightcore",
-  making: "Making nightcore",
-  stageDecode: "Reading the song",
-  stageRender: "Raising speed and pitch",
-  stageEncode: "Writing the file",
-  fileTooBig: "That file is over 100 MB. Pick a smaller MP3 or WAV.",
-  fileType: "Nightcore Maker reads MP3 and WAV. Pick one of those.",
-  fileEmpty: "That file is empty. Pick another song.",
-  decodeFailed: "This file could not be read as audio. Try another MP3 or WAV.",
-  renderFailed: "The nightcore did not finish. The preview is still here. Try again.",
-  exportFailed: "The download did not finish. The preview is still here.",
-  previewKept: "The preview is still here.",
+  formats: "MP3 or WAV, up to 100 MB",
+  fileStays: "The file stays on this device",
+  demoSong: "Demo song",
+  demoUnavailable: "Demo song coming soon",
+  addSong: "Add your song",
+  makeNightcore: "Make my nightcore",
+  changeSong: "Change song",
+
+  speed: "Speed",
+  presetsLabel: "Speed and pitch together",
+  moreOptions: "More options",
+  pitch: "Pitch",
+  pitchSeparate: "Set speed and pitch separately",
+  trebleLift: "Treble lift",
+  plusTag: "Plus",
+  trebleNeedsPlus: "The treble lift is a Plus effect. The free export is the plain nightcore.",
+  semitoneUnit: "st",
+
+  workingDecode: "Reading the song",
+  workingRender: "Rendering the nightcore",
+  workingEncode: "Finishing the file",
+  progressLabel: "Making the nightcore",
+
+  resultTitle: "Your nightcore",
+  sourceLength: "source",
+  newLength: "nightcore",
+  shift: "pitch",
   play: "Play",
   pause: "Pause",
-  hearSource: "Source",
-  hearNightcore: "Nightcore",
-  sourceLength: "Source",
-  newLength: "Nightcore",
-  semitoneShift: "Pitch",
+  seek: "Seek through the song",
+  original: "Original",
+  nightcore: "Nightcore",
   downloadWav: "Download WAV",
-  downloadMp3: "Download MP3",
-  copyLink: "Copy link",
-  linkCopied: "Link copied",
-  moreOptions: "More options",
-  hideOptions: "Hide options",
-  speed: "Speed",
-  pitchApart: "Pitch apart from speed",
-  treble: "Light treble lift",
-  trebleHint: "Plus adds one light treble lift at export.",
-  waveformLabel: "Nightcore waveform",
-  seek: "Seek",
-  progressLabel: "Nightcore progress",
-  freeLine: "The first whole song is free. Plus keeps saved setups, a light treble lift and a second song.",
+  downloadMp3: "Download 320 kbps MP3",
+  preparingMp3: "Preparing MP3",
+  copyLink: "Copy link to this setup",
+  copied: "Link copied",
+  copyFailed: "Could not copy the link",
+  freeNote: "First song free, no account, no watermark.",
+  waveLabel: "Waveform of the nightcore",
+
+  notAudioError: "That file is not an MP3 or WAV. Choose an audio file.",
+  tooBigError: "That file is over 100 MB. Choose a shorter song or a lower bitrate copy.",
+  unreadableError: "That file could not be read. Choose another MP3 or WAV.",
+  noSongError: "No song has been added yet, so it could not be read. Choose an MP3 or WAV file first.",
+  exportFailedError: "The file could not be finished. Your preview is still here; try the download again.",
+  playbackFailed: "Playback was blocked. Press play again.",
+
+  contactSending: "Sending",
+  contactStored: "Message received. A reply comes to the address you gave.",
+  contactFailed: "The message did not send. Try again, or write to the address above.",
+  contactEmailInvalid: "That email address looks incomplete.",
+  contactMessageMissing: "Write a message first.",
+  emailLabel: "Your email",
+  messageLabel: "Message",
+  emailPlaceholder: "you@example.com",
+  messagePlaceholder: "What happened, and which song or plan it was",
+  sendMessage: "Send message",
+
+  monthly: "Monthly",
+  yearly: "Yearly",
+  questions: "Questions",
+  abLabel: "Compare the original and the nightcore",
+  continueWithGoogle: "Continue with Google",
+  checkoutCta: "Continue to checkout",
+  freePlan: "Free",
+  perYear: "/yr",
+  currentPlan: "Your plan",
+  upgrade: "See plans",
+  perMonth: "/mo",
+  onThisPage: "On this page",
+  contactSend: "Send message",
+  contactSuccess: "Message stored. We reply to the address you gave.",
+  signedInAs: "Signed in as",
+  planLabel: "Plan",
+  signInUnavailable: "Sign-in is not connected yet, so accounts open soon.",
+  checkoutUnavailable: "Payments are not connected yet. Nothing has been charged.",
+  comingSoon: "Coming soon",
+  billedMonthly: "Billed monthly, cancel whenever you like.",
+  accountsSoon: "Accounts open with the paid plans. The tool on the home page needs no account.",
+  choosePlan: "Choose this plan",
+  accountLoading: "Loading your account…",
+  accountSignInFirst: "Sign in to see your saved setups.",
+  accountNoSetups: "No saved setups yet.",
+  thenPrice: "then",
+  billedYearly: "billed yearly",
+  savePercent: "save",
+  mostPopular: "Most popular",
+
+  setupsTitle: "Saved setups",
+  setupsEmpty: "No saved setups yet. Save one from the tool to keep a rate and pitch for next time.",
   saveSetup: "Save this setup",
   setupName: "Setup name",
-  setupSaved: "Setup saved.",
-  setupSaveFailed: "That setup was not saved.",
-  signInToSave: "Sign in to save this setup.",
   deleteSetup: "Delete",
-  setupDeleted: "Setup deleted.",
-  noSetups: "No saved setups yet.",
-  loadingSetups: "Loading saved setups.",
-  contactSending: "Sending.",
-  contactStored: "Message stored. We will reply by email.",
-  contactFailed: "That message was not stored. Try again.",
-  contactEmailInvalid: "Enter an email we can reply to.",
-  contactMessageMissing: "Write a message first.",
-  billingMonthly: "Monthly",
-  billingAnnual: "Annual",
-  recommended: "Most people pick this",
-  thenPrice: "then",
-  billedYearly: "billed",
-  savePercent: "save",
-  currentPlan: "Current plan",
-  manageBilling: "Manage billing",
-  checkoutStart: "Continue to checkout",
-  signedInAs: "Signed in as",
-  notSignedIn: "Not signed in",
-  perMonth: "/ month",
-  perYear: "yearly",
-  songsThisMonth: "Songs this month",
-  resetOn: "Allowance returns",
-  fileCard: "Loaded song",
-  removeFile: "Remove song",
-  rateLive: "Speed",
-  semitoneLive: "Extra pitch",
-  abLabel: "Compare",
-  workingHint: "A 1.25× nightcore of a three-minute song is about two minutes twenty-four seconds.",
-  shareTitle: "Nightcore Maker",
-  planFree: "Free",
-  planPlus: "Plus",
-  planStudio: "Studio",
-  trebleNeedsPlus: "Treble lift is a Plus export. The free preview stays as it is.",
-  secondSongHint: "The first song is free. A second song this month is on Plus.",
-  cancelRender: "Stop",
+  loading: "Loading",
+  signedOutNotice: "Sign in to see saved setups. Downloads stay free without an account.",
 };
 
 const strings: Record<Language, UiStrings> = { en };
@@ -187,3 +227,5 @@ const strings: Record<Language, UiStrings> = { en };
 export function uiStringsFor(language: string): UiStrings {
   return strings[(language as Language) in strings ? (language as Language) : "en"];
 }
+
+export type { UiStrings as default };

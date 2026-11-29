@@ -1,0 +1,86 @@
+/** The site's paid plans: what the pricing contract sells, priced per billing period. */
+export type Billing = "monthly" | "yearly";
+
+export type Tier = {
+  id: "plus" | "studio";
+  name: string;
+  popular: boolean;
+  monthly: number;
+  yearly: number;
+  save: number;
+  monthlyPlanId: string;
+  yearlyPlanId: string;
+};
+
+export const TIERS: Tier[] = [
+  {
+    id: "plus",
+    name: "Plus",
+    popular: true,
+    monthly: 6.99,
+    yearly: 69,
+    save: 18,
+    monthlyPlanId: "plus",
+    yearlyPlanId: "plus-annual",
+  },
+  {
+    id: "studio",
+    name: "Studio",
+    popular: false,
+    monthly: 12.99,
+    yearly: 129,
+    save: 17,
+    monthlyPlanId: "studio",
+    yearlyPlanId: "studio-annual",
+  },
+];
+
+/** The monthly figure a yearly plan works out to: price / 12, to the cent. */
+export function monthlyEquivalent(tier: Tier): number {
+  return Math.round((tier.yearly / 12) * 100) / 100;
+}
+
+export function money(value: number): string {
+  return `$${value.toFixed(2)}`;
+}
+
+export function checkoutHref(planId: string): string {
+  return `/api/pay/checkout?plan=${encodeURIComponent(planId)}`;
+}
+
+/**
+ * Approved plan copy names the price inside its sentence. The price is set as
+ * the card's own figure, so the sentence loses that clause and keeps the rest
+ * word for word.
+ */
+export function stripPriceClause(body: string): string {
+  return body
+    .split(/(?<=\.)\s+/)
+    .filter((sentence) => !sentence.includes("$"))
+    .join(" ")
+    .trim();
+}
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** 2026-11-29T13:28:10.202Z -> "29 November 2026", the same on server and client. */
+export function formatDay(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) return "";
+  const day = Number(match[3]);
+  const month = MONTHS[Number(match[2]) - 1] ?? "";
+  return `${day} ${month} ${match[1]}`;
+}

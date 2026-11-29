@@ -1,7 +1,7 @@
 {
   "title": "Nightcore Maker: free, from your own song",
   "description": "Nightcore Maker makes a free, faster, higher preview from a song you already have, then a sped-up version you can download.",
-  "h1": "Make a nightcore from your song",
+  "h1": "Nightcore maker from the song you already have",
   "heroText": "Nightcore Maker makes a faster, higher nightcore from a song you already have. Hear the preview, then download the whole sped-up version. The first song needs no account. Saved setups, a treble lift, and batches are on the [paid plans](/pricing/).",
   "ctas": [
     {
@@ -109,7 +109,7 @@
     "@graph": [
       {
         "@type": "WebPage",
-        "name": "Make a nightcore from your song",
+        "name": "Nightcore maker from the song you already have",
         "url": "https://site.example/",
         "description": "Nightcore Maker makes a free, faster, higher preview from a song you already have, then a sped-up version you can download."
       },

@@ -1,1 +1,8 @@
-{}
+{
+  "/images/booth-hands.png": {
+    "src": "/images/derived/share/booth-hands.95245545.1200x630.jpg",
+    "width": 1200,
+    "height": 630,
+    "sha": "952455454cfb170c3834352783739abbcd2874a554ce819cf90eb108bfcb7aa2"
+  }
+}
