@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { salesOpen } from "@/lib/launch-state";
 import type { UiStrings } from "@/lib/ui-strings";
 import {
   TIERS,
@@ -93,18 +94,24 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
                     <div className="plan__copy">
                       <RichText text={stripPriceClause(copy.body ?? "")} />
                     </div>
-                    <a
-                      className={
-                        tier.popular
-                          ? "btn btn--primary btn--block plan__cta"
-                          : "btn btn--secondary btn--block plan__cta"
-                      }
-                      href={checkoutHref(view === "yearly" ? tier.yearlyPlanId : tier.monthlyPlanId)}
-                      data-shipsite-checkout=""
-                      data-product={view === "yearly" ? tier.yearlyPlanId : tier.monthlyPlanId}
-                    >
-                      {ui.checkoutCta}
-                    </a>
+                    {salesOpen ? (
+                      <a
+                        className={
+                          tier.popular
+                            ? "btn btn--primary btn--block plan__cta"
+                            : "btn btn--secondary btn--block plan__cta"
+                        }
+                        href={checkoutHref(view === "yearly" ? tier.yearlyPlanId : tier.monthlyPlanId)}
+                        data-shipsite-checkout=""
+                        data-product={view === "yearly" ? tier.yearlyPlanId : tier.monthlyPlanId}
+                      >
+                        {ui.checkoutCta}
+                      </a>
+                    ) : (
+                      <span className="btn btn--block plan__cta--soon" aria-disabled="true">
+                        {ui.comingSoon}
+                      </span>
+                    )}
                   </div>
                 );
               })}

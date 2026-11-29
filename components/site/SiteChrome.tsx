@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import type { Route, SiteConfig } from "../../lib/site-config";
 import { uiStringsFor } from "../../lib/ui-strings";
+import { signInAvailable } from "../../lib/launch-state";
 import { SignInControl } from "../native/SignInControl";
 
 type ChromeProps = {
@@ -51,7 +52,9 @@ export function SiteHeader({ config, currentPath, language }: ChromeProps) {
             ))}
           </nav>
           <div className="header-actions">
-            <SignInControl ui={ui} className="header-actions__signin" />
+            {signInAvailable ? (
+              <SignInControl ui={ui} className="header-actions__signin" />
+            ) : null}
             <Link prefetch={false} className="btn btn--secondary header-actions__cta" href="/#tool">
               {ui.makeNightcore}
             </Link>

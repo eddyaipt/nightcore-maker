@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import pricing from "@/content/pricing.json";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import { salesOpen } from "@/lib/launch-state";
 import { siteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
@@ -34,6 +35,17 @@ export function PricingPage() {
       <main id="main" className="pg">
         <div className="shell">
           <PageHead title={doc.h1} lede={doc.heroText} />
+
+          {salesOpen ? null : (
+            <p className="pricing__trust pricing__notice">
+              The paid plans are not on sale yet: card payment is not connected, so nothing is charged
+              today. Every plan below shows what it will include. The nightcore maker on the{" "}
+              <Link prefetch={false} href="/">
+                home page
+              </Link>{" "}
+              is free and needs no account.
+            </p>
+          )}
 
           {doc.sections.map((section) => (
             <section key={section.id} className="section" aria-labelledby={`${section.id}-title`}>
@@ -105,7 +117,10 @@ export function PricingPage() {
           <p className="pricing__trust">
             Card payment through the site&apos;s checkout. Cancel any time from your account; a refund
             request goes through the{" "}
-            <Link prefetch={false} href="/refunds/">refund page</Link>.
+            <Link prefetch={false} href="/refunds/">
+              refund page
+            </Link>
+            .
           </p>
         </div>
       </main>

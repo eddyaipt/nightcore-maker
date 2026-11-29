@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import type { UiStrings } from "@/lib/ui-strings";
+
+import { signInAvailable } from "@/lib/launch-state";
 
 import { SignInControl } from "./SignInControl";
 
@@ -85,9 +88,15 @@ export function AccountPanel({ ui }: { ui: UiStrings }) {
     return (
       <div className="panel">
         <p className="panel__title">{ui.notSignedIn}</p>
-        <p className="panel__note">{ui.signInForSetups}</p>
+        <p className="panel__note">{signInAvailable ? ui.signInForSetups : ui.accountsSoon}</p>
         <div className="panel__actions">
-          <SignInControl ui={ui} className="btn btn--primary" withNote />
+          {signInAvailable ? (
+            <SignInControl ui={ui} className="btn btn--primary" withNote />
+          ) : (
+            <Link className="btn btn--primary" href="/#tool">
+              {ui.makeNightcore}
+            </Link>
+          )}
         </div>
       </div>
     );

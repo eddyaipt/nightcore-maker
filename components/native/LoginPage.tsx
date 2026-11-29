@@ -8,6 +8,8 @@ import { uiStringsFor } from "@/lib/ui-strings";
 
 import { PageHead } from "./PageHead";
 import { RichText } from "./RichText";
+import { signInAvailable } from "@/lib/launch-state";
+
 import { AuthNotice, SignInControl } from "./SignInControl";
 
 type Copy = {
@@ -35,10 +37,16 @@ export function LoginPage() {
           <PageHead title={doc.h1} lede={doc.heroText} />
           <div className="panel">
             <AuthNotice ui={ui} />
-            <p className="panel__note">{ui.signInPitch}</p>
+            <p className="panel__note">{signInAvailable ? ui.signInPitch : ui.accountsSoon}</p>
             <div className="panel__actions">
-              <SignInControl ui={ui} className="btn btn--primary" withNote />
-              <Link prefetch={false} className="btn btn--secondary" href="/#tool">
+              {signInAvailable ? (
+                <SignInControl ui={ui} className="btn btn--primary" withNote />
+              ) : null}
+              <Link
+                prefetch={false}
+                className={signInAvailable ? "btn btn--secondary" : "btn btn--primary"}
+                href="/#tool"
+              >
                 {ui.makeNightcore}
               </Link>
             </div>
