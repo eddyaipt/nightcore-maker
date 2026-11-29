@@ -44,10 +44,6 @@ export function money(value: number): string {
   return `$${value.toFixed(2)}`;
 }
 
-export function checkoutHref(planId: string): string {
-  return `/api/pay/checkout?plan=${encodeURIComponent(planId)}`;
-}
-
 /**
  * Approved plan copy names the price inside its sentence. The price is set as
  * the card's own figure, so the sentence loses that clause and keeps the rest
