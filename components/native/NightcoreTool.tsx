@@ -23,6 +23,7 @@ import {
   type RenderStage,
 } from "@/lib/nightcore";
 import type { UiStrings } from "@/lib/ui-strings";
+import { track } from "@/lib/events";
 
 type SongStatus = "ready" | "working" | "done" | "error";
 type PlayerMode = "original" | "nightcore";
@@ -117,6 +118,20 @@ function readPlanFromJson(data: unknown): PlanInfo | null {
 }
 
 /**
+ * The tool's own example: a real recording, not a tone. Enrico Caruso sings
+ * Handel's "Ombra mai fu" (recorded 1920); its Wikimedia Commons file page
+ * states the recording is in the public domain, so it can be played, changed
+ * and shared. Source:
+ * https://commons.wikimedia.org/wiki/File:Enrico_Caruso,_George_Frideric_Handel,_Ombra_mai_fu_(Serse).ogg
+ */
+const EXAMPLE_SONG = {
+  src: "/example/ombra-mai-fu-caruso.mp3",
+  fileName: "Enrico Caruso - Ombra mai fu (Handel, 1920).mp3",
+  credit: "Enrico Caruso, \u201cOmbra mai fu\u201d (Handel, 1920) \u2014 public domain, via Wikimedia Commons",
+  page: "https://commons.wikimedia.org/wiki/File:Enrico_Caruso,_George_Frideric_Handel,_Ombra_mai_fu_(Serse).ogg",
+} as const;
+
+/**
  * The nightcore maker. The whole loop — song, presets, start, player, A/B,
  * scrubber, WAV/MP3 and the copy link — lives in one card that fits a 1440x900
  * screen: inputs and settings on the left, the result and its controls on the
@@ -135,6 +150,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const [upgradeNote, setUpgradeNote] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "error" | "note" | "success"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [exampleBusy, setExampleBusy] = useState(false);
   const [stage, setStage] = useState<RenderStage>("decode");
   const [progress, setProgress] = useState(0);
   const [signature, setSignature] = useState<Signature | null>(null);
@@ -155,6 +171,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const shareRead = useRef(false);
+  const exampleRequest = useRef(false);
 
   /* ---------------------------------------------------------------- plan */
   useEffect(() => {
@@ -228,6 +245,11 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
         return [...previous, ...added];
       });
       setNotice(rejected ? { tone: "error", text: rejected } : null);
+      const firstSong = accepted[0];
+      track("task_start", {
+        format: (firstSong.type.split("/")[1] || firstSong.name.split(".").pop() || "").slice(0, 12),
+        example: exampleRequest.current,
+      });
       const first = accepted[0];
       try {
         const buffer = await decodeAudioBytes(await first.arrayBuffer());
@@ -324,6 +346,51 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     }
   }, [busy, effectiveSemitones, plan.treble, rate, treble, separate, semitoneOffset, songs, updateSong]);
 
+  /* ------------------------------------------------------------- example */
+  const loadExample = useCallback(async () => {
+    if (exampleBusy) return;
+    setExampleBusy(true);
+    /* The example is the classic nightcore: 1.25x, with the pitch that goes with it. */
+    setRate(PRESET_RATES.classic);
+    setSemitoneOffset(0);
+    setSeparate(false);
+    setTreble(false);
+    try {
+      const response = await fetch(EXAMPLE_SONG.src, { credentials: "same-origin" });
+      if (!response.ok) throw new Error("example_fetch");
+      const blob = await response.blob();
+      const file = new File([blob], EXAMPLE_SONG.fileName, { type: "audio/mpeg" });
+      if (inputRef.current) {
+        try {
+          const transfer = new DataTransfer();
+          transfer.items.add(file);
+          inputRef.current.files = transfer.files;
+        } catch {
+          /* A browser that refuses the transfer still gets the song below. */
+        }
+      }
+      setSongs([]);
+      exampleRequest.current = true;
+      await addFiles([file]);
+    } catch {
+      exampleRequest.current = false;
+      setNotice({
+        tone: "error",
+        text: "The example song did not load. Choose a song from your device instead.",
+      });
+    } finally {
+      setExampleBusy(false);
+    }
+  }, [addFiles, exampleBusy]);
+
+  useEffect(() => {
+    if (!exampleRequest.current || busy) return;
+    const waiting = songs.find((entry) => !entry.locked && entry.status === "ready");
+    if (!waiting) return;
+    exampleRequest.current = false;
+    void start();
+  }, [busy, songs, start]);
+
   /* ------------------------------------------------------------- player */
   const activeSong = useMemo(() => {
     const found = songs.find((entry) => entry.id === activeId && entry.result);
@@ -331,6 +398,13 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     return songs.find((entry) => entry.result) ?? null;
   }, [activeId, songs]);
   const result = activeSong?.result ?? null;
+
+  const completed = useRef<unknown>(null);
+  useEffect(() => {
+    if (!result || completed.current === result) return;
+    completed.current = result;
+    track("task_complete", { rate: result.rate, pitch: result.semitones, treble: result.treble });
+  }, [result]);
 
   useEffect(() => {
     const file = activeSong?.file ?? null;
@@ -385,6 +459,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     if (!result) return;
     try {
       saveBlob(result.wav, `${baseName(activeSong?.file.name)}-nightcore.wav`);
+      track("export", { format: "wav", seconds: Math.round(result.seconds || 0) });
     } catch {
       setNotice({ tone: "error", text: "The WAV download did not start. Try again, or use the MP3." });
     }
@@ -398,6 +473,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
       const mp3 = await encodeMp3Async(audio);
       const blob = new Blob([mp3 instanceof Uint8Array ? new Uint8Array(mp3) : mp3], { type: "audio/mpeg" });
       saveBlob(blob, `${baseName(activeSong?.file.name)}-nightcore.mp3`);
+      track("export", { format: "mp3", seconds: Math.round(result.seconds || 0) });
     } catch {
       setNotice({ tone: "error", text: "The MP3 could not be made here. The WAV download above is the same nightcore." });
     } finally {
@@ -483,9 +559,14 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                 accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/ogg,audio/flac,.mp3,.wav,.m4a,.ogg,.flac"
                 data-tool-input="song"
                 className="dropzone__input"
+                onClick={(event) => {
+                  /* Clear the picker's own value before a new choice so the same
+                     file can be chosen again; the file just read stays on the
+                     input afterwards, the way the card still names it. */
+                  (event.currentTarget as HTMLInputElement).value = "";
+                }}
                 onChange={(event) => {
                   void addFiles(event.target.files);
-                  event.target.value = "";
                 }}
               />
               {songs.length === 0 ? (
@@ -503,7 +584,25 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                   </span>
                 </span>
               )}
+              <span className="dropzone__cta">Choose a file</span>
             </label>
+
+            <div className="tool__example">
+              <button
+                type="button"
+                className="link-btn tool__example-btn"
+                data-shipsite-example
+                data-example-busy={exampleBusy ? "true" : undefined}
+                onClick={() => void loadExample()}
+              >
+                {exampleBusy ? "Loading the example song\u2026" : "Try an example song"}
+              </button>
+              <span className="tool__example-credit" data-shipsite-example-credit>
+                <a href={EXAMPLE_SONG.page} target="_blank" rel="noopener noreferrer">
+                  {EXAMPLE_SONG.credit}
+                </a>
+              </span>
+            </div>
 
             {signature ? (
               <div className="sig" data-tool-output="file-card">
@@ -533,7 +632,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
               </span>
               <div className="presets" role="radiogroup" aria-labelledby="preset-label">
                 {PRESET_ORDER.map((id) => (
-                  <label key={id} className={`pill${rate === PRESET_RATES[id] ? " is-on" : ""}`}>
+                  <label key={id} className={`pill${rate === PRESET_RATES[id] ? " is-on" : ""}`} data-tool-preset={id}>
                     <input
                       type="radio"
                       name="preset"
@@ -660,6 +759,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
               type="button"
               className="btn btn--primary btn--lg primary"
               data-tool-primary
+              data-tool-start
               data-jtbd-action
               onClick={() => void start()}
               disabled={busy}
@@ -770,6 +870,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     <span className="player__time">{formatLength(current)}</span>
                     <input
                       className="range player__scrub"
+                      data-tool-seek
                       type="range"
                       min={0}
                       max={Math.max(1, total)}
@@ -786,6 +887,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                       type="button"
                       className={`ab__btn${mode === "original" ? " is-on" : ""}`}
                       data-ab="original"
+                      data-tool-ab="original"
                       aria-pressed={mode === "original"}
                       onClick={() => setMode("original")}
                     >
@@ -795,6 +897,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                       type="button"
                       className={`ab__btn${mode === "nightcore" ? " is-on" : ""}`}
                       data-ab="nightcore"
+                      data-tool-ab="nightcore"
                       aria-pressed={mode === "nightcore"}
                       onClick={() => setMode("nightcore")}
                     >
@@ -812,7 +915,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                   </div>
 
                   <div className="result-panel__foot">
-                    <button type="button" className="link-btn" data-tool-copy onClick={() => void copyLink()}>
+                    <button type="button" className="link-btn" data-tool-copy data-tool-share onClick={() => void copyLink()}>
                       {copyState === "copied" ? "Link copied" : copyState === "failed" ? "Copy failed — link shown above" : "Copy link to this nightcore"}
                     </button>
                     <span className="result-panel__hint">The link keeps this speed and pitch.</span>

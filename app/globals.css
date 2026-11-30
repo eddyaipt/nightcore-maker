@@ -2765,3 +2765,16 @@ figcaption a,
     padding-inline: var(--space-1);
   }
 }
+
+/* Comparison table on a phone: the term column keeps its two words on one
+   line (the wrap scrolls sideways, so the page itself never overflows). */
+@media (max-width: 640px) {
+  .compare th,
+  .compare td {
+    padding: 10px 9px;
+  }
+
+  .compare__term {
+    white-space: nowrap;
+  }
+}

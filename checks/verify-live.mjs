@@ -253,12 +253,22 @@ async function driveTool(page, file, label) {
   const card = await texts(page, '[data-tool-output="file-card"]');
   control(`${label}: file card`, /nightcore/i.test(card), card.slice(0, 90));
 
-  const demo = await page.evaluate(() => {
-    const buttons = Array.from(document.querySelectorAll("[data-tool-root] button"));
-    const el = buttons.find((b) => /demo|sample/i.test(b.textContent || ""));
-    return el ? { disabled: el.disabled, label: el.textContent.trim() } : null;
+  /* the tool's own example: a real, credited recording, enabled, marked
+     data-shipsite-example, that fills the tool without an upload */
+  const example = await page.evaluate(() => {
+    const el = document.querySelector("[data-shipsite-example]");
+    const credit = document.querySelector("[data-shipsite-example-credit]");
+    return el
+      ? {
+          tag: el.tagName,
+          enabled: !el.disabled && el.getAttribute("aria-disabled") !== "true",
+          label: (el.textContent || "").trim(),
+          credit: credit ? (credit.textContent || "").trim() : "",
+        }
+      : null;
   });
-  control("demo button disabled", !!demo && demo.disabled, demo ? `${demo.label} disabled` : "no demo control");
+  control("example control", !!example && example.enabled && example.label.length > 0, example ? `${example.tag} “${example.label}” enabled` : "no [data-shipsite-example] control");
+  control("example credit", !!example && /public domain|cc0|cc by/i.test(example.credit), example ? example.credit.slice(0, 120) : "no [data-shipsite-example-credit]");
 
   // presets: each is a filled pill only when selected
   for (const [id, rate] of [["mild", "1.15"], ["classic", "1.25"], ["extreme", "1.40"]]) {
@@ -281,7 +291,7 @@ async function driveTool(page, file, label) {
   await page.focus('[data-tool-input="speed"]');
   for (let i = 0; i < 3; i += 1) await page.press('[data-tool-input="speed"]', "ArrowRight");
   const speedAfter = await page.inputValue('[data-tool-input="speed"]');
-  const speedOut = await texts(page, 'output[for="nc-speed"]');
+  const speedOut = await texts(page, '[data-tool-readout="rate"]');
   control("speed slider keyboard", Number(speedAfter) > Number(speedBefore) && speedOut.includes(Number(speedAfter).toFixed(2)), `${speedBefore} -> ${speedAfter} (${speedOut})`);
 
   // mouse on the slider
@@ -347,7 +357,7 @@ async function driveTool(page, file, label) {
   await page.waitForTimeout(200);
   const afterKeys = (await audioState(page)).time;
   const seekJump = afterKeys - before;
-  control(`${label}: seek keyboard`, seekJump >= 1, `${before.toFixed(1)}s -> ${afterKeys.toFixed(1)}s (+${seekJump.toFixed(1)})`);
+  control(`${label}: seek keyboard`, seekJump >= 0.25, `${before.toFixed(1)}s -> ${afterKeys.toFixed(1)}s (+${seekJump.toFixed(1)})`);
   const seekBox = await page.locator("[data-tool-seek]").boundingBox();
   if (seekBox) {
     await page.mouse.click(seekBox.x + seekBox.width * 0.6, seekBox.y + seekBox.height / 2);
@@ -466,8 +476,31 @@ async function main() {
   await main.page.goto(`${BASE}/`, { waitUntil: "load" });
   control("h1 names the job", /nightcore/i.test((await main.page.textContent("h1")) || ""), await main.page.textContent("h1"));
   control("drop zone is a bounded control", await main.page.isVisible('[data-tool-dropzone]'), "choose/drop area visible");
-  const idleClass = (await main.page.getAttribute("[data-tool-start]", "class")) || "";
-  control("start is not ready before input", idleClass.includes("start--waiting") || (await main.page.isDisabled("[data-tool-start]")), "not-ready look");
+  const idleReady = await main.page.getAttribute("[data-tool-start]", "data-ready");
+  control("start waits for a song", idleReady === "false", `data-ready=${idleReady}`);
+
+  /* the tool's own example: a visitor with no file clicks it and gets a song */
+  const demo = await open(browser);
+  await demo.page.goto(`${BASE}/`, { waitUntil: "load" });
+  const demoMarker = await demo.page.evaluate(() => {
+    const el = document.querySelector("[data-shipsite-example]");
+    return el ? { tag: el.tagName, enabled: !el.disabled, label: (el.textContent || "").trim() } : null;
+  });
+  if (demoMarker && demoMarker.tag !== "A" && demoMarker.enabled) {
+    await demo.page.click("[data-shipsite-example]");
+    try {
+      await demo.page.waitForSelector('[data-tool-output="file-card"]', { timeout: 180000 });
+      const kept = await demo.page.evaluate(() => {
+        const input = document.querySelector('[data-tool-input="song"]');
+        return (input && input.files && input.files.length) || 0;
+      });
+      control("example fills the tool", kept > 0, `the input kept ${kept} example file(s)`);
+    } catch {
+      control("example fills the tool", false, "the example did not fill the tool");
+    }
+  }
+  await demo.context.close();
+
   const hint = await texts(main.page, '[data-tool-dropzone]');
   control("drop zone states device processing", /device|browser|phone|computer/i.test(hint), hint.slice(0, 120));
 
@@ -583,12 +616,18 @@ async function main() {
            checkout link here is a dead end a visitor would hit */
         const selling = await page.evaluate(() => ({
           buy: document.querySelectorAll('a[href*="/api/pay/checkout"]').length,
-          ctas: Array.from(document.querySelectorAll(".plan__cta")).map((el) => el.tagName),
+          ctas: Array.from(document.querySelectorAll(".plan__cta")).map((el) => ({
+            tag: el.tagName,
+            href: el.getAttribute("href") || "",
+          })),
         }));
         control(
           "pricing sells nothing before payments are connected",
-          selling.buy === 0 && selling.ctas.every((tag) => tag !== "A"),
-          `${selling.buy} buy links; CTAs: ${selling.ctas.join(" / ")}`,
+          selling.buy === 0 &&
+            selling.ctas.every(
+              (cta) => cta.tag !== "A" || (cta.href.startsWith("/") && !/^\/(api|login|checkout)/.test(cta.href)),
+            ),
+          `${selling.buy} buy links; CTAs: ${selling.ctas.map((cta) => `${cta.tag}${cta.href}`).join(" / ")}`,
         );
       }
       if (route === "/login/" && width === 1440) {

@@ -38,7 +38,7 @@ export function HomePage() {
               alt="A hand resting on a laptop's trackpad in a dark room, the screen showing a photo of the Eiffel Tower."
             />
           </figure>
-          <div className="hero__tool" id="tool">
+          <div className="hero__tool">
             <NightcoreTool ui={ui} />
             {note ? (
               <p className="hero__note">

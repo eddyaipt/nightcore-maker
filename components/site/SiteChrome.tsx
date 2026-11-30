@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import type { ChromeConfig, ChromeLink } from "../../lib/chrome-config";
 import { uiStringsFor } from "../../lib/ui-strings";
+import { SiteAnalytics } from "./SiteAnalytics";
 
 type ChromeProps = {
   config: ChromeConfig;
@@ -97,13 +98,16 @@ export function SiteFooter({ config, language }: ChromeProps) {
       <div className="shell">
         <div className="footer__grid">
           <div className="footer__brand">
-            <span className="brand">
+            <Link prefetch={false} href="/" className="brand" aria-label={config.brandName}>
               {config.brandLogo ? (
                 <img className="brand__mark" src={config.brandLogo} alt="" width={24} height={24} />
               ) : null}
               <span className="brand__name">{config.brandName}</span>
-            </span>
+            </Link>
             {config.footerNote ? <p className="footer__small">{config.footerNote}</p> : null}
+            <p className="footer__small footer__built">
+              <a href="https://shipsite.ai" rel="noopener noreferrer">Made with ShipSite.ai</a>
+            </p>
             {siteUpdated ? (
               <p className="footer__small footer__updated">
                 {ui.lastUpdated}{" "}
@@ -136,6 +140,7 @@ export function SiteFooter({ config, language }: ChromeProps) {
             </div>
           ) : null}
         </div>
+        <SiteAnalytics />
       </div>
     </footer>
   );

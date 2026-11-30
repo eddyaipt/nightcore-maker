@@ -1,0 +1,119 @@
+/**
+ * The site's own funnel record.
+ *
+ * Every event is a name plus a handful of flat props, and the whole set is the
+ * one the approved PRD measures: page_view (with `entrance`, the first view of
+ * a tab), task_start (a readable song was chosen or dropped), task_complete (a
+ * render finished) and export (a file was downloaded).
+ *
+ * `track` mirrors the event to the analytics platform the config names, when
+ * one is loaded, and always posts it to the site's own Worker at
+ * /api/_site/events, which stores it in D1. Nothing here carries a file, a
+ * file name, an email address or anything else that identifies the visitor;
+ * the props are the few fields the plan reads.
+ */
+
+export type EventProps = Record<string, string | number | boolean>;
+
+export type TrackedEvent = { name: string; path: string; at: string; props: EventProps };
+
+declare global {
+  interface Window {
+    __shipsiteEvents?: TrackedEvent[];
+    gtag?: (...args: unknown[]) => void;
+    plausible?: (name: string, options?: { props?: EventProps }) => void;
+    clarity?: (...args: unknown[]) => void;
+  }
+}
+
+const EVENT_NAME = /^[a-z][a-z0-9_]{1,39}$/;
+const ENTRANCE_KEY = "shipsite:entrance";
+const LANDING_KEY = "shipsite:landing";
+const SEEN_KEY = "shipsite:first-seen";
+
+function storage(area: "local" | "session"): Storage | null {
+  try {
+    return area === "local" ? window.localStorage : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** The first page view of a tab, or the first after arriving on a later day. */
+function isEntrance(): boolean {
+  const session = storage("session");
+  if (!session) return true;
+  try {
+    if (session.getItem(ENTRANCE_KEY) === "1") return false;
+    session.setItem(ENTRANCE_KEY, "1");
+    session.setItem(LANDING_KEY, window.location.pathname || "/");
+  } catch {
+    /* private mode: the view is still reported */
+  }
+  return true;
+}
+
+/** True when this visitor has been here on an earlier day. */
+function isReturning(): boolean {
+  const local = storage("local");
+  const today = new Date().toISOString().slice(0, 10);
+  if (!local) return false;
+  try {
+    const seen = local.getItem(SEEN_KEY);
+    if (!seen) {
+      local.setItem(SEEN_KEY, today);
+      return false;
+    }
+    return seen !== today;
+  } catch {
+    return false;
+  }
+}
+
+export function track(name: string, props: EventProps = {}): void {
+  if (typeof window === "undefined" || !EVENT_NAME.test(name)) return;
+  const path = window.location.pathname || "/";
+  const event: TrackedEvent = { name, path, at: new Date().toISOString(), props };
+  window.__shipsiteEvents = window.__shipsiteEvents ?? [];
+  window.__shipsiteEvents.push(event);
+  try {
+    window.gtag?.("event", name, props);
+  } catch {
+    /* no tag loaded */
+  }
+  try {
+    window.plausible?.(name, { props });
+  } catch {
+    /* no tag loaded */
+  }
+  try {
+    window.clarity?.("set", "funnel_step", name);
+  } catch {
+    /* no tag loaded */
+  }
+  const body = JSON.stringify({ name, path, props });
+  try {
+    if (typeof navigator.sendBeacon === "function") {
+      const beacon = new Blob([body], { type: "application/json" });
+      if (navigator.sendBeacon("/api/_site/events", beacon)) return;
+    }
+  } catch {
+    /* fall through to fetch */
+  }
+  void fetch("/api/_site/events", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body,
+    credentials: "same-origin",
+    keepalive: true,
+  }).catch(() => {
+    /* the visit goes on without the event */
+  });
+}
+
+/** The page view every page reports; `entrance` marks the tab's first one. */
+export function trackPageView(): void {
+  if (typeof window === "undefined") return;
+  const entrance = isEntrance();
+  track("page_view", entrance ? { entrance: true, returning: isReturning() } : { entrance: false });
+}

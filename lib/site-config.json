@@ -250,7 +250,7 @@
       "path": "/login/",
       "contentKey": "login",
       "title": "Nightcore Maker log in",
-      "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. The tool on the home page does not require an account.",
+      "description": "Nightcore Maker log in: sign-in and accounts are not connected yet. The nightcore maker on the home page is free and needs no account.",
       "index": false,
       "canonical": "/login/",
       "navLabel": "Log in",

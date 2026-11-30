@@ -222,17 +222,92 @@ function isoIn(ms) {
 
 /* ------------------------------------------------------------------- events */
 
-async function handleEvents(request) {
+const EVENT_NAME = /^[a-z][a-z0-9_]{1,39}$/;
+
+/** The few props an event may carry: short flat values, never a file or a name. */
+function eventProps(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const out = {};
+  let kept = 0;
+  for (const [key, raw] of Object.entries(value)) {
+    if (kept >= 12 || !EVENT_NAME.test(key)) continue;
+    if (typeof raw === "number" && Number.isFinite(raw)) {
+      out[key] = Math.round(raw * 100) / 100;
+    } else if (typeof raw === "boolean") {
+      out[key] = raw;
+    } else if (typeof raw === "string") {
+      out[key] = raw.slice(0, 120);
+    } else {
+      continue;
+    }
+    kept += 1;
+  }
+  return out;
+}
+
+async function handleEvents(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   let body = {};
   try {
     body = await request.json();
   } catch {
-    body = {};
+    return json({ error: "invalid_json" }, 400);
   }
-  // The site's own counters are kept on the platform side; this route answers so
-  // an event never fails in the page.
-  return json({ ok: true, received: typeof body?.name === "string" ? body.name : null }, 202);
+  const name = typeof body?.name === "string" ? body.name : "";
+  if (!EVENT_NAME.test(name)) return json({ error: "invalid_name" }, 400);
+  if (!env.DB) return json({ error: "db_unavailable" }, 503);
+
+  const path = String(body?.path || "/").slice(0, 200) || "/";
+  const props = eventProps(body?.props);
+  const now = new Date().toISOString();
+  const visitor = String(
+    request.headers.get("x-shipsite-qa-visit") ||
+      request.headers.get("cf-connecting-ip") ||
+      request.headers.get("x-forwarded-for") ||
+      "unknown",
+  ).slice(0, 64);
+  const key = "evt_" + Math.abs(hashString(visitor)).toString(16);
+
+  try {
+    const recent = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM shipsite_event_rate WHERE visitor_key = ? AND at > ?",
+    )
+      .bind(key, new Date(Date.now() - 60_000).toISOString())
+      .first();
+    if (recent && Number(recent.n) >= 120) return json({ error: "rate_limited" }, 429);
+    await env.DB.prepare("INSERT INTO shipsite_event_rate (visitor_key, at) VALUES (?, ?)")
+      .bind(key, now)
+      .run();
+  } catch {
+    // A rate table that is missing must not lose the event.
+  }
+
+  const id = "evt_" + randomHex(8);
+  try {
+    await env.DB.prepare(
+      "INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?, ?, ?, ?, ?)",
+    )
+      .bind(id, name, path, JSON.stringify(props), now)
+      .run();
+  } catch (error) {
+    console.error("event insert failed", error);
+  }
+
+  // Rows older than 90 days go as the door is used: no cron, no scheduler.
+  if (Math.random() < 0.02) {
+    try {
+      await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?")
+        .bind(new Date(Date.now() - 90 * 86_400_000).toISOString())
+        .run();
+      await env.DB.prepare("DELETE FROM shipsite_event_rate WHERE at < ?")
+        .bind(new Date(Date.now() - 86_400_000).toISOString())
+        .run();
+    } catch {
+      /* pruning is best effort */
+    }
+  }
+
+  return json({ ok: true, id }, 202);
 }
 
 /* ------------------------------------------------------------------ contact */
@@ -749,7 +824,7 @@ export async function handleApi(request, env) {
   if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
 
   try {
-    if (path === "/api/_site/events") return await handleEvents(request);
+    if (path === "/api/_site/events") return await handleEvents(request, env);
     if (path === "/api/_site/contact") return await handleContact(request, env);
     if (path === "/api/auth/status") {
       return json({ google: googleConfigured(env), payments: paymentsConfigured(env) });

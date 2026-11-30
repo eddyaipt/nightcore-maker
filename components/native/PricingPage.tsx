@@ -49,7 +49,7 @@ export function PricingPage() {
           )}
 
           {doc.sections.map((section) => (
-            <section key={section.id} className="section" aria-labelledby={`${section.id}-title`}>
+            <section key={section.id} id={section.id} className="section" aria-labelledby={`${section.id}-title`}>
               {section.title ? (
                 <h2 className="section__title" id={`${section.id}-title`}>
                   {section.title}

@@ -23,11 +23,12 @@ const doc = login as unknown as {
 };
 
 /**
- * The sign-in page's primary action: a control that starts Google sign-in in
- * the Worker. While the site launches free first and no Google client is
- * connected, the route answers with a page in words (never raw JSON), so the
- * visitor is told plainly what sign-in will do and that the tool needs no
- * account.
+ * The sign-in page while the site launches free first. There is no sign-in to
+ * offer yet (the owner's Google client is not connected), so the page says so
+ * plainly instead of offering a door into a route the Worker has not turned on.
+ * The free tool needs no account, and the paid plans are described, not sold,
+ * on the pricing page. When sign-in is connected the control comes back with
+ * `signInAvailable` in lib/launch-state.ts.
  */
 export function LoginPage() {
   const ui = uiStringsFor("en");
@@ -40,12 +41,10 @@ export function LoginPage() {
         <div className="shell">
           <PageHead title={doc.h1} lede={doc.heroText} />
           <div className="panel" data-login-panel>
-            <a className="btn btn--primary" href="/api/auth/google/start" rel="nofollow">
-              Sign in with Google
-            </a>
+            <p className="panel__note">{ui.signInUnavailable}</p>
             <p className="panel__note">{ui.accountsSoon}</p>
             <div className="panel__actions">
-              <Link prefetch={false} className="btn btn--secondary" href="/#tool">
+              <Link prefetch={false} className="btn btn--primary" href="/#tool">
                 {ui.makeNightcore}
               </Link>
               <Link prefetch={false} className="btn btn--secondary" href="/pricing/">
