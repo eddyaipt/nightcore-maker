@@ -201,6 +201,15 @@ export type SiteConfig = {
   freePlanCredit?: { text: string; href: string } | null;
   /** The site's own domain mailbox (hello@domain), set at build once it is live; null before launch. */
   contactEmail?: string | null;
+  /** The owner's analytics ids, which Shipsite keeps current from their
+   * settings, so a new id needs no code change. The layout loads each vendor's
+   * tag from here on the production build only; a preview loads none of them. */
+  analyticsTags?: {
+    ga4?: string | null;
+    clarity?: string | null;
+    cloudflare?: string | null;
+    plausible?: { src?: string | null; domain?: string | null } | null;
+  } | null;
 };
 
 export const siteConfig = rawSiteConfig as unknown as SiteConfig;

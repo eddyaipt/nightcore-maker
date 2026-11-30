@@ -1181,5 +1181,8 @@
       "google_sign_in",
       "payment_platform"
     ]
+  },
+  "analyticsTags": {
+    "clarity": "zlje6oazo4"
   }
 }
