@@ -940,14 +940,20 @@ textarea.field {
   margin: var(--space-5) 0 0;
   padding: 0;
   list-style: none;
-  max-width: 72ch;
+  /* the number column sits outside the reading measure */
+  max-width: calc(62ch + 32px + var(--space-3));
 }
 
 .steps li {
   display: grid;
-  grid-template-columns: 32px 1fr;
+  grid-template-columns: 32px minmax(0, 1fr);
   gap: var(--space-3);
   align-items: start;
+}
+
+.steps li > .step__text {
+  min-width: 0;
+  max-width: 62ch;
 }
 
 .steps li::before {
@@ -967,7 +973,12 @@ textarea.field {
 
 .steps strong {
   display: block;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
+}
+
+.steps li span {
+  color: var(--muted);
+  font-size: 16px;
 }
 
 .steps p {

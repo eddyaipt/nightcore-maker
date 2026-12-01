@@ -499,6 +499,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     const name = setupName.trim();
     if (!name) return;
     if (plan.setups <= 0) {
+      track("paywall_shown", { surface: "home", gate: "saved_setups" });
       setSetupNote("Saved setups come with Plus (20) and Studio (100). The free plan keeps none.");
       return;
     }
@@ -742,6 +743,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     onChange={(event) => {
                       setTreble(event.target.checked);
                       if (event.target.checked && !plan.treble) {
+                        track("paywall_shown", { surface: "home", gate: "treble" });
                         setUpgradeNote("The treble lift is a Plus effect. On the free plan your nightcore keeps the song's own treble.");
                       } else if (!event.target.checked) {
                         setUpgradeNote(null);

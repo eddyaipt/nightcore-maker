@@ -56,11 +56,12 @@ export function PageSections({
             <ol className="steps">
               {section.steps.map((step, index) => (
                 <li key={index}>
-                  <strong>{step.title}</strong>
-                  <span>
-                    {" "}
-                    <RichText text={itemText(step)} />
-                  </span>
+                  <div className="step__text">
+                    <strong>{step.title}</strong>
+                    <span>
+                      <RichText text={itemText(step)} />
+                    </span>
+                  </div>
                 </li>
               ))}
             </ol>
