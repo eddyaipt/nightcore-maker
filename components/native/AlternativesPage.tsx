@@ -37,6 +37,18 @@ function itemText(item: Item): string {
   return item.body ?? item.text ?? "";
 }
 
+const SOLO_LINK = /^\[([^\]]+)\]\(([^)\s]+)\)$/;
+
+/**
+ * Some cards carry the tool's name as their heading and the only link as a
+ * bare link with the same words. The heading then becomes the link, so the
+ * name appears once on the card and the card still reaches the source.
+ */
+function soloLink(item: Item): { label: string; href: string } | null {
+  const match = SOLO_LINK.exec(itemText(item).trim());
+  return match ? { label: match[1], href: match[2] } : null;
+}
+
 /** The comparison page: the site's own words about the other nightcore makers. */
 export function AlternativesPage() {
   const ui = uiStringsFor(siteConfig.language);
@@ -77,14 +89,28 @@ export function AlternativesPage() {
 
               {section.items && section.items.length > 0 ? (
                 <div className="cards">
-                  {section.items.map((item) => (
-                    <div className="card" key={item.title ?? itemText(item)}>
-                      {item.title ? <h3>{item.title}</h3> : null}
-                      <p>
-                        <RichText text={itemText(item)} />
-                      </p>
-                    </div>
-                  ))}
+                  {section.items.map((item) => {
+                    const link = soloLink(item);
+                    const namedOnce = Boolean(item.title && link && link.label === item.title);
+                    return (
+                      <div className="card" key={item.title ?? itemText(item)}>
+                        {item.title ? (
+                          <h3>
+                            {namedOnce && link ? (
+                              <a href={link.href} rel="noopener noreferrer">{item.title}</a>
+                            ) : (
+                              item.title
+                            )}
+                          </h3>
+                        ) : null}
+                        {namedOnce ? null : (
+                          <p>
+                            <RichText text={itemText(item)} />
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               ) : null}
             </section>

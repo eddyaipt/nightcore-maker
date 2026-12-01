@@ -2796,3 +2796,170 @@ figcaption a,
     white-space: nowrap;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Repair round: one reading measure, one display size for inner-page titles,
+   one spacing token between same-level sections, and a menu on a phone.
+   Appended last so these rules win over the ones above them.
+   --------------------------------------------------------------------------- */
+:root {
+  --space-section: 64px;
+  --measure-reading: 68ch;
+}
+
+/* Inner-page titles take the display step, clear of 17px body copy. */
+.page-head h1 {
+  font-size: clamp(34px, 4.6vw, 48px);
+  line-height: 1.07;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1,
+h2,
+h3,
+.lead,
+.page-head__lede,
+.hero__lede {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+.page-head,
+.page-head__lede,
+.section__body,
+.prose,
+.prose p,
+.faq__answer,
+.pricing__trust,
+.pg-grid__body p {
+  max-width: var(--measure-reading);
+}
+
+.faq__answer {
+  font-size: var(--fs-body);
+}
+
+/* The FAQ card insets its answers by 1.5rem a side; widen the card by that
+   much so the answers end on the same measure as the running text. */
+.pg .faq {
+  max-width: calc(var(--measure-reading) + 3rem);
+}
+
+/* Same-level sections on an inner page sit exactly one token apart. */
+.pg .shell > .section {
+  padding-block: 0;
+  margin-block: 0;
+}
+
+.pg .shell > .section + .section {
+  margin-top: var(--space-section);
+}
+
+/* ------------------------------------------------------------ phone menu */
+.menu-toggle,
+.nav__cta {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .site-header__inner {
+    position: relative;
+    flex-wrap: nowrap;
+    align-items: center;
+    row-gap: 0;
+    gap: var(--space-2);
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .nav.is-open {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    background: var(--surface-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    box-shadow: 0 20px 44px rgba(3, 8, 18, 0.55);
+    z-index: 60;
+  }
+
+  .nav.is-open .nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+  }
+
+  .nav.is-open .nav__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: var(--space-1);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    margin-left: auto;
+    padding: 0 var(--space-3);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .menu-toggle__bars {
+    width: 14px;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor;
+  }
+
+  .header-actions__cta {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Legal / trust pages: one reading column. The two-up card grid inside the
+   document body squeezed each paragraph to ~340px (about 40 characters a
+   line); the items stack in one column now and their text keeps the site's
+   reading measure.
+   ------------------------------------------------------------------------ */
+.pg-grid__body .cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pg-grid__body .cards p,
+.pg-grid__body .cards li {
+  max-width: var(--measure-reading);
+}
+
+.pricing__billing-note {
+  max-width: var(--measure-reading);
+}

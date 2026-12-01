@@ -98,8 +98,8 @@ export function PricingPage() {
           ))}
 
           {doc.faq?.length ? (
-            <section className="section" aria-labelledby="faq-title">
-              <h2 className="section__title" id="faq-title">
+            <section className="section" id="questions" aria-labelledby="questions-title">
+              <h2 className="section__title" id="questions-title">
                 {ui.questions}
               </h2>
               <div className="faq">
@@ -118,7 +118,7 @@ export function PricingPage() {
           <p className="pricing__trust">
             Card payment through the site&apos;s checkout. Cancel any time from your account; a refund
             request goes through the{" "}
-            <Link prefetch={false} href="/refunds/">
+            <Link prefetch={false} href="/refund/">
               refund page
             </Link>
             .

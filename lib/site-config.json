@@ -566,31 +566,6 @@
         ]
       }
     },
-    "/refunds/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "prose",
-            "source": "cancel"
-          },
-          {
-            "type": "prose",
-            "source": "review"
-          },
-          {
-            "type": "prose",
-            "source": "after-you-cancel"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
     "/refund/": {
       "root": {
         "type": "shell",
@@ -1162,27 +1137,27 @@
       ]
     },
     {
-      "title": "Account",
+      "title": "Support",
       "links": [
         {
-          "label": "Account",
+          "label": "Your account",
           "href": "/account/"
         },
         {
-          "label": "Contact",
+          "label": "Contact us",
           "href": "/contact/"
         }
       ]
     },
     {
-      "title": "Terms",
+      "title": "Legal",
       "links": [
         {
-          "label": "Privacy",
+          "label": "Privacy policy",
           "href": "/privacy/"
         },
         {
-          "label": "Terms",
+          "label": "Terms of use",
           "href": "/terms/"
         },
         {
