@@ -7,6 +7,7 @@ import { money, monthlyEquivalent, TIERS } from "@/lib/plans";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 import { PageHead } from "./PageHead";
+import { BuyCta, CheckoutFunnel } from "./CheckoutFunnel";
 
 type CheckoutCopy = { h1: string; description?: string; heroText?: string };
 
@@ -21,6 +22,7 @@ export function CheckoutPage() {
   return (
     <>
       <SiteHeader config={chromeConfig} currentPath="/checkout/" />
+      <CheckoutFunnel />
       <main id="main" className="pg">
         <div className="shell">
           <PageHead title={copy.h1} lede={copy.description ?? copy.heroText} />
@@ -44,9 +46,7 @@ export function CheckoutPage() {
                   </p>
                 </div>
                 <div className="checkout__actions">
-                  <span className="btn btn--block plan__cta--soon" aria-disabled="true">
-                    {ui.comingSoon}
-                  </span>
+                  <BuyCta tier={tier} interval="monthly" ui={ui} />
                 </div>
               </section>
             ))}

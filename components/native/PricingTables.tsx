@@ -12,6 +12,7 @@ import {
 } from "@/lib/plans";
 
 import { RichText } from "./RichText";
+import { BuyCta } from "./CheckoutFunnel";
 
 export type PlanCopy = { title?: string; body?: string };
 
@@ -88,11 +89,10 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
                     <div className="plan__copy">
                       <RichText text={stripPriceClause(copy.body ?? "")} />
                     </div>
-                    {/* The paid plans are not on sale yet: the tier shows what it
-                        will include and nothing to buy today. */}
-                    <span className="btn btn--block plan__cta--soon" aria-disabled="true">
-                      {ui.comingSoon}
-                    </span>
+                    {/* While the paid plans are not on sale the tier shows what
+                        it will include and nothing to buy; once checkout opens
+                        the same spot is the buy action into it. */}
+                    <BuyCta tier={tier} interval={billing} ui={ui} />
                   </div>
                 );
               })}

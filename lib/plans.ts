@@ -35,6 +35,45 @@ export const TIERS: Tier[] = [
   },
 ];
 
+/**
+ * The per-tier limits the pricing contract sets (pricing.md, tiers[].limits):
+ * the free lane's caps and what Plus and Studio raise them to. Every limit the
+ * site mentions is read from here, so the tool and the plan cannot drift.
+ */
+export type PlanLimits = {
+  /** Songs a visitor may render in one calendar month. */
+  songsPerMonth: number;
+  /** Songs one batch may hold. */
+  songsPerBatch: number;
+  /** Longest input file, in minutes. */
+  maxFileMinutes: number;
+  /** Saved setups kept at once. */
+  savedSetups: number;
+};
+
+export type PlanId = "free" | "plus" | "studio";
+
+export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
+  free: { songsPerMonth: 30, songsPerBatch: 1, maxFileMinutes: 15, savedSetups: 0 },
+  plus: { songsPerMonth: 60, songsPerBatch: 1, maxFileMinutes: 20, savedSetups: 20 },
+  studio: { songsPerMonth: 200, songsPerBatch: 20, maxFileMinutes: 30, savedSetups: 100 },
+};
+
+/** The limit a note talks about. */
+export type PlanLimitKey = keyof PlanLimits;
+
+/** The paid plans that raise `key` above `value`, in plan order — note text reads this. */
+export function plansAbove(
+  key: PlanLimitKey,
+  value: number,
+): Array<{ id: Tier["id"]; name: string; value: number }> {
+  return TIERS.map((tier) => ({
+    id: tier.id,
+    name: tier.name,
+    value: PLAN_LIMITS[tier.id][key],
+  })).filter((entry) => entry.value > value);
+}
+
 /** The monthly figure a yearly plan works out to: price / 12, to the cent. */
 export function monthlyEquivalent(tier: Tier): number {
   return Math.round((tier.yearly / 12) * 100) / 100;

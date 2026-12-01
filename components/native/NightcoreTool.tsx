@@ -23,7 +23,8 @@ import {
   type RenderStage,
 } from "@/lib/nightcore";
 import type { UiStrings } from "@/lib/ui-strings";
-import { track } from "@/lib/events";
+import { PLAN_LIMITS, plansAbove, type PlanId } from "@/lib/plans";
+import { isReturning, track } from "@/lib/events";
 
 type SongStatus = "ready" | "working" | "done" | "error";
 type PlayerMode = "original" | "nightcore";
@@ -138,6 +139,52 @@ const EXAMPLE_SONG = {
  * right. Batch rendering follows the visitor's plan (one song on free, twenty
  * on Studio) and the treble lift is a Plus effect, stated when it is used.
  */
+/** The limit a prompt talks about; the funnel reports each one once per visit. */
+type GateId = "returning" | "treble" | "batch" | "songs_per_month" | "file_minutes" | "saved_setups";
+
+/** This month's finished nightcores, counted on the visitor's own device. */
+const SONG_COUNT_KEY = "shipsite:songs-rendered";
+
+function monthStamp(): string {
+  return new Date().toISOString().slice(0, 7);
+}
+
+/**
+ * The gates already reported this visit. The set lives with the module, so a
+ * remount (a client-side trip to /pricing/ and back) does not report the same
+ * gate twice; the note itself still appears whenever a visitor reaches a limit.
+ */
+const paywallSeen = new Set<GateId>();
+
+function songsThisMonth(): number {
+  try {
+    const raw = window.localStorage.getItem(SONG_COUNT_KEY);
+    if (!raw) return 0;
+    const saved = JSON.parse(raw) as { month?: string; count?: number };
+    if (saved.month !== monthStamp() || typeof saved.count !== "number") return 0;
+    return saved.count;
+  } catch {
+    return 0;
+  }
+}
+
+function addSongsThisMonth(made: number): number {
+  const next = songsThisMonth() + made;
+  try {
+    window.localStorage.setItem(SONG_COUNT_KEY, JSON.stringify({ month: monthStamp(), count: next }));
+  } catch {
+    /* a blocked storage only loses the count */
+  }
+  return next;
+}
+
+/** "Plus (20) and Studio (100)": every number comes from the plan contract. */
+function planNames(entries: Array<{ name: string; value: number }>): string {
+  const named = entries.map((entry) => `${entry.name} (${entry.value})`);
+  if (named.length <= 1) return named.join("");
+  return `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}`;
+}
+
 export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const startLabel = ui.makeNightcore;
 
@@ -148,6 +195,8 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const [semitoneOffset, setSemitoneOffset] = useState(0);
   const [treble, setTreble] = useState(false);
   const [upgradeNote, setUpgradeNote] = useState<string | null>(null);
+  const [upgradeGate, setUpgradeGate] = useState<GateId | null>(null);
+  const [welcomeBack, setWelcomeBack] = useState(false);
   const [notice, setNotice] = useState<{ tone: "error" | "note" | "success"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [exampleBusy, setExampleBusy] = useState(false);
@@ -164,6 +213,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [setupName, setSetupName] = useState("");
   const [setupNote, setSetupNote] = useState<string | null>(null);
+  const [setupGate, setSetupGate] = useState<GateId | null>(null);
   const [savingSetup, setSavingSetup] = useState(false);
   const [mp3Busy, setMp3Busy] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
@@ -197,6 +247,43 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     setRate(clampRate(shared.rate));
     setSemitoneOffset(shared.semitones);
     if (shared.treble) setTreble(true);
+  }, []);
+
+  /* -------------------------------------------------------------- limits */
+  const planId: PlanId = plan.id === "plus" || plan.id === "studio" ? plan.id : "free";
+  const limits = PLAN_LIMITS[planId];
+  const savedSetupPlans = useMemo(() => planNames(plansAbove("savedSetups", 0)), []);
+
+  /* One prompt per gate per visit, reported the first time that gate is shown. */
+  const showGate = useCallback((gate: GateId, text: string) => {
+    if (!paywallSeen.has(gate)) {
+      paywallSeen.add(gate);
+      track("paywall_shown", { surface: "home", gate });
+    }
+    setUpgradeGate(gate);
+    setUpgradeNote(text);
+  }, []);
+
+  const clearGate = useCallback(() => {
+    setUpgradeGate(null);
+    setUpgradeNote(null);
+  }, []);
+
+  /* A visitor who was here on an earlier day gets one note, back inside the card. */
+  useEffect(() => {
+    if (!isReturning()) return;
+    let dismissed = false;
+    try {
+      dismissed = window.sessionStorage.getItem("shipsite:welcome-dismissed") === "1";
+    } catch {
+      dismissed = false;
+    }
+    if (dismissed) return;
+    setWelcomeBack(true);
+    if (!paywallSeen.has("returning")) {
+      paywallSeen.add("returning");
+      track("paywall_shown", { surface: "home", gate: "returning" });
+    }
   }, []);
 
   /* -------------------------------------------------------------- songs */
@@ -234,13 +321,20 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
         });
         const lockedCount = added.filter((entry) => entry.locked).length;
         if (lockedCount > 0) {
-          setUpgradeNote(
+          const higher = plansAbove("songsPerBatch", batchLimit);
+          const best = higher[higher.length - 1];
+          showGate(
+            "batch",
             batchLimit > 1
-              ? `Studio processes up to ${batchLimit} songs in one batch. The extra songs wait here until you upgrade.`
-              : "One song at a time here. Studio processes up to 20 songs in one batch.",
+              ? best
+                ? `Your plan processes up to ${batchLimit} songs in one batch. ${best.name} raises that to ${best.value}; the extra songs wait here.`
+                : `Your plan processes up to ${batchLimit} songs in one batch; the extra songs wait here.`
+              : best
+                ? `One song at a time here. ${best.name} processes up to ${best.value} songs in one batch.`
+                : "One song at a time here.",
           );
         } else {
-          setUpgradeNote(null);
+          clearGate();
         }
         return [...previous, ...added];
       });
@@ -254,11 +348,21 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
       try {
         const buffer = await decodeAudioBytes(await first.arrayBuffer());
         setSignature({ peaks: peaksFor(buffer, 72), seconds: buffer.duration });
+        const minutes = Math.round((buffer.duration / 60) * 10) / 10;
+        if (minutes > limits.maxFileMinutes) {
+          const higher = plansAbove("maxFileMinutes", limits.maxFileMinutes)[0];
+          showGate(
+            "file_minutes",
+            `This song runs ${minutes} minutes; ${planId === "free" ? "the free plan" : "your plan"} takes songs up to ${limits.maxFileMinutes}.${
+              higher ? ` ${higher.name} takes files up to ${higher.value} minutes.` : ""
+            }`,
+          );
+        }
       } catch {
         setSignature(null);
       }
     },
-    [batchLimit],
+    [batchLimit, clearGate, limits.maxFileMinutes, planId, showGate],
   );
 
   const removeSong = useCallback((id: string) => {
@@ -293,8 +397,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     }
     setBusy(true);
     setNotice(null);
-    setNotice(null);
-    setUpgradeNote(null);
+    clearGate();
     let made = 0;
     for (const entry of pending) {
       updateSong(entry.id, { status: "working", progress: 0.03, stage: "decode" });
@@ -344,7 +447,19 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     } else if (made > 1) {
       setNotice({ tone: "success", text: `${made} nightcores are ready. Each one has its own download.` });
     }
-  }, [busy, effectiveSemitones, plan.treble, rate, treble, separate, semitoneOffset, songs, updateSong]);
+    if (made > 0) {
+      const used = addSongsThisMonth(made);
+      if (planId === "free" && used >= limits.songsPerMonth) {
+        const higher = plansAbove("songsPerMonth", limits.songsPerMonth)[0];
+        showGate(
+          "songs_per_month",
+          `That is ${used} nightcores this month; the free plan allows ${limits.songsPerMonth}.${
+            higher ? ` ${higher.name} raises it to ${higher.value} a month.` : ""
+          }`,
+        );
+      }
+    }
+  }, [busy, clearGate, effectiveSemitones, limits.songsPerMonth, plan.treble, planId, rate, separate, semitoneOffset, showGate, songs, treble, updateSong]);
 
   /* ------------------------------------------------------------- example */
   const loadExample = useCallback(async () => {
@@ -499,8 +614,17 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     const name = setupName.trim();
     if (!name) return;
     if (plan.setups <= 0) {
-      track("paywall_shown", { surface: "home", gate: "saved_setups" });
-      setSetupNote("Saved setups come with Plus (20) and Studio (100). The free plan keeps none.");
+      const higher = plansAbove("savedSetups", plan.setups);
+      if (!paywallSeen.has("saved_setups")) {
+        paywallSeen.add("saved_setups");
+        track("paywall_shown", { surface: "home", gate: "saved_setups" });
+      }
+      setSetupGate("saved_setups");
+      setSetupNote(
+        higher.length
+          ? `Saved setups come with ${planNames(higher)}. The free plan keeps none.`
+          : "Saved setups come with a paid plan. The free plan keeps none.",
+      );
       return;
     }
     setSavingSetup(true);
@@ -537,6 +661,37 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   return (
     <div className="tool-card" data-tool-root data-state={state} data-tool-state={state} data-capability="nightcore-maker" data-operation="nightcore-render" id="tool">
       <div className="tool">
+        {welcomeBack ? (
+          <div className="tool__welcome" data-tool-welcome>
+            <p>
+              Welcome back. Keep the song and the settings you made last time: a saved setup brings
+              the same ratios back on every visit.{" "}
+              <Link
+                prefetch={false}
+                href="/pricing/"
+                onClick={() => track("upgrade_click", { gate: "returning" })}
+              >
+                See plans
+              </Link>
+            </p>
+            <button
+              type="button"
+              className="tool__welcome-close"
+              aria-label="Dismiss this note"
+              onClick={() => {
+                setWelcomeBack(false);
+                try {
+                  window.sessionStorage.setItem("shipsite:welcome-dismissed", "1");
+                } catch {
+                  /* a browser with storage off still gets the note once */
+                }
+              }}
+            >
+              ×
+            </button>
+          </div>
+        ) : null}
+
         <div className="tool__grid">
           <div className="tool__col tool__col--input">
             <label
@@ -676,12 +831,21 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     <p className="save-setup__note" data-setup-gate={plan.setups > 0 ? "plan" : "plus"}>
                       {plan.setups > 0
                         ? `Saved setups are listed on your account page; your plan keeps ${plan.setups}.`
-                        : "Saved setups come with Plus (20) and Studio (100)."}
+                        : `Saved setups come with ${savedSetupPlans}.`}
                     </p>
                   </div>
                 {setupNote ? (
                   <p className="status-line" role="status">
-                    {setupNote}
+                    {setupNote}{" "}
+                    {setupGate ? (
+                      <Link
+                        prefetch={false}
+                        href="/pricing/"
+                        onClick={() => track("upgrade_click", { gate: setupGate })}
+                      >
+                        See plans
+                      </Link>
+                    ) : null}
                   </p>
                 ) : null}
                 <label className="field">
@@ -743,10 +907,12 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     onChange={(event) => {
                       setTreble(event.target.checked);
                       if (event.target.checked && !plan.treble) {
-                        track("paywall_shown", { surface: "home", gate: "treble" });
-                        setUpgradeNote("The treble lift is a Plus effect. On the free plan your nightcore keeps the song's own treble.");
-                      } else if (!event.target.checked) {
-                        setUpgradeNote(null);
+                        showGate(
+                          "treble",
+                          "The treble lift is a Plus effect. On the free plan your nightcore keeps the song's own treble.",
+                        );
+                      } else if (!event.target.checked && upgradeGate === "treble") {
+                        clearGate();
                       }
                     }}
                   />
@@ -785,7 +951,11 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
             {upgradeNote ? (
               <p className="plan-note" role="status" data-tool-plan-note>
                 {upgradeNote}{" "}
-                <Link prefetch={false} href="/pricing/">
+                <Link
+                  prefetch={false}
+                  href="/pricing/"
+                  onClick={() => upgradeGate && track("upgrade_click", { gate: upgradeGate })}
+                >
                   See plans
                 </Link>
               </p>
