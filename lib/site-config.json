@@ -306,12 +306,27 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-11-29"
+    },
+    {
+      "path": "/nightcore-maker-alternatives/",
+      "contentKey": "nightcore-maker-alternatives",
+      "role": "compare",
+      "title": "Nightcore maker alternatives, compared",
+      "description": "Compare browser nightcore makers you can use against Nightcore Maker. Facts come from a 29 November 2026 teardown and the live tool, not a fresh crawl.",
+      "index": true,
+      "navLabel": "Alternatives",
+      "lastModified": "2026-11-29",
+      "canonical": "/nightcore-maker-alternatives/"
     }
   ],
   "nav": [
     {
       "label": "Pricing",
       "href": "/pricing/"
+    },
+    {
+      "label": "Alternatives",
+      "href": "/nightcore-maker-alternatives/"
     },
     {
       "label": "Account",
@@ -1139,6 +1154,10 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "Alternatives",
+          "href": "/nightcore-maker-alternatives/"
         }
       ]
     },

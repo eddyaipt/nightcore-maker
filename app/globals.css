@@ -2547,10 +2547,17 @@ figcaption a,
 
   .nav {
     display: flex;
+    flex-wrap: wrap;
     order: 3;
     width: 100%;
-    gap: var(--space-4);
-    overflow-x: auto;
+    margin-left: 0;
+    gap: var(--space-2);
+  }
+
+  /* Four links on one phone row: tighter padding keeps them inside the
+     viewport instead of scrolling a cut-off link off the right edge. */
+  .nav__link {
+    padding: 0 8px;
   }
 
   .header-actions .btn--secondary {

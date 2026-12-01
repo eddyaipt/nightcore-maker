@@ -23,6 +23,7 @@ _(none yet)_
 - 2026-11-29 · Nightcore Maker is a maker, not a reverse tool: speed and pitch rise together by default, the first whole-song download stays free, and no demo song ships until a commercially usable vocal URL is verified. — why: Owner switched the product to nightcore maker; T6 forbids an invented demo file. (from run_e57148f8-31b-design)
 
 ## Open issues
+- 2026-11-30 · The refund document has two live routes, /refund/ and /refunds/, over one approved copy (lib/site-config.json), because the plan's SEO contract names a refunds trust page while the copy contract lists "/refund/"; that is — why: Verified: copy-freeze.md carries "path":"/refund/", site-config.json maps both routes to contentKey "refund" with the same title, and /refunds/ answers 200 with canonical /refunds/ on the dev Worker. Only a route-table change (approved copy) or a plan correcti (from run_9f529149-325)
 - 2026-11-29 · The Content-Security-Policy must allow the brand fonts (fonts.googleapis.com in style-src, fonts.gstatic.com in font-src); a policy that blocks them makes every page render in fallback system fonts. — why: The tester logged blocked font requests and ERR_FAILED for Outfit and Figtree on all nine pages opened. (from run_c57743c1-05b-infra-qa)
 
 ## Lessons
