@@ -12,6 +12,7 @@ import {
 } from "@/lib/plans";
 
 import { RichText } from "./RichText";
+import { BuyCta } from "./CheckoutFunnel";
 
 export type PlanCopy = { title?: string; body?: string };
 
@@ -48,7 +49,6 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
 
       <div className="plans">
         <article className="plan plan--free">
-          <p className="plan__badge" aria-hidden="true" />
           <h2 className="plan__name">{free.title || ui.freePlan}</h2>
           <p className="plan__price">
             <span className="plan__amount">$0</span>
@@ -67,7 +67,6 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
           const copies = copiesFor(items, tier.name);
           return (
             <article key={tier.id} className={tier.popular ? "plan plan--popular" : "plan"}>
-              <p className="plan__badge">{tier.popular ? ui.mostPopular : ""}</p>
               <h2 className="plan__name">{tier.name}</h2>
               {VIEWS.map((view, index) => {
                 const monthlyView = view === "monthly";
@@ -79,24 +78,21 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
                       <span className="plan__amount">{money(amount)}</span>
                       <span className="plan__per">{ui.perMonth}</span>
                     </p>
-                    <p className="plan__note">
-                      {monthlyView ? null : (
-                        <>
-                          <span>{money(tier.yearly) + ui.perYear}</span>
-                          <span className="plan__save">
-                            {ui.savePercent} {tier.save}%
-                          </span>
-                        </>
-                      )}
-                    </p>
+                    {monthlyView ? null : (
+                      <p className="plan__note">
+                        <span>{money(tier.yearly) + ui.perYear}</span>
+                        <span className="plan__save">
+                          {ui.savePercent} {tier.save}%
+                        </span>
+                      </p>
+                    )}
                     <div className="plan__copy">
                       <RichText text={stripPriceClause(copy.body ?? "")} />
                     </div>
-                    {/* The paid plans are not on sale yet: the tier shows what it
-                        will include and nothing to buy today. */}
-                    <span className="btn btn--block plan__cta--soon" aria-disabled="true">
-                      {ui.comingSoon}
-                    </span>
+                    {/* While the paid plans are not on sale the tier shows what
+                        it will include and nothing to buy; once checkout opens
+                        the same spot is the buy action into it. */}
+                    <BuyCta tier={tier} interval={billing} ui={ui} />
                   </div>
                 );
               })}

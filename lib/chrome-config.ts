@@ -41,12 +41,16 @@ function chromeFrom(config: SiteConfig): ChromeConfig {
     .filter((group) => group.links.length > 0);
 
   const linked = new Set(footerGroups.flatMap((group) => group.links.map((link) => link.href)));
+  // A page the footer already lists by name is not listed a second time under
+  // "Pages": one policy, one name, one link (the refund page used to appear
+  // twice, once as /refund/ and once as /refunds/).
+  const named = new Set(footerGroups.flatMap((group) => group.links.map((link) => link.label)));
   const seen = new Set<string>();
   const pages: ChromeLink[] = [];
   for (const route of (config.routes ?? []) as Route[]) {
     const href = route.path;
     const label = route.navLabel || href;
-    if (seen.has(label) || linked.has(href) || gatedRoute(href)) continue;
+    if (seen.has(label) || linked.has(href) || named.has(label) || gatedRoute(href)) continue;
     seen.add(label);
     pages.push({ label, href });
   }

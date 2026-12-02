@@ -53,8 +53,12 @@ function isEntrance(): boolean {
   return true;
 }
 
-/** True when this visitor has been here on an earlier day. */
-function isReturning(): boolean {
+/**
+ * True when this visitor has been here on an earlier day: the day first seen,
+ * kept in local storage, is not today. The tool's returning-visitor note reads
+ * the same check the page view reports.
+ */
+export function isReturning(): boolean {
   const local = storage("local");
   const today = new Date().toISOString().slice(0, 10);
   if (!local) return false;
@@ -109,6 +113,35 @@ export function track(name: string, props: EventProps = {}): void {
   }).catch(() => {
     /* the visit goes on without the event */
   });
+}
+
+/* ------------------------------------------------------------- checkout */
+
+/** How a buyer pays for a tier: the billing period the checkout charges for. */
+export type CheckoutInterval = "monthly" | "yearly";
+
+/**
+ * The two points of the checkout funnel, kept in one handler so both start
+ * reporting the moment checkout opens: `checkout_started` where a buy action
+ * leads into checkout, `checkout_completed` at the one place a finished
+ * purchase is confirmed (the payment return). Props are the tier and the
+ * period only — nothing that names the buyer.
+ */
+export function checkoutStarted(tier: string, interval: CheckoutInterval): void {
+  reportCheckout("checkout_started", tier, interval);
+}
+
+export function checkoutCompleted(tier: string, interval: CheckoutInterval): void {
+  reportCheckout("checkout_completed", tier, interval);
+}
+
+function reportCheckout(
+  name: "checkout_started" | "checkout_completed",
+  tier: string,
+  interval: CheckoutInterval,
+): void {
+  if (!tier) return;
+  track(name, { tier, interval });
 }
 
 /** The page view every page reports; `entrance` marks the tab's first one. */

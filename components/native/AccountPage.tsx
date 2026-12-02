@@ -6,6 +6,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 
 import { AccountPanel } from "./AccountPanel";
 import { PageHead } from "./PageHead";
+import { CheckoutFunnel } from "./CheckoutFunnel";
 import { PageSections, type Section } from "./PageSections";
 
 type AccountCopy = { h1: string; description?: string; heroText?: string };
@@ -19,6 +20,7 @@ export function AccountPage() {
   return (
     <>
       <SiteHeader config={chromeConfig} currentPath="/account/" />
+      <CheckoutFunnel />
       <main id="main" className="pg">
         <div className="shell">
           <PageHead title={copy.h1} lede={copy.description ?? copy.heroText} />

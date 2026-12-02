@@ -25,7 +25,7 @@ const PLANS = [
     amount_usd: 0,
     period: "month",
     entitlements: [
-      "One song at a time, rendered in your browser",
+      "30 songs a month, one at a time, rendered in your browser",
       "1 song in one batch",
       "Files up to 15 minutes",
       "Whole-song WAV and 320 kbps MP3 download",
@@ -38,7 +38,7 @@ const PLANS = [
     amount_usd: 6.99,
     period: "month",
     entitlements: [
-      "Unlimited songs, one at a time",
+      "60 songs a month, one at a time",
       "20 saved setups",
       "Light treble lift at export",
       "Files up to 20 minutes",
@@ -51,7 +51,7 @@ const PLANS = [
     amount_usd: 69,
     period: "year",
     entitlements: [
-      "Unlimited songs, one at a time",
+      "60 songs a month, one at a time",
       "20 saved setups",
       "Light treble lift at export",
       "Files up to 20 minutes",
@@ -64,7 +64,7 @@ const PLANS = [
     amount_usd: 12.99,
     period: "month",
     entitlements: [
-      "Unlimited songs in your browser",
+      "200 songs a month in your browser",
       "100 saved setups",
       "Light treble lift at export",
       "Files up to 30 minutes",
@@ -77,7 +77,7 @@ const PLANS = [
     amount_usd: 129,
     period: "year",
     entitlements: [
-      "Unlimited songs in your browser",
+      "200 songs a month in your browser",
       "100 saved setups",
       "Light treble lift at export",
       "Files up to 30 minutes",
@@ -86,10 +86,11 @@ const PLANS = [
   },
 ];
 
+/* The pricing contract's own numbers, per tier, exactly as lib/plans.ts holds them. */
 const TIER_LIMITS = {
-  free: { setups: 0, batch: 1, treble: false, maxMinutes: 15 },
-  plus: { setups: 20, batch: 1, treble: true, maxMinutes: 20 },
-  studio: { setups: 100, batch: 20, treble: true, maxMinutes: 30 },
+  free: { songsPerMonth: 30, setups: 0, batch: 1, treble: false, maxMinutes: 15 },
+  plus: { songsPerMonth: 60, setups: 20, batch: 1, treble: true, maxMinutes: 20 },
+  studio: { songsPerMonth: 200, setups: 100, batch: 20, treble: true, maxMinutes: 30 },
 };
 
 function tierOf(planId) {
@@ -663,7 +664,10 @@ async function stripeCreate(env, plan, session, request) {
     "line_items[0][price_data][product_data][name]",
     `Nightcore Maker ${target.tier === "studio" ? "Studio" : "Plus"}`,
   );
-  params.set("success_url", `${siteOrigin(request)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`);
+  params.set(
+    "success_url",
+    `${siteOrigin(request)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}&plan=${encodeURIComponent(plan)}&state=success`,
+  );
   params.set("cancel_url", `${siteOrigin(request)}/pricing/`);
   params.set("client_reference_id", session.account_id);
   params.set("metadata[tier_id]", plan);
@@ -703,7 +707,14 @@ async function handleCheckout(request, env) {
 
 async function handleReturn(request, env) {
   const url = new URL(request.url);
-  return redirect("/account/?state=" + encodeURIComponent(url.searchParams.get("state") || "returned"));
+  /* The confirmation travels with the visitor: the checkout page reads the
+     provider's session id and reports the one completed purchase from it. */
+  const passed = new URLSearchParams({ state: url.searchParams.get("state") || "returned" });
+  const session = url.searchParams.get("session_id");
+  const plan = url.searchParams.get("plan");
+  if (session) passed.set("session_id", session);
+  if (plan) passed.set("plan", plan);
+  return redirect("/account/?" + passed.toString());
 }
 
 async function handlePortal(request, env) {

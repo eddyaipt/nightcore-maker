@@ -10,6 +10,7 @@ import { CheckoutPage } from "./CheckoutPage";
 import { ContactPage } from "./ContactPage";
 import { LoginPage } from "./LoginPage";
 import { PricingPage } from "./PricingPage";
+import { AlternativesPage } from "./AlternativesPage";
 import { PrivacyPage } from "./PrivacyPage";
 import { RefundPage } from "./RefundPage";
 import { TermsPage } from "./TermsPage";
@@ -31,9 +32,9 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/contact/": ContactPage,
   "/login/": LoginPage,
   "/pricing/": PricingPage,
+  "/nightcore-maker-alternatives/": AlternativesPage,
   "/privacy/": PrivacyPage,
   "/refund/": RefundPage,
-  "/refunds/": RefundPage,
   "/terms/": TermsPage,
 };
 

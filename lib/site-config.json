@@ -158,34 +158,6 @@
       "lastModified": "2026-11-29"
     },
     {
-      "path": "/refunds/",
-      "contentKey": "refund",
-      "title": "Nightcore Maker refunds",
-      "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
-      "index": false,
-      "canonical": "/refunds/",
-      "navLabel": "Refunds",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/refunds/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "261d5540e779fdfd715abb6bc4d1c80a90ddfe766ae314fd46711691dff75ff9",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:2a91dd2f3cff1e136572a45663de9cf431d4648bac0be395b0e09dbaeec8892f",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-11-29"
-    },
-    {
       "path": "/contact/",
       "contentKey": "contact",
       "title": "Nightcore Maker contact",
@@ -306,12 +278,27 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-11-29"
+    },
+    {
+      "path": "/nightcore-maker-alternatives/",
+      "contentKey": "nightcore-maker-alternatives",
+      "role": "compare",
+      "title": "Nightcore maker alternatives, compared",
+      "description": "Compare browser nightcore makers you can use against Nightcore Maker. Facts come from a 29 November 2026 teardown and the live tool, not a fresh crawl.",
+      "index": true,
+      "navLabel": "Alternatives",
+      "lastModified": "2026-11-29",
+      "canonical": "/nightcore-maker-alternatives/"
     }
   ],
   "nav": [
     {
       "label": "Pricing",
       "href": "/pricing/"
+    },
+    {
+      "label": "Alternatives",
+      "href": "/nightcore-maker-alternatives/"
     },
     {
       "label": "Account",
@@ -544,31 +531,6 @@
           {
             "type": "prose",
             "source": "acceptable-use"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/refunds/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "prose",
-            "source": "cancel"
-          },
-          {
-            "type": "prose",
-            "source": "review"
-          },
-          {
-            "type": "prose",
-            "source": "after-you-cancel"
           },
           {
             "type": "footer"
@@ -1139,31 +1101,35 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "Alternatives",
+          "href": "/nightcore-maker-alternatives/"
         }
       ]
     },
     {
-      "title": "Account",
+      "title": "Support",
       "links": [
         {
-          "label": "Account",
+          "label": "Your account",
           "href": "/account/"
         },
         {
-          "label": "Contact",
+          "label": "Contact us",
           "href": "/contact/"
         }
       ]
     },
     {
-      "title": "Terms",
+      "title": "Legal",
       "links": [
         {
-          "label": "Privacy",
+          "label": "Privacy policy",
           "href": "/privacy/"
         },
         {
-          "label": "Terms",
+          "label": "Terms of use",
           "href": "/terms/"
         },
         {
@@ -1183,6 +1149,10 @@
     ]
   },
   "analyticsTags": {
-    "clarity": "zlje6oazo4"
+    "clarity": "zlje6oazo4",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "nightcoremaker.app"
+    }
   }
 }

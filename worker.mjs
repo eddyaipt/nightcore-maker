@@ -112,10 +112,38 @@ export function cacheControlFor(pathname, status) {
   return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
 }
 
+// - The refund document has one page, /refund/ — one route, one content key
+//   (the route registry may not claim a content key twice: that fails the
+//   build). The plural slug was a second route over the same copy, and the
+//   footer, the body links and the search contract's trust-page rule had all
+//   learned it, so /refunds/ keeps its links and its ranking by moving to the
+//   one page permanently instead of answering 404: 301 for a page request,
+//   308 for the rest so a method and body survive.
+const legacyPaths = { "/refunds": "/refund/" };
+
+export function legacyPathRedirectFor(requestUrl, method) {
+  let url;
+  try { url = new URL(requestUrl); } catch { return null; }
+  const key = (url.pathname.replace(/\/+$/, "") || "/").toLowerCase();
+  const target = legacyPaths[key];
+  if (!target) return null;
+  url.pathname = target;
+  return {
+    location: url.toString(),
+    status: method === "GET" || method === "HEAD" ? 301 : 308,
+  };
+}
+
 export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
+    const legacy = legacyPathRedirectFor(request.url, request.method);
+    if (legacy) {
+      const headers = { Location: legacy.location, "Cache-Control": "public, max-age=3600" };
+      if (env.SHIPSITE_ENVIRONMENT === "preview") headers["X-Robots-Tag"] = "noindex, nofollow";
+      return new Response(null, { status: legacy.status, headers });
+    }
     const apiResponse = await handleApi(request, env);
     const response = apiResponse ?? (await env.ASSETS.fetch(request));
     const headers = new Headers(response.headers);

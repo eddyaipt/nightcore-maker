@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { ChromeConfig, ChromeLink } from "../../lib/chrome-config";
 import { uiStringsFor } from "../../lib/ui-strings";
@@ -24,6 +25,31 @@ export function SiteHeader({ config, currentPath, language }: ChromeProps) {
   const pathname = usePathname();
   const path = currentPath ?? pathname ?? undefined;
   const links: ChromeLink[] = config.nav ?? [];
+  const onHome = isCurrent(path, "/");
+
+  // The header's links are behind one toggle on a phone, where the full row
+  // does not fit. The toggle is a real button: Enter/Space opens it, Escape
+  // closes it and puts focus back on the button.
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [path]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <>
       <a className="skip-link" href="#main">
@@ -38,21 +64,43 @@ export function SiteHeader({ config, currentPath, language }: ChromeProps) {
             ) : null}
             <span className="brand__name">{config.brandName}</span>
           </Link>
-          <nav className="nav" aria-label={ui.navLabel}>
+          <nav
+            id={menuId}
+            className={open ? "nav is-open" : "nav"}
+            aria-label={ui.navLabel}
+          >
             {links.map((link) => (
-              <Link prefetch={false}
+              <Link
+                prefetch={false}
                 key={link.href}
                 className="nav__link"
                 href={link.href}
+                onClick={() => setOpen(false)}
                 aria-current={isCurrent(path, link.href) ? "page" : undefined}
               >
                 {link.label}
               </Link>
             ))}
+            {onHome ? null : (
+              <Link prefetch={false} className="nav__cta" href="/#tool" onClick={() => setOpen(false)}>
+                {ui.makeNightcore}
+              </Link>
+            )}
           </nav>
+          <button
+            ref={toggleRef}
+            type="button"
+            className="menu-toggle"
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span className="menu-toggle__bars" aria-hidden="true" />
+            {open ? "Close" : "Menu"}
+          </button>
           {/* On the home page the tool's own start button sits in the first
               screen; a second button with the same words would be a duplicate. */}
-          {isCurrent(path, "/") ? null : (
+          {onHome ? null : (
             <div className="header-actions">
               <Link prefetch={false} className="btn btn--secondary header-actions__cta" href="/#tool">
                 {ui.makeNightcore}
