@@ -112,6 +112,33 @@ export function cacheControlFor(pathname, status) {
   return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
 }
 
+// - Every site goes live on its *.workers.dev address before its domain does,
+//   so the same page answers at two permanent-looking URLs: the address search
+//   engines first indexed and visitors copied, and the domain the owner chose.
+//   In production, once NEXT_PUBLIC_SITE_URL names another host, a request on
+//   *.workers.dev moves to the same path and query there — 301 for a page or a
+//   crawler, 308 for the rest so a method and a body survive (a webhook keeps
+//   its body). The preview and the dev Worker (NEXT_PUBLIC_SITE_URL is their
+//   own workers.dev address, or they run with SHIPSITE_ENVIRONMENT=preview)
+//   never redirect, and neither does a local host.
+export function canonicalHostRedirectFor(requestUrl, method, env) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production") return null;
+  let url;
+  let canonical;
+  try { url = new URL(requestUrl); } catch { return null; }
+  try { canonical = new URL(String(env.NEXT_PUBLIC_SITE_URL ?? "").trim()); } catch { return null; }
+  const host = url.hostname.toLowerCase();
+  if (host !== "workers.dev" && !host.endsWith(".workers.dev")) return null;
+  if (!canonical.hostname || canonical.hostname.toLowerCase() === host) return null;
+  url.protocol = canonical.protocol;
+  url.hostname = canonical.hostname;
+  url.port = canonical.port;
+  return {
+    location: url.toString(),
+    status: method === "GET" || method === "HEAD" ? 301 : 308,
+  };
+}
+
 // - The refund document has one page, /refund/ — one route, one content key
 //   (the route registry may not claim a content key twice: that fails the
 //   build). The plural slug was a second route over the same copy, and the
@@ -136,6 +163,12 @@ export function legacyPathRedirectFor(requestUrl, method) {
 
 export default {
   async fetch(request, env) {
+    const canonical = canonicalHostRedirectFor(request.url, request.method, env);
+    if (canonical) {
+      // One hop, already on https: a plain-http workers.dev request is moved
+      // straight to the domain instead of to https on the temporary host.
+      return new Response(null, { status: canonical.status, headers: { Location: canonical.location, "Cache-Control": "public, max-age=3600" } });
+    }
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const legacy = legacyPathRedirectFor(request.url, request.method);
