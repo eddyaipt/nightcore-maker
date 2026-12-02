@@ -585,6 +585,10 @@ async function main() {
   await phone.context.close();
 
   /* ---- 4. every page, both widths -------------------------------------- */
+  /* /refunds/ is the old plural slug, not a route of its own any more: the
+     Worker moves it to /refund/ with a permanent redirect. Opening it here
+     proves the links in terms, privacy, checkout, contact and account (which
+     keep the approved copy's wording) land on the refund page, not a 404. */
   const routes = ["/", "/pricing/", "/privacy/", "/terms/", "/refund/", "/refunds/", "/contact/", "/account/", "/login/", "/checkout/"];
   for (const route of routes) {
     for (const width of [1440, 390]) {

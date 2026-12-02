@@ -11,6 +11,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Never do
+- 2026-12-02 · Never give one content key two routes: the refund document lives only at /refund/ (contentKey "refund"); /refunds/ is a permanent redirect in worker.mjs, not a route. This supersedes the 2026-11-30 entry that kept /refun — why: lib/site-config.json carried a second route object with path /refunds/ and contentKey "refund"; the build's config validation failed with `duplicate content key — "refund" claimed by /refund/ + /refunds/` and blocked every release (including the nightcoremaker (from run_dea41f0b-fb2)
 - 2026-11-29 · Never state monthly song quotas (30 / 60 / 200): the pricing contract has none. The free lane is one song at a time, no saved setups, no treble lift; payment starts only for a saved setup, a treble lift or a second song. — why: Tester/QA found /pricing/ and /checkout/ inventing "Songs a month 30 60 200", which contradicts mon-accept-3 and D23 (D06 facts). (from run_c57743c1-05b-infra-qa)
 - 2026-11-29 · Never keep the platform's sign-in/checkout marker attributes (the Google-login and checkout data-shipsite-* attributes) in the tree during a free-first launch, not even in a component no page renders: the gate greps the  — why: Build check found the attributes in dist/_next/static/chunks even though no built HTML contained them; removing the literals from SignInControl.tsx and PricingTables.tsx cleared it. Restore the markers with the build that turns accounts and payments on. (from run_c57743c1-05b)
 
