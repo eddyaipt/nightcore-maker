@@ -414,6 +414,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     setBusy(true);
     setNotice(null);
     hideGate();
+    track("tool_job", { operation: "nightcore-render" });
     let made = 0;
     for (const entry of pending) {
       updateSong(entry.id, { status: "working", progress: 0.03, stage: "decode" });
@@ -452,6 +453,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
         setMode("nightcore");
       } catch {
         updateSong(entry.id, { status: "error", progress: 0 });
+          track("task_error", { stage: "render" });
       }
     }
     setBusy(false);
@@ -675,7 +677,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const state = busy ? "working" : notice?.tone === "error" ? "error" : result ? "success" : "idle";
 
   return (
-    <div className="tool-card" data-tool-root data-state={state} data-tool-state={state} data-capability="nightcore-maker" data-operation="nightcore-render" id="tool">
+    <div className="tool-card" data-tool-root data-state={state} data-tool-state={state} data-capability="nightcore-maker" data-operation="nightcore-render">
       <div className="tool">
         {welcomeBack ? (
           <div className="tool__welcome" data-tool-welcome>
