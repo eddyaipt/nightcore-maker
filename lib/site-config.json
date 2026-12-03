@@ -141,7 +141,7 @@
       "routeArchetype": "legal",
       "indexPolicy": "noindex",
       "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/refunds/",
+      "compositionIdOrTemplateFamily": "route:/refund/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
       "designIrHash": "261d5540e779fdfd715abb6bc4d1c80a90ddfe766ae314fd46711691dff75ff9",
