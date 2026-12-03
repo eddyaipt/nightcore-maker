@@ -1,5 +1,5 @@
 import type { Route, SiteConfig, SiteLocale } from "../lib/site-config";
-import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, localeNavGroups, localeNavMore, normalizeRoutePath, ogLocaleFor } from "../lib/site-config";
+import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, localeNavGroups, localeNavMore, normalizeRoutePath, ogLocaleFor, siteConfig } from "../lib/site-config";
 import type { PageContent } from "../lib/content";
 import { recipeStyles } from "./native/recipe-styles";
 import { staticAssetHref } from "../lib/static-assets";
@@ -413,6 +413,10 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
             The page's whole look is the site's own: its recipe below and the
             styles its engineer writes. */}
         {recipeStyles ? (recipeStylesHref ? <link rel="stylesheet" href={recipeStylesHref} /> : <style data-shipsite-sheet="recipe" dangerouslySetInnerHTML={{ __html: recipeStyles }} />) : null}
+        {/* The owner's analytics loaders are written into the built pages by
+            scripts/inject-analytics-tags.mjs (postbuild, production only), and
+            GA4's bootstrap is the client effect in AnalyticsTags: an injected
+            <script> in this component is not admitted in authored JSX. */}
       </head>
       <body data-composition="native-authored">
         {/* Nothing is stamped around the page: the skip link, the preview

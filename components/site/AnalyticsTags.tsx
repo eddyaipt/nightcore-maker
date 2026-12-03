@@ -11,6 +11,12 @@ import { siteConfig } from "@/lib/site-config";
  * vendor's script to <head>, and on a preview or a dev build it returns at
  * once, so QA's preview never reports a visit to the owner's accounts.
  *
+ * A production build already carries Clarity, Cloudflare Web Analytics and
+ * Plausible in the document itself (scripts/inject-analytics-tags.mjs,
+ * postbuild), so this effect leaves alone any vendor whose loader is already in
+ * <head> — loading it a second time would count every visit twice. GA4 is the
+ * one that lives here: its bootstrap is ordinary code, never script text.
+ *
  * The vendor bootstrap is ordinary code, never script text: no string here is
  * evaluated, and the only addresses it names are the four vendors' loaders.
  */
@@ -26,7 +32,7 @@ type AnalyticsWindow = Window & {
   dataLayer?: unknown[];
   gtag?: Gtag;
   clarity?: Clarity;
-  /** Set once the tags are in <head>, so a client-side navigation that
+  /** Set once the tags have been handled, so a client-side navigation that
    * remounts this component never inserts a second copy of them. */
   __shipsiteAnalyticsTags?: boolean;
 };
@@ -43,6 +49,10 @@ export function AnalyticsTags() {
     w.__shipsiteAnalyticsTags = true;
 
     const head = document.head;
+    const loaded = (src: string) =>
+      Array.from(head.querySelectorAll("script[src]")).some(
+        (element) => element.getAttribute("src") === src,
+      );
 
     if (tags.ga4) {
       const dataLayer: unknown[] = w.dataLayer ?? (w.dataLayer = []);
@@ -63,22 +73,25 @@ export function AnalyticsTags() {
     }
 
     if (tags.clarity) {
-      if (!w.clarity) {
-        const queue: unknown[][] = [];
-        const clarity: Clarity = (...args) => {
-          queue.push(args);
-        };
-        clarity.q = queue;
-        w.clarity = clarity;
-      }
+      const src = CLARITY_LOADER + encodeURIComponent(tags.clarity);
+      if (!loaded(src)) {
+        if (!w.clarity) {
+          const queue: unknown[][] = [];
+          const clarity: Clarity = (...args) => {
+            queue.push(args);
+          };
+          clarity.q = queue;
+          w.clarity = clarity;
+        }
 
-      const loader = document.createElement("script");
-      loader.async = true;
-      loader.src = CLARITY_LOADER + encodeURIComponent(tags.clarity);
-      head.appendChild(loader);
+        const loader = document.createElement("script");
+        loader.async = true;
+        loader.src = src;
+        head.appendChild(loader);
+      }
     }
 
-    if (tags.cloudflare) {
+    if (tags.cloudflare && !loaded(CLOUDFLARE_BEACON)) {
       const beacon = document.createElement("script");
       beacon.defer = true;
       beacon.src = CLOUDFLARE_BEACON;
@@ -89,7 +102,7 @@ export function AnalyticsTags() {
       head.appendChild(beacon);
     }
 
-    if (tags.plausible?.src) {
+    if (tags.plausible?.src && !loaded(tags.plausible.src)) {
       const loader = document.createElement("script");
       loader.defer = true;
       loader.src = tags.plausible.src;

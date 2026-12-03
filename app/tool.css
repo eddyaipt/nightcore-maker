@@ -280,6 +280,9 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 

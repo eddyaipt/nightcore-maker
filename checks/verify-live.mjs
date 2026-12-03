@@ -283,8 +283,8 @@ async function driveTool(page, file, label) {
   await page.click('[data-tool-preset="classic"]');
 
   // more options: the collapsed control, opened
-  await page.click("details.more > summary");
-  const opened = await page.evaluate(() => document.querySelector("details.more")?.open === true);
+  await page.click("button.more__toggle");
+  const opened = await page.evaluate(() => document.querySelector("button.more__toggle")?.getAttribute("aria-expanded") === "true");
   control("more options opens", opened, "collapsed control expands");
 
   const speedBefore = await page.inputValue('[data-tool-input="speed"]');
@@ -321,7 +321,7 @@ async function driveTool(page, file, label) {
   await page.click('[data-tool-input="treble"]');
 
   await page.click('[data-tool-preset="classic"]');
-  await page.click("details.more > summary");
+  await page.click("button.more__toggle");
 
   busy(`${label}: rendering`);
   const run = await runTool(page, file);
