@@ -214,6 +214,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const [setupName, setSetupName] = useState("");
   const [setupNote, setSetupNote] = useState<string | null>(null);
   const [setupGate, setSetupGate] = useState<GateId | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [savingSetup, setSavingSetup] = useState(false);
   const [mp3Busy, setMp3Busy] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
@@ -823,10 +824,93 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
               </div>
             </div>
 
-            <details className="more">
-              <summary>More options</summary>
-              <div className="more__grid">
-                <div className="save-setup" data-tool-output="save-setup">
+            <div className="options" data-tool-options>
+              <label className="field">
+                <span className="field__label">
+                  Speed <output data-tool-readout="rate">{rate.toFixed(2)}×</output>
+                </span>
+                <input
+                  className="range"
+                  type="range"
+                  min={1}
+                  max={1.6}
+                  step={0.01}
+                  value={rate}
+                  data-tool-input="speed"
+                  aria-label="Speed"
+                  onChange={(event) => setRate(clampRate(Number(event.target.value)))}
+                />
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  data-tool-input="pitch-separate"
+                  checked={separate}
+                  onChange={(event) => {
+                    setSeparate(event.target.checked);
+                    if (!event.target.checked) setSemitoneOffset(0);
+                  }}
+                />
+                <span>Set speed and pitch separately</span>
+              </label>
+              <label className="field">
+                <span className="field__label">
+                  Pitch apart from speed{" "}
+                  <output data-tool-readout="pitch">
+                    {separate ? `${semitoneOffset > 0 ? "+" : ""}${semitoneOffset.toFixed(1)}` : semitonesFor(rate).toFixed(1)} st
+                  </output>
+                </span>
+                <input
+                  className="range"
+                  type="range"
+                  min={-6}
+                  max={6}
+                  step={0.1}
+                  value={separate ? semitoneOffset : Number(semitonesFor(rate).toFixed(1))}
+                  data-tool-input="semitone-offset"
+                  aria-label="Pitch in semitones"
+                  onChange={(event) => {
+                    const next = Number(event.target.value);
+                    setSemitoneOffset(next);
+                    if (next !== 0) setSeparate(true);
+                  }}
+                />
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  data-tool-input="treble"
+                  checked={treble}
+                  onChange={(event) => {
+                    setTreble(event.target.checked);
+                    if (event.target.checked && !plan.treble) {
+                      showGate(
+                        "treble",
+                        "The treble lift is a Plus effect. On the free plan your nightcore keeps the song's own treble.",
+                      );
+                    } else if (!event.target.checked && upgradeGate === "treble") {
+                      hideGate();
+                    }
+                  }}
+                />
+                <span>
+                  Treble lift <span className="pill pill--tag">Plus</span>
+                </span>
+              </label>
+            </div>
+            <div className="more">
+              <button
+                type="button"
+                className="more__toggle"
+                aria-expanded={moreOpen}
+                aria-controls="tool-save-setup"
+                onClick={() => setMoreOpen((open) => !open)}
+              >
+                More options
+              </button>
+              {moreOpen ? (
+                <div className="more__grid" id="tool-save-setup">
+                  <div className="save-setup" data-tool-output="save-setup">
                     <label className="field">
                       <span className="field__label">Save this setup</span>
                       <input
@@ -852,94 +936,23 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                         : `Saved setups come with ${savedSetupPlans}.`}
                     </p>
                   </div>
-                {setupNote ? (
-                  <p className="status-line" role="status">
-                    {setupNote}{" "}
-                    {setupGate ? (
-                      <Link
-                        prefetch={false}
-                        href="/pricing/"
-                        onClick={() => track("upgrade_click", { gate: setupGate })}
-                      >
-                        See plans
-                      </Link>
-                    ) : null}
-                  </p>
-                ) : null}
-                <label className="field">
-                  <span className="field__label">
-                    Speed <output data-tool-readout="rate">{rate.toFixed(2)}×</output>
-                  </span>
-                  <input
-                    className="range"
-                    type="range"
-                    min={1}
-                    max={1.6}
-                    step={0.01}
-                    value={rate}
-                    data-tool-input="speed"
-                    aria-label="Speed"
-                    onChange={(event) => setRate(clampRate(Number(event.target.value)))}
-                  />
-                </label>
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    data-tool-input="pitch-separate"
-                    checked={separate}
-                    onChange={(event) => {
-                      setSeparate(event.target.checked);
-                      if (!event.target.checked) setSemitoneOffset(0);
-                    }}
-                  />
-                  <span>Set speed and pitch separately</span>
-                </label>
-                <label className="field">
-                  <span className="field__label">
-                    Pitch apart from speed{" "}
-                    <output data-tool-readout="pitch">
-                      {separate ? `${semitoneOffset > 0 ? "+" : ""}${semitoneOffset.toFixed(1)}` : semitonesFor(rate).toFixed(1)} st
-                    </output>
-                  </span>
-                  <input
-                    className="range"
-                    type="range"
-                    min={-6}
-                    max={6}
-                    step={0.1}
-                    value={separate ? semitoneOffset : Number(semitonesFor(rate).toFixed(1))}
-                    data-tool-input="semitone-offset"
-                    aria-label="Pitch in semitones"
-                    onChange={(event) => {
-                      const next = Number(event.target.value);
-                      setSemitoneOffset(next);
-                      if (next !== 0) setSeparate(true);
-                    }}
-                  />
-                </label>
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    data-tool-input="treble"
-                    checked={treble}
-                    onChange={(event) => {
-                      setTreble(event.target.checked);
-                      if (event.target.checked && !plan.treble) {
-                        showGate(
-                          "treble",
-                          "The treble lift is a Plus effect. On the free plan your nightcore keeps the song's own treble.",
-                        );
-                      } else if (!event.target.checked && upgradeGate === "treble") {
-                        hideGate();
-                      }
-                    }}
-                  />
-                  <span>
-                    Treble lift <span className="pill pill--tag">Plus</span>
-                  </span>
-                </label>
-              </div>
-            </details>
+                  {setupNote ? (
+                    <p className="status-line" role="status">
+                      {setupNote}{" "}
+                      {setupGate ? (
+                        <Link
+                          prefetch={false}
+                          href="/pricing/"
+                          onClick={() => track("upgrade_click", { gate: setupGate })}
+                        >
+                          See plans
+                        </Link>
+                      ) : null}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
 
             <button
               type="button"

@@ -261,7 +261,7 @@ a:hover {
 }
 
 .btn:hover {
-  background: #ff7440;
+  background: color-mix(in srgb, var(--accent) 84%, #ffffff);
 }
 
 .btn:active {
