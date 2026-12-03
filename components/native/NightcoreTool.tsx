@@ -659,7 +659,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const state = busy ? "working" : notice?.tone === "error" ? "error" : result ? "success" : "idle";
 
   return (
-    <div className="tool-card" data-tool-root data-state={state} data-tool-state={state} data-capability="nightcore-maker" data-operation="nightcore-render" id="tool">
+    <div className="tool-card" data-tool-root data-state={state} data-tool-state={state} data-capability="nightcore-maker" data-operation="nightcore-render">
       <div className="tool">
         {welcomeBack ? (
           <div className="tool__welcome" data-tool-welcome>
