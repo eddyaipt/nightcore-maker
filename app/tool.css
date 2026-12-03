@@ -138,6 +138,25 @@
   border-color: var(--line-strong);
 }
 
+/* The file input sits behind the label, so a keyboard visitor gets the focus
+   ring on the whole dashed box they are about to open. */
+.dropzone:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-color: var(--accent);
+}
+
+/* The start button answers the pointer, so it reads as pressable. */
+.primary[data-tool-primary]:hover:not(:disabled) {
+  background: #ff7a45;
+  border-color: #ff7a45;
+}
+
+.primary[data-tool-primary]:active:not(:disabled) {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+}
+
 .dropzone__body {
   display: grid;
   gap: 2px;
@@ -249,6 +268,39 @@
   display: grid;
   gap: 10px;
   padding-top: 8px;
+}
+
+/* An open "More options" must not push the start button (and the result beside
+   it) off a 1440x900 screen: from the desktop width the controls sit two to a
+   row and the save field reads as one line, with every control still there. */
+@media (min-width: 900px) {
+  .more__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    padding-top: 4px;
+  }
+
+  .more__grid > .save-setup,
+  .more__grid > .status-line {
+    grid-column: 1 / -1;
+  }
+
+  .save-setup {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .save-setup .field {
+    gap: 2px;
+  }
+
+  .save-setup__note {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.35;
+  }
 }
 
 .more__grid .field {

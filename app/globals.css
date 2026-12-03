@@ -898,15 +898,22 @@ textarea.field {
   color: var(--muted);
 }
 
+/* A block flow, never a grid/flex container: `.prose` wraps a single
+   paragraph with inline links on most pages, and a grid container blockifies
+   every child span/link, splitting one sentence into a stack of rows. */
 .prose {
   max-width: 72ch;
-  display: grid;
-  gap: var(--space-4);
+  display: block;
   margin-top: var(--space-4);
 }
 
 .prose p {
   margin: 0;
+}
+
+.prose > * + *,
+.prose p + p {
+  margin-top: var(--space-4);
 }
 
 .cards {

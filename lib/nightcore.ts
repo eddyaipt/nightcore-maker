@@ -11,9 +11,9 @@ export const PRESET_RATES: Record<PresetId, number> = {
 export const PRESET_ORDER: PresetId[] = ["mild", "classic", "extreme"];
 
 export const PRESET_LABELS: Record<PresetId, string> = {
-  mild: "Mild 1.15×",
-  classic: "Classic 1.25×",
-  extreme: "Extreme 1.40×",
+  mild: "Mild",
+  classic: "Classic",
+  extreme: "Extreme",
 };
 
 export const RATE_MIN = 1;

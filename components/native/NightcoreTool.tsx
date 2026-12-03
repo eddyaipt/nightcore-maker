@@ -864,18 +864,6 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     onChange={(event) => setRate(clampRate(Number(event.target.value)))}
                   />
                 </label>
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    data-tool-input="pitch-separate"
-                    checked={separate}
-                    onChange={(event) => {
-                      setSeparate(event.target.checked);
-                      if (!event.target.checked) setSemitoneOffset(0);
-                    }}
-                  />
-                  <span>Set speed and pitch separately</span>
-                </label>
                 <label className="field">
                   <span className="field__label">
                     Pitch apart from speed{" "}
@@ -898,6 +886,18 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                       if (next !== 0) setSeparate(true);
                     }}
                   />
+                </label>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    data-tool-input="pitch-separate"
+                    checked={separate}
+                    onChange={(event) => {
+                      setSeparate(event.target.checked);
+                      if (!event.target.checked) setSemitoneOffset(0);
+                    }}
+                  />
+                  <span>Set speed and pitch separately</span>
                 </label>
                 <label className="check">
                   <input
