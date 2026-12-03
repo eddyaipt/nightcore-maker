@@ -533,9 +533,58 @@ async function main() {
         failures.push(`${kind}-short download failed`);
       }
     }
-    // the share link, replayed in a fresh page
+    /* A changed setting makes the render on screen stale: its file must not be
+       saved or shared until the song is rendered again with the new speed. */
     await main.page.click('[data-tool-preset="extreme"]');
-    await main.page.waitForTimeout(200);
+    await main.page.waitForTimeout(300);
+    const staleState = await main.page.evaluate(() => {
+      const panel = document.querySelector('[data-tool-output="result"]');
+      const read = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        /* a real disabled state: the keyboard cannot land on it either */
+        el.focus();
+        return { disabled: !!el.disabled, focusable: document.activeElement === el, hidden: !el.offsetParent };
+      };
+      return {
+        stale: panel ? panel.getAttribute("data-tool-stale") : null,
+        notice: (document.querySelector("[data-tool-stale-notice]")?.textContent || "").replace(/\s+/g, " ").trim(),
+        wav: read('[data-tool-download="wav"]'),
+        mp3: read('[data-tool-download="mp3"]'),
+        copy: read("[data-tool-copy]"),
+      };
+    });
+    control(
+      "a setting change marks the render stale",
+      staleState.stale === "true" && /generate again|regenerat|render again/i.test(staleState.notice),
+      JSON.stringify({ stale: staleState.stale, notice: staleState.notice.slice(0, 100) }),
+    );
+    const offWhenStale = [staleState.wav, staleState.mp3, staleState.copy].every((b) => b && b.disabled && !b.focusable && !b.hidden);
+    control("a stale render cannot be saved or shared", offWhenStale, JSON.stringify({ wav: staleState.wav, mp3: staleState.mp3, copy: staleState.copy }));
+    let staleDownload = false;
+    const staleListener = () => {
+      staleDownload = true;
+    };
+    main.page.on("download", staleListener);
+    await main.page.evaluate(() => document.querySelector('[data-tool-download="wav"]')?.click());
+    await main.page.waitForTimeout(1200);
+    main.page.off("download", staleListener);
+    control("a stale render hands out no file", !staleDownload, staleDownload ? "the disabled WAV button still downloaded" : "no download event");
+
+    // generate again: the buttons come back with the settings now on screen
+    await main.page.click("[data-tool-start]");
+    await main.page.waitForFunction(
+      () => {
+        const panel = document.querySelector('[data-tool-output="result"]');
+        const share = document.querySelector("[data-tool-share]");
+        return !!panel && panel.getAttribute("data-tool-stale") !== "true" && !!share && !share.disabled;
+      },
+      null,
+      { timeout: 240000 },
+    );
+    control("regenerating clears the stale render", true, "notice gone, downloads and share link back");
+
+    // the share link, replayed in a fresh page
     await main.page.click("[data-tool-share]");
     await main.page.waitForTimeout(600);
     const copied = await main.page.evaluate(() => window.__copied || []);

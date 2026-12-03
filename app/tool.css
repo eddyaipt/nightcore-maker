@@ -588,6 +588,31 @@
   color: var(--muted);
 }
 
+/* The render in the panel no longer matches the settings above it: the note
+   says so in words, and the downloads and copy link are off until a new one. */
+.result-panel__stale {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #7a3a15;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 90, 31, 0.14);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.link-btn:disabled {
+  color: var(--muted);
+  text-decoration-color: transparent;
+  cursor: not-allowed;
+}
+
+.link-btn:disabled:hover {
+  text-decoration-color: transparent;
+}
+
 .result-wait {
   display: grid;
   gap: 6px;

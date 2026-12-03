@@ -533,6 +533,28 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   }, [activeId, songs]);
   const result = activeSong?.result ?? null;
 
+  /* A render belongs to the settings that produced it. When the visitor moves the
+     speed or the pitch after a successful render, the panel still holds the older
+     file: it is marked stale, its downloads and its share link stay off, and only a
+     render made with the current settings puts them back. */
+  const staleFor = useCallback(
+    (candidate: SongResult | null | undefined): boolean =>
+      Boolean(
+        candidate &&
+          (Math.abs(candidate.rate - rate) > 0.0005 ||
+            Math.abs(candidate.semitones - effectiveSemitones) > 0.0005 ||
+            candidate.treble !== trebleApplied),
+      ),
+    [effectiveSemitones, rate, trebleApplied],
+  );
+  const stale = staleFor(result);
+
+  useEffect(() => {
+    if (!stale) return;
+    const audio = audioRef.current;
+    if (audio && !audio.paused) audio.pause();
+  }, [stale]);
+
   const completed = useRef<unknown>(null);
   useEffect(() => {
     if (!result || completed.current === result) return;
@@ -590,17 +612,19 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const total = mode === "nightcore" ? (result?.seconds ?? duration) : duration;
 
   const downloadWav = useCallback(() => {
-    if (!result) return;
+    /* A stale file is never handed to the anchor: the buttons are disabled too,
+       this keeps a stray keyboard or script activation from saving the old speed. */
+    if (!result || stale) return;
     try {
       saveBlob(result.wav, `${baseName(activeSong?.file.name)}-nightcore.wav`);
       track("export", { format: "wav", seconds: Math.round(result.seconds || 0) });
     } catch {
       setNotice({ tone: "error", text: "The WAV download did not start. Try again, or use the MP3." });
     }
-  }, [activeSong?.file.name, result]);
+  }, [activeSong?.file.name, result, stale]);
 
   const downloadMp3 = useCallback(async () => {
-    if (!result || mp3Busy) return;
+    if (!result || mp3Busy || stale) return;
     setMp3Busy(true);
     try {
       const audio = await decodeAudioBytes(await result.wav.arrayBuffer());
@@ -613,10 +637,12 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     } finally {
       setMp3Busy(false);
     }
-  }, [activeSong?.file.name, mp3Busy, result]);
+  }, [activeSong?.file.name, mp3Busy, result, stale]);
 
   const copyLink = useCallback(async () => {
-    const href = shareHref("/", { rate, semitones: effectiveSemitones, treble: trebleApplied });
+    if (!result || stale) return;
+    /* The link carries the settings of the render on screen, not the controls. */
+    const href = shareHref("/", { rate: result.rate, semitones: result.semitones, treble: result.treble });
     const url = `${window.location.origin}${href}`;
     try {
       await navigator.clipboard.writeText(url);
@@ -626,7 +652,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
       setCopyState("failed");
       setNotice({ tone: "error", text: `Copying was blocked here. The link is ${url}` });
     }
-  }, [effectiveSemitones, rate, trebleApplied]);
+  }, [result, stale]);
 
   /* ------------------------------------------------------------- setups */
   const saveSetup = useCallback(async () => {
@@ -1017,7 +1043,13 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     </span>
                     {entry.result ? (
                       <span className="song-row__acts">
-                        <button type="button" className="link-btn" data-song-download="wav" onClick={() => saveBlob(entry.result!.wav, `${baseName(entry.file.name)}-nightcore.wav`)}>
+                        <button
+                          type="button"
+                          className="link-btn"
+                          data-song-download="wav"
+                          disabled={staleFor(entry.result)}
+                          onClick={() => saveBlob(entry.result!.wav, `${baseName(entry.file.name)}-nightcore.wav`)}
+                        >
                           WAV
                         </button>
                         <button type="button" className="link-btn" data-song-open onClick={() => { setActiveId(entry.id); setMode("nightcore"); }}>
@@ -1047,7 +1079,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
 
           <div className="tool__col tool__col--result">
             {result ? (
-              <div className="result-panel" data-tool-output="result">
+              <div className="result-panel" data-tool-output="result" data-tool-stale={stale ? "true" : undefined}>
                 <div className="result-panel__head">
                   <span className="result-panel__title">Your nightcore</span>
                   <span className="result-panel__meta">
@@ -1055,6 +1087,13 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     {result.treble ? " · treble lifted" : ""}
                   </span>
                 </div>
+
+                {stale ? (
+                  <p className="result-panel__stale" role="status" data-tool-stale-notice>
+                    Settings changed — generate again to update this nightcore. What plays here is the
+                    previous render.
+                  </p>
+                ) : null}
 
                 <div className="player">
                   <div className="player__row">
@@ -1116,19 +1155,47 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                   </div>
 
                   <div className="downloads">
-                    <button type="button" className="btn btn--secondary" data-tool-download="wav" onClick={downloadWav}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      data-tool-download="wav"
+                      onClick={downloadWav}
+                      disabled={stale}
+                      aria-describedby={stale ? "result-stale-hint" : undefined}
+                    >
                       Download WAV
                     </button>
-                    <button type="button" className="btn btn--secondary" data-tool-download="mp3" onClick={() => void downloadMp3()} disabled={mp3Busy}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      data-tool-download="mp3"
+                      onClick={() => void downloadMp3()}
+                      disabled={mp3Busy || stale}
+                      aria-describedby={stale ? "result-stale-hint" : undefined}
+                    >
                       {mp3Busy ? "Preparing MP3…" : "Download MP3"}
                     </button>
                   </div>
 
                   <div className="result-panel__foot">
-                    <button type="button" className="link-btn" data-tool-copy data-tool-share onClick={() => void copyLink()}>
+                    <button
+                      type="button"
+                      className="link-btn"
+                      data-tool-copy
+                      data-tool-share
+                      onClick={() => void copyLink()}
+                      disabled={stale}
+                      aria-describedby={stale ? "result-stale-hint" : undefined}
+                    >
                       {copyState === "copied" ? "Link copied" : copyState === "failed" ? "Copy failed — link shown above" : "Copy link to this nightcore"}
                     </button>
-                    <span className="result-panel__hint">The link keeps this speed and pitch.</span>
+                    {stale ? (
+                      <span className="result-panel__hint" id="result-stale-hint" data-tool-stale-hint>
+                        Generate again with these settings first — then download or copy the link.
+                      </span>
+                    ) : (
+                      <span className="result-panel__hint">The link keeps this speed and pitch.</span>
+                    )}
                   </div>
                 </div>
 
