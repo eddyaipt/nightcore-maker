@@ -481,6 +481,17 @@
 
 /* ------------------------------------------------------------ result side */
 
+.result-panel__stale {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
 .result-panel {
   display: grid;
   gap: 10px;

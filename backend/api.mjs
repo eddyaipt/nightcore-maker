@@ -1,3 +1,10 @@
+import {
+  waffoCheckout,
+  waffoCredentials,
+  verifyWaffoEvent,
+  tierForProductId,
+} from "./waffo.mjs";
+
 /**
  * The site's API. worker.mjs imports `handleApi` and calls it before the asset
  * layer, so every /api/... route is answered here.
@@ -379,6 +386,8 @@ function googleConfigured(env) {
 }
 
 function paymentsConfigured(env) {
+  const provider = String(env.PAYMENT_PROVIDER || "").toLowerCase();
+  if (provider === "waffo") return waffoCredentials(env).ready;
   return Boolean(env.PAYMENT_PROVIDER && (env.PAYMENT_SECRET_KEY || env.PAYMENT_API_KEY));
 }
 
@@ -699,6 +708,18 @@ async function handleCheckout(request, env) {
   if (!paymentsConfigured(env)) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
   const session = await currentSession(request, env);
   if (!session) return redirect("/login/?next=checkout&plan=" + encodeURIComponent(plan));
+  if (String(env.PAYMENT_PROVIDER || "").toLowerCase() === "waffo") {
+    const result = await waffoCheckout(env, plan, {
+      email: session.email,
+      accountId: session.account_id,
+      origin: siteOrigin(request),
+    });
+    if (!result.url) {
+      console.error("waffo checkout unavailable", result.error, result.detail || "");
+      return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
+    }
+    return redirect(result.url, 303);
+  }
   if (env.PAYMENT_PROVIDER !== "stripe") return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
   const checkoutUrl = await stripeCreate(env, plan, session, request);
   if (!checkoutUrl) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
@@ -755,11 +776,85 @@ async function hmacHex(secret, payload) {
   return Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * What a verified Waffo event says about one account's plan: a paid event puts
+ * the tier on the account the checkout carried, a cancel or a refund takes it
+ * off again. The tier comes from the product id the event names.
+ */
+async function storeWaffoEvent(env, event) {
+  const data = (event && event.data) || {};
+  const object = data.object || data.subscription || data || {};
+  const metadata = Object.assign({}, data.metadata || {}, object.metadata || {});
+  const accountId = String(
+    metadata.account_id || object.accountId || data.accountId || "",
+  );
+  const productId = String(
+    object.productId ||
+      object.product_id ||
+      (object.product && object.product.id) ||
+      data.productId ||
+      "",
+  );
+  const tierId = tierForProductId(env, productId) || String(metadata.tier_id || "");
+  const plan = planById(tierId);
+  const type = String(event.eventType || event.type || "").toLowerCase();
+  const now = new Date().toISOString();
+  if (!accountId || !plan) return { stored: false };
+
+  if (/completed|succeeded|paid|activated|active|renewed/.test(type)) {
+    const end =
+      object.currentPeriodEnd || object.current_period_end || data.currentPeriodEnd || null;
+    const periodEnd = end
+      ? new Date(Number(end) > 1e12 ? Number(end) : Number(end) * 1000).toISOString()
+      : null;
+    await env.DB.prepare(
+      "INSERT INTO subscriptions (id, account_id, tier_id, provider, provider_ref, status, period_end, created_at, updated_at) VALUES (?, ?, ?, 'waffo', ?, 'active', ?, ?, ?)",
+    )
+      .bind(
+        "sub_" + randomHex(8),
+        accountId,
+        plan.id,
+        String(object.id || object.subscriptionId || ""),
+        periodEnd,
+        now,
+        now,
+      )
+      .run();
+    return { stored: true };
+  }
+
+  if (/cancel|refund|expire|failed|past_due/.test(type)) {
+    await env.DB.prepare(
+      "UPDATE subscriptions SET status = 'canceled', updated_at = ? WHERE account_id = ? AND status = 'active'",
+    )
+      .bind(now, accountId)
+      .run();
+    return { stored: true };
+  }
+
+  return { stored: false };
+}
+
 async function handleWebhook(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!env.DB) return json({ error: "db_unavailable" }, 503);
   if (!paymentsConfigured(env)) return json({ error: "payments_not_connected" }, 503);
   const raw = await request.text();
+
+  if (String(env.PAYMENT_PROVIDER || "").toLowerCase() === "waffo") {
+    /* Waffo signs every event with its own key: an event whose signature does
+       not verify is refused before anything is written. */
+    const event = verifyWaffoEvent(raw, request.headers.get("x-waffo-signature") || "");
+    if (!event) return json({ error: "invalid_signature" }, 400);
+    try {
+      const stored = await storeWaffoEvent(env, event);
+      return json({ received: true, stored: stored.stored });
+    } catch (error) {
+      console.error("waffo webhook store failed", error);
+      return json({ error: "store_failed" }, 500);
+    }
+  }
+
   const signatureHeader = request.headers.get("stripe-signature") || "";
   const secret = env.PAYMENT_WEBHOOK_SECRET;
   if (env.PAYMENT_PROVIDER === "stripe" && secret) {
@@ -837,6 +932,9 @@ export async function handleApi(request, env) {
   try {
     if (path === "/api/_site/events") return await handleEvents(request, env);
     if (path === "/api/_site/contact") return await handleContact(request, env);
+    if (path === "/api/auth/config") {
+      return json({ sign_in_ready: googleConfigured(env) });
+    }
     if (path === "/api/auth/status") {
       return json({ google: googleConfigured(env), payments: paymentsConfigured(env) });
     }

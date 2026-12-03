@@ -553,6 +553,15 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   }, [activeId, songs]);
   const result = activeSong?.result ?? null;
 
+  /* The result in the panel was made with the settings it carries. Once the
+     visitor picks another speed, pitch or treble lift, that result is stale:
+     say so and stop the downloads until it is remade. */
+  const stale =
+    result !== null &&
+    (result.rate.toFixed(2) !== rate.toFixed(2) ||
+      Math.abs(result.semitones - effectiveSemitones) > 0.05 ||
+      Boolean(result.treble) !== trebleApplied);
+
   const completed = useRef<unknown>(null);
   useEffect(() => {
     if (!result || completed.current === result) return;
@@ -611,16 +620,24 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
 
   const downloadWav = useCallback(() => {
     if (!result) return;
+    if (stale) {
+      setNotice({ tone: "error", text: "This result was made at another speed. Remake it first, then download." });
+      return;
+    }
     try {
       saveBlob(result.wav, `${baseName(activeSong?.file.name)}-nightcore.wav`);
       track("export", { format: "wav", seconds: Math.round(result.seconds || 0) });
     } catch {
       setNotice({ tone: "error", text: "The WAV download did not start. Try again, or use the MP3." });
     }
-  }, [activeSong?.file.name, result]);
+  }, [activeSong?.file.name, result, stale]);
 
   const downloadMp3 = useCallback(async () => {
     if (!result || mp3Busy) return;
+    if (stale) {
+      setNotice({ tone: "error", text: "This result was made at another speed. Remake it first, then download." });
+      return;
+    }
     setMp3Busy(true);
     try {
       const audio = await decodeAudioBytes(await result.wav.arrayBuffer());
@@ -633,7 +650,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     } finally {
       setMp3Busy(false);
     }
-  }, [activeSong?.file.name, mp3Busy, result]);
+  }, [activeSong?.file.name, mp3Busy, result, stale]);
 
   const copyLink = useCallback(async () => {
     const href = shareHref("/", { rate, semitones: effectiveSemitones, treble: trebleApplied });
@@ -768,7 +785,8 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                 <span className="dropzone__body">
                   <span className="dropzone__title">Drop a song here, or click to choose one</span>
                   <span className="dropzone__meta">
-                    MP3, WAV, M4A, OGG or FLAC · up to {MAX_MB} MB · the song stays on your device
+                    MP3, WAV, M4A, OGG or FLAC · up to {MAX_MB} MB in browser memory · the song
+                    stays on your device
                   </span>
                 </span>
               ) : (
@@ -784,6 +802,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
               <span className="dropzone__cta">Choose a file</span>
             </label>
 
+            {songs.length === 0 ? (
             <div className="tool__example">
               <button
                 type="button"
@@ -800,6 +819,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                 </a>
               </span>
             </div>
+            ) : null}
 
             {signature ? (
               <div className="sig" data-tool-output="file-card">
@@ -922,6 +942,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                 </span>
               </label>
             </div>
+            {songs.length ? (
             <div className="more">
               <button
                 type="button"
@@ -977,6 +998,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                 </div>
               ) : null}
             </div>
+            ) : null}
             </>)}
 
             <button
@@ -1081,6 +1103,13 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                   </span>
                 </div>
 
+                {stale ? (
+                  <p className="result-panel__stale" id="tool-stale-note" role="status" data-tool-stale-note>
+                    You changed the speed or pitch after this render, so this is the old version.
+                    Press {startLabel} to remake it — the downloads stay off until then.
+                  </p>
+                ) : null}
+
                 <div className="player">
                   <div className="player__row">
                     <button
@@ -1141,10 +1170,10 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                   </div>
 
                   <div className="downloads">
-                    <button type="button" className="btn btn--secondary" data-tool-download="wav" onClick={downloadWav}>
+                    <button type="button" className="btn btn--secondary" data-tool-download="wav" onClick={downloadWav} disabled={stale}>
                       Download WAV
                     </button>
-                    <button type="button" className="btn btn--secondary" data-tool-download="mp3" onClick={() => void downloadMp3()} disabled={mp3Busy}>
+                    <button type="button" className="btn btn--secondary" data-tool-download="mp3" onClick={() => void downloadMp3()} disabled={mp3Busy || stale}>
                       {mp3Busy ? "Preparing MP3…" : "Download MP3"}
                     </button>
                   </div>

@@ -1902,6 +1902,19 @@ textarea.field {
   color: var(--text);
 }
 
+/* A range setting in the tool is a label with a slider, not a button-shaped
+   box: the one-path rule allows the primary button alone a fill and an edge. */
+.options .field {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.options .field:hover {
+  border: 0;
+}
+
 .field__input {
   width: 100%;
   min-height: 46px;
