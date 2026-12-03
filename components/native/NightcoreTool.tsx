@@ -575,6 +575,34 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const otherSong = !!result && activeId !== null && activeSong !== null && activeSong.id !== activeId;
   const stale = settingsChanged || otherSong;
 
+  /* A setting can be changed from a spot a phone screen away from the result.
+     When the stale notice appears, bring it and the start button into view
+     together — never further than needed, and never while a slider is being
+     dragged — so the visitor reads the prompt next to the button it names. */
+  useEffect(() => {
+    if (!stale) return;
+    const timer = window.setTimeout(() => {
+      const notice = document.querySelector<HTMLElement>("[data-tool-stale-notice]");
+      if (!notice) return;
+      const active = document.activeElement;
+      if (active instanceof HTMLInputElement && active.type === "range") return;
+      const viewport = window.innerHeight;
+      const box = notice.getBoundingClientRect();
+      const startEl = document.querySelector<HTMLElement>("[data-tool-primary]");
+      const start = startEl ? startEl.getBoundingClientRect() : null;
+      const top = start ? Math.min(box.top, start.top) : box.top;
+      const bottom = start ? Math.max(box.bottom, start.bottom) : box.bottom;
+      if (top >= 8 && bottom <= viewport - 8) return;
+      let delta: number;
+      if (bottom - top > viewport - 24) delta = box.top - 16;
+      else if (top < 8) delta = top - 16;
+      else delta = bottom - viewport + 16;
+      if (Math.abs(delta) < 4) return;
+      window.scrollBy({ top: Math.round(delta), left: 0 });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [stale]);
+
   const completed = useRef<unknown>(null);
   useEffect(() => {
     if (!result || completed.current === result) return;
@@ -1164,7 +1192,11 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                   </div>
 
                   {stale ? (
-                    <p className="stale-note" data-tool-stale-notice role="status">
+                    <p
+                      className="stale-note"
+                      data-tool-stale-notice
+                      role="status"
+                    >
                       {otherSong
                         ? "A different song is loaded — press Make my nightcore to make its nightcore."
                         : "Settings changed — press Make my nightcore to update this result."}
