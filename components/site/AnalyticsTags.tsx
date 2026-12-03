@@ -7,31 +7,25 @@ import { siteConfig } from "@/lib/site-config";
 /**
  * The owner's analytics tags, read from lib/site-config.json (`analyticsTags`),
  * which Shipsite keeps current from the owner's settings — a new id needs no
- * code change. It renders nothing: on the production build it appends each
+ * code change. It renders nothing: on the production build it appends the
  * vendor's script to <head>, and on a preview or a dev build it returns at
  * once, so QA's preview never reports a visit to the owner's accounts.
  *
- * A production build already carries Clarity, Cloudflare Web Analytics and
- * Plausible in the document itself (scripts/inject-analytics-tags.mjs,
- * postbuild), so this effect leaves alone any vendor whose loader is already in
- * <head> — loading it a second time would count every visit twice. GA4 is the
- * one that lives here: its bootstrap is ordinary code, never script text.
+ * GA4 is the one loader this effect owns, because its bootstrap is ordinary
+ * code. Plausible, Microsoft Clarity and Cloudflare Web Analytics are written
+ * into the built document by scripts/inject-analytics-tags.mjs (postbuild) on
+ * every page: adding them here as well put two loaders of the same vendor on
+ * the page, which threw `a[c] is not a function` in the console on every load.
  *
- * The vendor bootstrap is ordinary code, never script text: no string here is
- * evaluated, and the only addresses it names are the four vendors' loaders.
+ * No string here is evaluated: the only address it names is GA4's loader.
  */
 const GA4_LOADER = "https://www.googletagmanager.com/gtag/js?id=";
-const CLARITY_LOADER = "https://www.clarity.ms/tag/";
-const CLOUDFLARE_BEACON =
-  "https://static.cloudflareinsights.com/beacon.min.js";
 
 type Gtag = (...args: unknown[]) => void;
-type Clarity = { (...args: unknown[]): void; q?: unknown[][] };
 
 type AnalyticsWindow = Window & {
   dataLayer?: unknown[];
   gtag?: Gtag;
-  clarity?: Clarity;
   /** Set once the tags have been handled, so a client-side navigation that
    * remounts this component never inserts a second copy of them. */
   __shipsiteAnalyticsTags?: boolean;
@@ -54,7 +48,7 @@ export function AnalyticsTags() {
         (element) => element.getAttribute("src") === src,
       );
 
-    if (tags.ga4) {
+    if (tags.ga4 && !loaded(GA4_LOADER + encodeURIComponent(tags.ga4))) {
       const dataLayer: unknown[] = w.dataLayer ?? (w.dataLayer = []);
       // The vendor's own bootstrap, written as ordinary code: queue every
       // call until gtag.js arrives and reads the queue. `arguments` is what
@@ -69,46 +63,6 @@ export function AnalyticsTags() {
       const loader = document.createElement("script");
       loader.async = true;
       loader.src = GA4_LOADER + encodeURIComponent(tags.ga4);
-      head.appendChild(loader);
-    }
-
-    if (tags.clarity) {
-      const src = CLARITY_LOADER + encodeURIComponent(tags.clarity);
-      if (!loaded(src)) {
-        if (!w.clarity) {
-          const queue: unknown[][] = [];
-          const clarity: Clarity = (...args) => {
-            queue.push(args);
-          };
-          clarity.q = queue;
-          w.clarity = clarity;
-        }
-
-        const loader = document.createElement("script");
-        loader.async = true;
-        loader.src = src;
-        head.appendChild(loader);
-      }
-    }
-
-    if (tags.cloudflare && !loaded(CLOUDFLARE_BEACON)) {
-      const beacon = document.createElement("script");
-      beacon.defer = true;
-      beacon.src = CLOUDFLARE_BEACON;
-      beacon.setAttribute(
-        "data-cf-beacon",
-        JSON.stringify({ token: tags.cloudflare }),
-      );
-      head.appendChild(beacon);
-    }
-
-    if (tags.plausible?.src && !loaded(tags.plausible.src)) {
-      const loader = document.createElement("script");
-      loader.defer = true;
-      loader.src = tags.plausible.src;
-      if (tags.plausible.domain) {
-        loader.setAttribute("data-domain", tags.plausible.domain);
-      }
       head.appendChild(loader);
     }
   }, []);

@@ -25,7 +25,12 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const CLARITY_LOADER = "https://www.clarity.ms/tag/";
+// Clarity's tag script is not a plain loader: it needs Clarity's own queueing
+// stub before it runs, so the page points at that same-origin stub
+// (scripts/write-clarity-bootstrap.mjs), which loads the tag itself. Pointing a
+// <script src> straight at https://www.clarity.ms/tag/<id> throws on every page
+// load and never loads clarity.js.
+const CLARITY_BOOTSTRAP = "/analytics/clarity.js";
 const CLOUDFLARE_BEACON = "https://static.cloudflareinsights.com/beacon.min.js";
 
 function escapeAttribute(value) {
@@ -48,7 +53,7 @@ export function analyticsScriptTags(tags) {
   if (!tags) return out;
 
   if (typeof tags.clarity === "string" && tags.clarity) {
-    const src = CLARITY_LOADER + encodeURIComponent(tags.clarity);
+    const src = CLARITY_BOOTSTRAP;
     out.push({ src, markup: `<script async src="${escapeAttribute(src)}"></script>` });
   }
 

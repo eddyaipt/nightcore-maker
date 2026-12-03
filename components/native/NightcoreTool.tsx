@@ -29,8 +29,19 @@ import { isReturning, track } from "@/lib/events";
 type SongStatus = "ready" | "working" | "done" | "error";
 type PlayerMode = "original" | "nightcore";
 
+/**
+ * The settings that change what a render sounds like, as one comparable string.
+ * A result rendered under a different key is stale: its audio no longer matches
+ * the settings on screen, so it is never downloaded or shared until it is remade.
+ */
+function renderKeyFor(rate: number, separate: boolean, semitoneOffset: number, treble: boolean): string {
+  return [rate.toFixed(3), separate ? `set:${semitoneOffset.toFixed(2)}` : "auto", treble ? "treble" : "flat"].join("|");
+}
+
 interface SongResult {
   wav: Blob;
+  /** The settings this result was rendered with (see renderKeyFor). */
+  key: string;
   url: string;
   seconds: number;
   semitones: number;
@@ -465,6 +476,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
             url: URL.createObjectURL(wav),
             seconds: rendered.duration,
             semitones: effectiveSemitones,
+            key: renderKeyFor(rate, separate, semitoneOffset, treble && plan.treble),
             rate,
             treble: treble && plan.treble,
           },
@@ -552,6 +564,16 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     return songs.find((entry) => entry.result) ?? null;
   }, [activeId, songs]);
   const result = activeSong?.result ?? null;
+  /* The settings on screen right now. When they differ from the settings a result
+     was rendered with, that result is stale: its length and pitch no longer match
+     what the tool says it will make, so nothing stale may be handed out. */
+  const renderKey = renderKeyFor(rate, separate, semitoneOffset, trebleApplied);
+  /* A result also stops being the visitor's current one when they load another
+     song: the panel keeps the previous song's render on screen until the new one
+     is made, so that render is stale too. */
+  const settingsChanged = !!result && result.key !== renderKey;
+  const otherSong = !!result && activeId !== null && activeSong !== null && activeSong.id !== activeId;
+  const stale = settingsChanged || otherSong;
 
   const completed = useRef<unknown>(null);
   useEffect(() => {
@@ -610,17 +632,17 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const total = mode === "nightcore" ? (result?.seconds ?? duration) : duration;
 
   const downloadWav = useCallback(() => {
-    if (!result) return;
+    if (!result || stale) return;
     try {
       saveBlob(result.wav, `${baseName(activeSong?.file.name)}-nightcore.wav`);
       track("export", { format: "wav", seconds: Math.round(result.seconds || 0) });
     } catch {
       setNotice({ tone: "error", text: "The WAV download did not start. Try again, or use the MP3." });
     }
-  }, [activeSong?.file.name, result]);
+  }, [activeSong?.file.name, result, stale]);
 
   const downloadMp3 = useCallback(async () => {
-    if (!result || mp3Busy) return;
+    if (!result || mp3Busy || stale) return;
     setMp3Busy(true);
     try {
       const audio = await decodeAudioBytes(await result.wav.arrayBuffer());
@@ -633,9 +655,10 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     } finally {
       setMp3Busy(false);
     }
-  }, [activeSong?.file.name, mp3Busy, result]);
+  }, [activeSong?.file.name, mp3Busy, result, stale]);
 
   const copyLink = useCallback(async () => {
+    if (stale) return;
     const href = shareHref("/", { rate, semitones: effectiveSemitones, treble: trebleApplied });
     const url = `${window.location.origin}${href}`;
     try {
@@ -646,7 +669,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
       setCopyState("failed");
       setNotice({ tone: "error", text: `Copying was blocked here. The link is ${url}` });
     }
-  }, [effectiveSemitones, rate, trebleApplied]);
+  }, [effectiveSemitones, rate, stale, trebleApplied]);
 
   /* ------------------------------------------------------------- setups */
   const saveSetup = useCallback(async () => {
@@ -1072,7 +1095,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
 
           <div className="tool__col tool__col--result">
             {result ? (
-              <div className="result-panel" data-tool-output="result">
+              <div className="result-panel" data-tool-output="result" data-tool-stale={stale ? "true" : undefined}>
                 <div className="result-panel__head">
                   <span className="result-panel__title">Your nightcore</span>
                   <span className="result-panel__meta">
@@ -1140,17 +1163,47 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     </button>
                   </div>
 
+                  {stale ? (
+                    <p className="stale-note" data-tool-stale-notice role="status">
+                      {otherSong
+                        ? "A different song is loaded — press Make my nightcore to make its nightcore."
+                        : "Settings changed — press Make my nightcore to update this result."}
+                    </p>
+                  ) : null}
+
                   <div className="downloads">
-                    <button type="button" className="btn btn--secondary" data-tool-download="wav" onClick={downloadWav}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      data-tool-download="wav"
+                      onClick={downloadWav}
+                      disabled={stale}
+                      aria-disabled={stale}
+                    >
                       Download WAV
                     </button>
-                    <button type="button" className="btn btn--secondary" data-tool-download="mp3" onClick={() => void downloadMp3()} disabled={mp3Busy}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      data-tool-download="mp3"
+                      onClick={() => void downloadMp3()}
+                      disabled={mp3Busy || stale}
+                      aria-disabled={mp3Busy || stale}
+                    >
                       {mp3Busy ? "Preparing MP3…" : "Download MP3"}
                     </button>
                   </div>
 
                   <div className="result-panel__foot">
-                    <button type="button" className="link-btn" data-tool-copy data-tool-share onClick={() => void copyLink()}>
+                    <button
+                      type="button"
+                      className="link-btn"
+                      data-tool-copy
+                      data-tool-share
+                      onClick={() => void copyLink()}
+                      disabled={stale}
+                      aria-disabled={stale}
+                    >
                       {copyState === "copied" ? "Link copied" : copyState === "failed" ? "Copy failed — link shown above" : "Copy link to this nightcore"}
                     </button>
                     <span className="result-panel__hint">The link keeps this speed and pitch.</span>
