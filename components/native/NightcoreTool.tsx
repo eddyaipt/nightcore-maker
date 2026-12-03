@@ -222,6 +222,8 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const shareRead = useRef(false);
   const exampleRequest = useRef(false);
+  /** Gates whose note the visitor closed this visit: it does not come back. */
+  const dismissedGates = useRef(new Set<GateId>());
 
   /* ---------------------------------------------------------------- plan */
   useEffect(() => {
@@ -260,12 +262,26 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
       paywallSeen.add(gate);
       track("paywall_shown", { surface: "home", gate });
     }
+    /* A dismissed note stays dismissed for that gate this visit, so the visitor
+       keeps using the free tool without being asked again. */
+    if (dismissedGates.current.has(gate)) return;
     setUpgradeGate(gate);
     setUpgradeNote(text);
   }, []);
 
-  const clearGate = useCallback(() => {
+  /* Hiding a note the tool itself caused (a run started, a tick removed) is not
+     the visitor dismissing it, so the gate may speak again later in the visit. */
+  const hideGate = useCallback(() => {
     setUpgradeGate(null);
+    setUpgradeNote(null);
+  }, []);
+
+  /* The visitor closed the note: that gate stays quiet for the rest of the visit. */
+  const clearGate = useCallback(() => {
+    setUpgradeGate((gate) => {
+      if (gate) dismissedGates.current.add(gate);
+      return null;
+    });
     setUpgradeNote(null);
   }, []);
 
@@ -334,7 +350,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                 : "One song at a time here.",
           );
         } else {
-          clearGate();
+          hideGate();
         }
         return [...previous, ...added];
       });
@@ -397,7 +413,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     }
     setBusy(true);
     setNotice(null);
-    clearGate();
+    hideGate();
     let made = 0;
     for (const entry of pending) {
       updateSong(entry.id, { status: "working", progress: 0.03, stage: "decode" });
@@ -798,7 +814,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                       onChange={() => setRate(PRESET_RATES[id])}
                     />
                     <span>
-                      {PRESET_LABELS[id]} {PRESET_RATES[id].toFixed(2)}×
+                      {PRESET_LABELS[id]}
                     </span>
                   </label>
                 ))}
@@ -912,7 +928,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                           "The treble lift is a Plus effect. On the free plan your nightcore keeps the song's own treble.",
                         );
                       } else if (!event.target.checked && upgradeGate === "treble") {
-                        clearGate();
+                        hideGate();
                       }
                     }}
                   />
@@ -949,16 +965,23 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
             ) : null}
 
             {upgradeNote ? (
-              <p className="plan-note" role="status" data-tool-plan-note>
-                {upgradeNote}{" "}
-                <Link
-                  prefetch={false}
-                  href="/pricing/"
-                  onClick={() => upgradeGate && track("upgrade_click", { gate: upgradeGate })}
-                >
-                  See plans
-                </Link>
-              </p>
+              <div className="plan-note" role="status" data-tool-plan-note data-tool-upgrade-prompt={upgradeGate ?? undefined}>
+                <p className="plan-note__line">{upgradeNote}</p>
+                <p className="plan-note__line">
+                  Saved setups and the treble lift come with a paid plan. The paid plans are coming
+                  soon — nothing is charged today.{" "}
+                  <Link
+                    prefetch={false}
+                    href="/pricing/"
+                    onClick={() => upgradeGate && track("upgrade_click", { gate: upgradeGate })}
+                  >
+                    See the plans
+                  </Link>
+                </p>
+                <button type="button" className="plan-note__close" onClick={clearGate} aria-label="Dismiss this note">
+                  Dismiss
+                </button>
+              </div>
             ) : null}
 
             {songs.length > 1 ? (

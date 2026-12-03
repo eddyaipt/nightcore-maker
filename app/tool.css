@@ -300,16 +300,39 @@
 }
 
 .plan-note {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
   margin: 0;
   font-size: 12px;
   line-height: 1.45;
   color: var(--muted);
 }
 
+.plan-note__line {
+  margin: 0;
+}
+
 .plan-note a {
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.plan-note__close {
+  min-height: 24px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.plan-note__close:hover {
+  color: var(--accent, var(--text));
 }
 
 /* ------------------------------------------------------------- batch list */
