@@ -12,10 +12,10 @@ import { siteConfig } from "@/lib/site-config";
  * once, so QA's preview never reports a visit to the owner's accounts.
  *
  * A production build already carries Clarity, Cloudflare Web Analytics and
- * Plausible in the document itself (components/PageRenderer.tsx), so this
- * effect leaves alone any vendor whose loader is already in <head> — loading
- * it a second time would count every visit twice. GA4 is the one that lives
- * here: its bootstrap is ordinary code, never script text.
+ * Plausible in the document itself (scripts/inject-analytics-tags.mjs,
+ * postbuild), so this effect leaves alone any vendor whose loader is already in
+ * <head> — loading it a second time would count every visit twice. GA4 is the
+ * one that lives here: its bootstrap is ordinary code, never script text.
  *
  * The vendor bootstrap is ordinary code, never script text: no string here is
  * evaluated, and the only addresses it names are the four vendors' loaders.

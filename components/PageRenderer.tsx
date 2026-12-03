@@ -373,12 +373,6 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   const pageGraph = mergeJsonLdGraph(ownSchema, [faqSchema, organizationSchema, websiteSchema, breadcrumbSchema]
     .filter(Boolean)
     .map((schema) => rewritePlaceholderJsonLd(schema, origin)));
-  // The owner's analytics measurement, from lib/site-config.json
-  // (`analyticsTags`, which Shipsite keeps current from the owner's settings: a
-  // new id needs no code). A production build carries each vendor's loader in
-  // the document itself, so the page a reader of the HTML receives already
-  // names the owner's measurement, and a preview build carries none.
-  const analyticsTags = preview ? undefined : siteConfig.analyticsTags;
   return (
     <html lang={pageLanguage}>
       <head>
@@ -419,30 +413,10 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
             The page's whole look is the site's own: its recipe below and the
             styles its engineer writes. */}
         {recipeStyles ? (recipeStylesHref ? <link rel="stylesheet" href={recipeStylesHref} /> : <style data-shipsite-sheet="recipe" dangerouslySetInnerHTML={{ __html: recipeStyles }} />) : null}
-        {/* The owner's analytics tags: Clarity, Cloudflare Web Analytics and
-            Plausible are plain loaders, so they ride in the document a reader,
-            a crawler or the browser gets. GA4 keeps to the client effect in
-            AnalyticsTags (its bootstrap is ordinary code, never script text);
-            that effect skips any vendor already loaded here, so nothing is
-            loaded or counted twice. Each one only when its key is in the
-            config. */}
-        {analyticsTags?.clarity ? (
-          <script async src={`https://www.clarity.ms/tag/${analyticsTags.clarity}`} />
-        ) : null}
-        {analyticsTags?.cloudflare ? (
-          <script
-            defer
-            src="https://static.cloudflareinsights.com/beacon.min.js"
-            data-cf-beacon={JSON.stringify({ token: analyticsTags.cloudflare })}
-          />
-        ) : null}
-        {analyticsTags?.plausible?.src ? (
-          <script
-            defer
-            src={analyticsTags.plausible.src}
-            {...(analyticsTags.plausible.domain ? { "data-domain": analyticsTags.plausible.domain } : {})}
-          />
-        ) : null}
+        {/* The owner's analytics loaders are written into the built pages by
+            scripts/inject-analytics-tags.mjs (postbuild, production only), and
+            GA4's bootstrap is the client effect in AnalyticsTags: an injected
+            <script> in this component is not admitted in authored JSX. */}
       </head>
       <body data-composition="native-authored">
         {/* Nothing is stamped around the page: the skip link, the preview
