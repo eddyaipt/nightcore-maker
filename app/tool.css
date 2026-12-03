@@ -855,3 +855,65 @@
   color: var(--text);
   background: var(--surface-raised);
 }
+
+/* ---------------------------------------------------- settings fold (pre-upload) */
+
+.fold {
+  margin: 0;
+  padding: 0;
+}
+
+.fold__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fold__summary:hover {
+  color: var(--text);
+}
+
+.fold__summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold__summary::after {
+  content: "\25BE";
+  font-size: 11px;
+  line-height: 1;
+}
+
+.fold[open] > .fold__summary::after {
+  content: "\25B4";
+}
+
+.fold__body {
+  padding-top: 4px;
+}
+
+/* The settings act on a song, so before one is chosen they sit in one closed
+   fold (out of the way, still reachable) and the first screen keeps one path:
+   the drop zone, the example and the one primary action. */
+.fold:not([open]) > .fold__body {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  /* On a phone the start action stays in view: it comes before the settings,
+     which scroll below it. */
+  .tool__col > .settings,
+  .tool__col > .fold {
+    order: 1;
+  }
+}

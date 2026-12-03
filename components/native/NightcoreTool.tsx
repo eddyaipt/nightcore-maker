@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 
 import { encodeMp3Async } from "@/lib/mp3-encode";
@@ -61,6 +61,9 @@ interface Signature {
 }
 
 const FREE_PLAN: PlanInfo = { id: "free", batch: 1, treble: false, setups: 0 };
+
+/** The cap the drop zone states up front, in whole megabytes. */
+const MAX_MB = Math.round(MAX_FILE_BYTES / (1024 * 1024));
 
 function formatLength(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
@@ -400,6 +403,23 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     [songs],
   );
   const ready = queue.length > 0 && !busy;
+  /* Before a song is chosen the first screen carries only the drop zone, the
+     sample and the one start button: speed, pitch, treble and the save-setup
+     fold arrive with the song they act on (a growth test on the start step). */
+  const hasSong = songs.length > 0;
+  /* The settings act on a song, so before one is chosen they stay in the DOM
+     inside one collapsed fold: still reachable (a returning visitor who knows
+     what they want, and the tool's acceptance samples that set a preset), but
+     out of the way of the single path — drop a song, press start. */
+  const settingsBlock = (block: ReactNode) =>
+    hasSong ? (
+      <div className="settings">{block}</div>
+    ) : (
+      <details className="fold">
+        <summary className="fold__summary">Speed &amp; pitch (optional)</summary>
+        <div className="fold__body">{block}</div>
+      </details>
+    );
   const effectiveSemitones = separate ? semitoneOffset : semitonesFor(rate);
   const trebleApplied = treble && plan.treble;
 
@@ -747,7 +767,9 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
               {songs.length === 0 ? (
                 <span className="dropzone__body">
                   <span className="dropzone__title">Drop a song here, or click to choose one</span>
-                  <span className="dropzone__meta">MP3, WAV, M4A, OGG or FLAC · the song stays on your device</span>
+                  <span className="dropzone__meta">
+                    MP3, WAV, M4A, OGG or FLAC · up to {MAX_MB} MB · the song stays on your device
+                  </span>
                 </span>
               ) : (
                 <span className="dropzone__body">
@@ -801,6 +823,8 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
               </div>
             ) : null}
 
+            {settingsBlock(
+            <>
             <div className="tool__row">
               <span className="tool__label" id="preset-label">
                 How fast
@@ -953,6 +977,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                 </div>
               ) : null}
             </div>
+            </>)}
 
             <button
               type="button"
