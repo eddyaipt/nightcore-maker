@@ -427,19 +427,8 @@ async function planFor(env, accountId) {
 
 async function handleGoogleStart(request, env) {
   if (!googleConfigured(env)) {
-    if (wantsHtml(request)) {
-      return humanPage(
-        "Sign-in opens with the paid plans",
-        "Nightcore Maker launches free first: the tool on the home page needs no account, and no sign-in client is connected yet. Everything the free lane promises works without one, and accounts open here once sign-in is switched on.",
-        [
-          ["Make a nightcore", "/"],
-          ["See the plans", "/pricing/"],
-          ["Read the account page", "/account/"],
-        ],
-        200,
-      );
-    }
-    return json({ error: "sign_in_not_configured" }, 503);
+    if (wantsHtml(request)) return redirect(new URL("/?state=signin_unavailable", request.url).toString());
+    return json({ error: "google_auth_not_configured" }, 409);
   }
   const state = randomHex(16);
   const redirectUri = `${siteOrigin(request)}/api/auth/google/callback`;
@@ -462,14 +451,14 @@ async function handleGoogleStart(request, env) {
 }
 
 async function handleGoogleCallback(request, env) {
-  if (!googleConfigured(env)) return redirect("/login/?state=signin_unavailable");
+  if (!googleConfigured(env)) return redirect(new URL("/?state=signin_unavailable", request.url).toString());
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   if (!code || !state || state !== cookieValue(request, OAUTH_STATE_COOKIE)) {
-    return redirect("/login/?state=signin_failed");
+    return redirect("/?state=signin_failed");
   }
-  if (!env.DB) return redirect("/login/?state=signin_failed");
+  if (!env.DB) return redirect("/?state=signin_failed");
   const redirectUri = `${siteOrigin(request)}/api/auth/google/callback`;
 
   let profile = null;
@@ -485,19 +474,19 @@ async function handleGoogleCallback(request, env) {
         grant_type: "authorization_code",
       }),
     });
-    if (!tokenResponse.ok) return redirect("/login/?state=signin_failed");
+    if (!tokenResponse.ok) return redirect("/?state=signin_failed");
     const tokens = await tokenResponse.json();
     const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
       headers: { authorization: `Bearer ${tokens.access_token}` },
     });
-    if (!profileResponse.ok) return redirect("/login/?state=signin_failed");
+    if (!profileResponse.ok) return redirect("/?state=signin_failed");
     profile = await profileResponse.json();
   } catch {
-    return redirect("/login/?state=signin_failed");
+    return redirect("/?state=signin_failed");
   }
 
   const email = String(profile?.email || "").toLowerCase();
-  if (!email) return redirect("/login/?state=signin_failed");
+  if (!email) return redirect("/?state=signin_failed");
 
   const now = new Date().toISOString();
   let account = await env.DB.prepare("SELECT id, email, name FROM accounts WHERE email = ?")
@@ -518,7 +507,7 @@ async function handleGoogleCallback(request, env) {
     .bind(token, account.id, now, isoIn(SESSION_DAYS * 86400_000))
     .run();
 
-  return redirect("/account/", 303, {
+  return redirect("/?", 303, {
     "set-cookie": sessionCookie(token, SESSION_DAYS * 86400),
   });
 }
@@ -707,7 +696,7 @@ async function handleCheckout(request, env) {
   if (!planById(plan) || plan === "free") return redirect("/pricing/?state=unknown_plan");
   if (!paymentsConfigured(env)) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
   const session = await currentSession(request, env);
-  if (!session) return redirect("/login/?next=checkout&plan=" + encodeURIComponent(plan));
+  if (!session) return redirect("/pricing/?next=checkout&plan=" + encodeURIComponent(plan));
   if (String(env.PAYMENT_PROVIDER || "").toLowerCase() === "waffo") {
     const result = await waffoCheckout(env, plan, {
       email: session.email,
@@ -735,7 +724,7 @@ async function handleReturn(request, env) {
   const plan = url.searchParams.get("plan");
   if (session) passed.set("session_id", session);
   if (plan) passed.set("plan", plan);
-  return redirect("/account/?" + passed.toString());
+  return redirect("/?" + passed.toString());
 }
 
 async function handlePortal(request, env) {
@@ -747,7 +736,7 @@ async function handlePortal(request, env) {
       "Plan changes are not open yet",
       "No payment platform is connected to this site yet, so no plan renews and nothing is charged today. When payments are switched on, this is where a plan is changed or its renewal ended. A question about a charge goes to the contact page.",
       [
-        ["Back to your account", "/account/"],
+        ["Back to the nightcore maker", "/"],
         ["See the plans", "/pricing/"],
         ["Contact", "/contact/"],
       ],
