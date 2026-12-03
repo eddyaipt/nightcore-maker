@@ -214,6 +214,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const [setupName, setSetupName] = useState("");
   const [setupNote, setSetupNote] = useState<string | null>(null);
   const [setupGate, setSetupGate] = useState<GateId | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [savingSetup, setSavingSetup] = useState(false);
   const [mp3Busy, setMp3Busy] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
@@ -222,6 +223,8 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const shareRead = useRef(false);
   const exampleRequest = useRef(false);
+  /** Gates whose note the visitor closed this visit: it does not come back. */
+  const dismissedGates = useRef(new Set<GateId>());
 
   /* ---------------------------------------------------------------- plan */
   useEffect(() => {
@@ -260,12 +263,26 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
       paywallSeen.add(gate);
       track("paywall_shown", { surface: "home", gate });
     }
+    /* A dismissed note stays dismissed for that gate this visit, so the visitor
+       keeps using the free tool without being asked again. */
+    if (dismissedGates.current.has(gate)) return;
     setUpgradeGate(gate);
     setUpgradeNote(text);
   }, []);
 
-  const clearGate = useCallback(() => {
+  /* Hiding a note the tool itself caused (a run started, a tick removed) is not
+     the visitor dismissing it, so the gate may speak again later in the visit. */
+  const hideGate = useCallback(() => {
     setUpgradeGate(null);
+    setUpgradeNote(null);
+  }, []);
+
+  /* The visitor closed the note: that gate stays quiet for the rest of the visit. */
+  const clearGate = useCallback(() => {
+    setUpgradeGate((gate) => {
+      if (gate) dismissedGates.current.add(gate);
+      return null;
+    });
     setUpgradeNote(null);
   }, []);
 
@@ -334,7 +351,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                 : "One song at a time here.",
           );
         } else {
-          clearGate();
+          hideGate();
         }
         return [...previous, ...added];
       });
@@ -397,7 +414,8 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     }
     setBusy(true);
     setNotice(null);
-    clearGate();
+    hideGate();
+    track("tool_job", { operation: "nightcore-render" });
     let made = 0;
     for (const entry of pending) {
       updateSong(entry.id, { status: "working", progress: 0.03, stage: "decode" });
@@ -436,6 +454,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
         setMode("nightcore");
       } catch {
         updateSong(entry.id, { status: "error", progress: 0 });
+          track("task_error", { stage: "render" });
       }
     }
     setBusy(false);
@@ -659,7 +678,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   const state = busy ? "working" : notice?.tone === "error" ? "error" : result ? "success" : "idle";
 
   return (
-    <div className="tool-card" data-tool-root data-state={state} data-tool-state={state} data-capability="nightcore-maker" data-operation="nightcore-render" id="tool">
+    <div className="tool-card" data-tool-root data-state={state} data-tool-state={state} data-capability="nightcore-maker" data-operation="nightcore-render">
       <div className="tool">
         {welcomeBack ? (
           <div className="tool__welcome" data-tool-welcome>
@@ -798,17 +817,100 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                       onChange={() => setRate(PRESET_RATES[id])}
                     />
                     <span>
-                      {PRESET_LABELS[id]} {PRESET_RATES[id].toFixed(2)}×
+                      {PRESET_LABELS[id]}
                     </span>
                   </label>
                 ))}
               </div>
             </div>
 
-            <details className="more">
-              <summary>More options</summary>
-              <div className="more__grid">
-                <div className="save-setup" data-tool-output="save-setup">
+            <div className="options" data-tool-options>
+              <label className="field">
+                <span className="field__label">
+                  Speed <output data-tool-readout="rate">{rate.toFixed(2)}×</output>
+                </span>
+                <input
+                  className="range"
+                  type="range"
+                  min={1}
+                  max={1.6}
+                  step={0.01}
+                  value={rate}
+                  data-tool-input="speed"
+                  aria-label="Speed"
+                  onChange={(event) => setRate(clampRate(Number(event.target.value)))}
+                />
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  data-tool-input="pitch-separate"
+                  checked={separate}
+                  onChange={(event) => {
+                    setSeparate(event.target.checked);
+                    if (!event.target.checked) setSemitoneOffset(0);
+                  }}
+                />
+                <span>Set speed and pitch separately</span>
+              </label>
+              <label className="field">
+                <span className="field__label">
+                  Pitch apart from speed{" "}
+                  <output data-tool-readout="pitch">
+                    {separate ? `${semitoneOffset > 0 ? "+" : ""}${semitoneOffset.toFixed(1)}` : semitonesFor(rate).toFixed(1)} st
+                  </output>
+                </span>
+                <input
+                  className="range"
+                  type="range"
+                  min={-6}
+                  max={6}
+                  step={0.1}
+                  value={separate ? semitoneOffset : Number(semitonesFor(rate).toFixed(1))}
+                  data-tool-input="semitone-offset"
+                  aria-label="Pitch in semitones"
+                  onChange={(event) => {
+                    const next = Number(event.target.value);
+                    setSemitoneOffset(next);
+                    if (next !== 0) setSeparate(true);
+                  }}
+                />
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  data-tool-input="treble"
+                  checked={treble}
+                  onChange={(event) => {
+                    setTreble(event.target.checked);
+                    if (event.target.checked && !plan.treble) {
+                      showGate(
+                        "treble",
+                        "The treble lift is a Plus effect. On the free plan your nightcore keeps the song's own treble.",
+                      );
+                    } else if (!event.target.checked && upgradeGate === "treble") {
+                      hideGate();
+                    }
+                  }}
+                />
+                <span>
+                  Treble lift <span className="pill pill--tag">Plus</span>
+                </span>
+              </label>
+            </div>
+            <div className="more">
+              <button
+                type="button"
+                className="more__toggle"
+                aria-expanded={moreOpen}
+                aria-controls="tool-save-setup"
+                onClick={() => setMoreOpen((open) => !open)}
+              >
+                More options
+              </button>
+              {moreOpen ? (
+                <div className="more__grid" id="tool-save-setup">
+                  <div className="save-setup" data-tool-output="save-setup">
                     <label className="field">
                       <span className="field__label">Save this setup</span>
                       <input
@@ -834,94 +936,23 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                         : `Saved setups come with ${savedSetupPlans}.`}
                     </p>
                   </div>
-                {setupNote ? (
-                  <p className="status-line" role="status">
-                    {setupNote}{" "}
-                    {setupGate ? (
-                      <Link
-                        prefetch={false}
-                        href="/pricing/"
-                        onClick={() => track("upgrade_click", { gate: setupGate })}
-                      >
-                        See plans
-                      </Link>
-                    ) : null}
-                  </p>
-                ) : null}
-                <label className="field">
-                  <span className="field__label">
-                    Speed <output data-tool-readout="rate">{rate.toFixed(2)}×</output>
-                  </span>
-                  <input
-                    className="range"
-                    type="range"
-                    min={1}
-                    max={1.6}
-                    step={0.01}
-                    value={rate}
-                    data-tool-input="speed"
-                    aria-label="Speed"
-                    onChange={(event) => setRate(clampRate(Number(event.target.value)))}
-                  />
-                </label>
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    data-tool-input="pitch-separate"
-                    checked={separate}
-                    onChange={(event) => {
-                      setSeparate(event.target.checked);
-                      if (!event.target.checked) setSemitoneOffset(0);
-                    }}
-                  />
-                  <span>Set speed and pitch separately</span>
-                </label>
-                <label className="field">
-                  <span className="field__label">
-                    Pitch apart from speed{" "}
-                    <output data-tool-readout="pitch">
-                      {separate ? `${semitoneOffset > 0 ? "+" : ""}${semitoneOffset.toFixed(1)}` : semitonesFor(rate).toFixed(1)} st
-                    </output>
-                  </span>
-                  <input
-                    className="range"
-                    type="range"
-                    min={-6}
-                    max={6}
-                    step={0.1}
-                    value={separate ? semitoneOffset : Number(semitonesFor(rate).toFixed(1))}
-                    data-tool-input="semitone-offset"
-                    aria-label="Pitch in semitones"
-                    onChange={(event) => {
-                      const next = Number(event.target.value);
-                      setSemitoneOffset(next);
-                      if (next !== 0) setSeparate(true);
-                    }}
-                  />
-                </label>
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    data-tool-input="treble"
-                    checked={treble}
-                    onChange={(event) => {
-                      setTreble(event.target.checked);
-                      if (event.target.checked && !plan.treble) {
-                        showGate(
-                          "treble",
-                          "The treble lift is a Plus effect. On the free plan your nightcore keeps the song's own treble.",
-                        );
-                      } else if (!event.target.checked && upgradeGate === "treble") {
-                        clearGate();
-                      }
-                    }}
-                  />
-                  <span>
-                    Treble lift <span className="pill pill--tag">Plus</span>
-                  </span>
-                </label>
-              </div>
-            </details>
+                  {setupNote ? (
+                    <p className="status-line" role="status">
+                      {setupNote}{" "}
+                      {setupGate ? (
+                        <Link
+                          prefetch={false}
+                          href="/pricing/"
+                          onClick={() => track("upgrade_click", { gate: setupGate })}
+                        >
+                          See plans
+                        </Link>
+                      ) : null}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
 
             <button
               type="button"
@@ -949,16 +980,23 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
             ) : null}
 
             {upgradeNote ? (
-              <p className="plan-note" role="status" data-tool-plan-note>
-                {upgradeNote}{" "}
-                <Link
-                  prefetch={false}
-                  href="/pricing/"
-                  onClick={() => upgradeGate && track("upgrade_click", { gate: upgradeGate })}
-                >
-                  See plans
-                </Link>
-              </p>
+              <div className="plan-note" role="status" data-tool-plan-note data-tool-upgrade-prompt={upgradeGate ?? undefined}>
+                <p className="plan-note__line">{upgradeNote}</p>
+                <p className="plan-note__line">
+                  Saved setups and the treble lift come with a paid plan. The paid plans are coming
+                  soon — nothing is charged today.{" "}
+                  <Link
+                    prefetch={false}
+                    href="/pricing/"
+                    onClick={() => upgradeGate && track("upgrade_click", { gate: upgradeGate })}
+                  >
+                    See the plans
+                  </Link>
+                </p>
+                <button type="button" className="plan-note__close" onClick={clearGate} aria-label="Dismiss this note">
+                  Dismiss
+                </button>
+              </div>
             ) : null}
 
             {songs.length > 1 ? (

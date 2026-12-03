@@ -261,7 +261,7 @@ a:hover {
 }
 
 .btn:hover {
-  background: #ff7440;
+  background: color-mix(in srgb, var(--accent) 84%, #ffffff);
 }
 
 .btn:active {
@@ -898,15 +898,23 @@ textarea.field {
   color: var(--muted);
 }
 
+/* Block flow, never grid or flex: a grid container blockifies every inline
+   child, so a paragraph set as `.prose` pushed its own links onto full-measure
+   rows ("The" / "alternatives page" / "compares other nightcore makers…").
+   The spacing the old gap gave is now the between-blocks margin below. */
 .prose {
   max-width: 72ch;
-  display: grid;
-  gap: var(--space-4);
   margin-top: var(--space-4);
 }
 
 .prose p {
   margin: 0;
+}
+
+.prose > * + *,
+.prose > p + *,
+.prose > * + p {
+  margin-top: var(--space-4);
 }
 
 .cards {
