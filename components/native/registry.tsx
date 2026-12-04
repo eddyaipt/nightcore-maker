@@ -32,7 +32,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/nightcore-maker-alternatives/": AlternativesPage,
   "/what-is-nightcore/": WhatIsNightcorePage,
   "/privacy/": PrivacyPage,
-  "/refund/": RefundPage,
+  "/refunds/": RefundPage,
   "/terms/": TermsPage,
 };
 
