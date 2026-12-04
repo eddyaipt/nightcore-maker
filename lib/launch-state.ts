@@ -41,7 +41,7 @@ export const salesOpen =
  */
 export function gatedRoute(href: string): boolean {
   const path = (href.split(/[?#]/)[0] ?? "").replace(/\/+$/, "") || "/";
-  if (!signInAvailable && path === "/login") return true;
+  if (!signInAvailable && (path === "/login" || path === "/account")) return true;
   if (!salesOpen && path === "/checkout") return true;
   return false;
 }

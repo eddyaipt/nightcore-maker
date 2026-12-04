@@ -35,7 +35,7 @@
     {
       "id": "comparison",
       "title": "What changes",
-      "body": "These limits are the differences between the plans.",
+      "body": "These limits are the differences between the plans. New to nightcore itself? [What is nightcore](/what-is-nightcore/) explains it before you pick a plan.",
       "table": {
         "caption": "Plan limits",
         "columns": [

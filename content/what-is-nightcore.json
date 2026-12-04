@@ -1,0 +1,82 @@
+{
+  "title": "What Is Nightcore? Meaning and How to Make One",
+  "description": "Nightcore is a song sped up with its pitch raised together. See how it differs from a sped-up version or a remix, where the debate comes from, and how to make one.",
+  "h1": "What Is Nightcore, and How Do You Make One?",
+  "heroText": "Nightcore is an existing song played faster with its pitch raised along with the speed, so it sounds brighter and higher — the same move the first nightcore uploads made, and what nightcore music still means now.",
+  "ctas": [
+    {
+      "label": "Open the tool",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "nightcore-vs-sped-up-vs-remix",
+      "title": "Nightcore vs sped up vs remix",
+      "body": "A sped-up version changes speed only and keeps the original pitch: the track runs faster, but the voice and instruments stay at their first key. A remix reworks the parts or arrangement, so stems may be moved, dropped, or rebuilt. Nightcore moves speed and pitch together, so the same song runs faster and sits higher. That is the difference you hear: sped up is quick but not necessarily brighter; a remix can change anything but need not change tempo; nightcore is both faster and higher at once."
+    },
+    {
+      "id": "where-the-controversy-comes-from",
+      "title": "Where the controversy comes from",
+      "body": "The name and the anime-style thumbnails came from early fan uploads. The argument around nightcore is mostly about reuploading other people's songs without credit or permission — not about the effect itself. Making one from a song you have the rights to is a different act from reuploading someone else's track. Use audio you already have the right to remake."
+    },
+    {
+      "id": "how-speed-and-pitch-move-together",
+      "title": "How speed and pitch move together",
+      "body": "Speed and pitch are tied: raising the tempo raises the key with it. The pitch change is counted in semitones, and that is why a small speed increase already sounds noticeably higher. You are not applying two unrelated effects; you are making one linked move that changes both together."
+    },
+    {
+      "id": "make-one-in-three-steps",
+      "title": "Make one in three steps",
+      "body": "The whole job is three steps on the [Nightcore Maker tool](/) at the home page. You do not need to assemble a chain of effects.",
+      "items": [
+        {
+          "title": "1. Choose your own mp3 or wav",
+          "body": "Pick an mp3 or wav from your device. Use audio you have the rights to remake."
+        },
+        {
+          "title": "2. Nudge the linked speed and pitch with a live preview",
+          "body": "Move the linked control and listen as you go. Keep nudging until the track sounds right to you."
+        },
+        {
+          "title": "3. Download the full song",
+          "body": "Download the whole song when it sounds right. Processing runs in the browser, the file never leaves the device, and nothing is added at the end."
+        }
+      ]
+    },
+    {
+      "id": "where-the-free-tier-stops",
+      "title": "Where the free tier stops",
+      "body": "The free tier is meant for a song that fits its length limit. Files longer than the free-tier length limit go to the paid lane. Plan prices and limits are on [pricing](/pricing/). If your file is longer, check the plans before you start so you are not surprised at the end."
+    },
+    {
+      "id": "questions-people-ask",
+      "title": "Questions people ask",
+      "body": "These are the short answers, with the detail already above.",
+      "items": [
+        {
+          "title": "Is nightcore the same as sped up?",
+          "body": "No. A sped-up version keeps the original pitch; nightcore raises the pitch with the speed."
+        },
+        {
+          "title": "Why does it sound higher?",
+          "body": "Because the pitch is tied to the tempo here: raise the speed and the key rises with it."
+        },
+        {
+          "title": "Can I do it on my phone?",
+          "body": "Yes. Open the tool in your phone's browser and use a file from that device."
+        },
+        {
+          "title": "Do I need to sign up?",
+          "body": "No. The first song needs no account. A sign-up is for remembering ratios and for plan extras."
+        }
+      ]
+    },
+    {
+      "id": "one-path-forward",
+      "title": "One path forward",
+      "body": "Start on the [Nightcore Maker tool](/) with your own file. Open [pricing](/pricing/) only if you need longer files or the extra effects. The guide's job is the answer; the tool is where you hear it."
+    }
+  ]
+}
