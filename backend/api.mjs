@@ -676,7 +676,7 @@ async function stripeCreate(env, plan, session, request) {
   params.set("line_items[0][price_data][recurring][interval]", target.interval);
   params.set(
     "line_items[0][price_data][product_data][name]",
-    `Nightcore Maker ${target.tier === "studio" ? "Studio" : "Plus"}`,
+    `Nightcore Maker Plus`,
   );
   params.set(
     "success_url",
@@ -707,7 +707,7 @@ async function stripeCreate(env, plan, session, request) {
 }
 
 /* What is on sale: Plus only, monthly and yearly, in the owner's Waffo store.
-   Studio stays listed as a plan and opens when the owner says so. */
+   The owner opened Plus only; Studio stays shut until there is volume. */
 const PRODUCT_BY_PLAN = {
   plus: "PROD_47qfaYREPcyzsJ4svZmdxA",
   "plus-annual": "PROD_4O0nX0QtsUBEVCU6waudbR",

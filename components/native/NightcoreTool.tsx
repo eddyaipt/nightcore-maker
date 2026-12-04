@@ -377,10 +377,6 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
      setting afterwards marks it stale: the result area says so and offers to
      regenerate, and a download is replaced by that offer instead of saving the
      old render under the new settings. */
-  const settingsSignature = useMemo(
-    () => ({ rate, separate, semitones: separate ? semitoneOffset : null, treble: treble && plan.treble }),
-    [rate, separate, semitoneOffset, treble, plan.treble],
-  );
   const settingsBlock = (block: ReactNode) =>
     hasSong ? (
       <div className="settings">{block}</div>

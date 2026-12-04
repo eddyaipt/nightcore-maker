@@ -1,6 +1,6 @@
 {
   "title": "Nightcore Maker pricing",
-  "description": "Plans for people who remake songs or finish several at once. Monthly opens first. The browser path stays free to try.",
+  "description": "Plans for people who remake songs and want the same ratios back, or who finish several songs in one sitting. Nightcore Maker pricing: the browser path is free, Plus keeps 20 saved setups across visits.",
   "h1": "Nightcore Maker pricing",
   "heroText": "Plans for people who remake songs and want the same ratios back, or who finish several songs in one sitting.",
   "ctas": [],
@@ -23,7 +23,7 @@
     {
       "id": "comparison",
       "title": "What changes",
-      "body": "These limits are the differences between the plans. New to nightcore itself? [What is nightcore](/what-is-nightcore/) explains it before you pick a plan.",
+      "body": "Nightcore Maker pricing: two plans, and the differences are the two rows below. New to nightcore itself? [What is nightcore](/what-is-nightcore/) explains it before you pick a plan.",
       "table": {
         "caption": "Plan limits",
         "columns": [
