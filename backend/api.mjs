@@ -418,19 +418,11 @@ async function planFor(env, accountId) {
 
 async function handleGoogleStart(request, env) {
   if (!googleConfigured(env)) {
-    if (wantsHtml(request)) {
-      return humanPage(
-        "Sign-in opens with the paid plans",
-        "Nightcore Maker launches free first: the tool on the home page needs no account, and no sign-in client is connected yet. Everything the free lane promises works without one, and accounts open here once sign-in is switched on.",
-        [
-          ["Make a nightcore", "/"],
-          ["See the plans", "/pricing/"],
-          ["Read the account page", "/account/"],
-        ],
-        200,
-      );
-    }
-    return json({ error: "sign_in_not_configured" }, 503);
+    /* A browser that presses "Sign in with Google" before the owner's Google
+       client is on the Worker lands back on the login page, which explains it
+       in the site's own words; a script's call gets the machine answer. */
+    if (wantsHtml(request)) return redirect("/login/?state=signin_unavailable");
+    return json({ error: "google_auth_not_configured" }, 409);
   }
   const state = randomHex(16);
   const redirectUri = `${siteOrigin(request)}/api/auth/google/callback`;
@@ -839,6 +831,13 @@ export async function handleApi(request, env) {
     if (path === "/api/_site/contact") return await handleContact(request, env);
     if (path === "/api/auth/status") {
       return json({ google: googleConfigured(env), payments: paymentsConfigured(env) });
+    }
+    /* Sign-in readiness, the one place a page or a probe reads it: exactly the
+       flag, nothing else, and /api/auth/google/start agrees with it. */
+    if (path === "/api/auth/config") {
+      return json({
+        sign_in_ready: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+      });
     }
     if (path === "/api/auth/google/start") return await handleGoogleStart(request, env);
     if (path === "/api/auth/google/callback") return await handleGoogleCallback(request, env);

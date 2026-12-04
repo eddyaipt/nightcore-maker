@@ -3,6 +3,7 @@ import { PageSections, type Section } from "./PageSections";;
 
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { chromeConfig } from "@/lib/chrome-config";
+import { salesOpen } from "@/lib/launch-state";
 import { money, monthlyEquivalent, TIERS } from "@/lib/plans";
 import { uiStringsFor } from "@/lib/ui-strings";
 
@@ -50,7 +51,9 @@ export function CheckoutPage() {
                 </div>
               </section>
             ))}
-            <p className="checkout__note">{ui.checkoutUnavailable}</p>
+            {/* While checkout is shut the page says so; once it is open the
+                buttons above are the whole story and no notice claims otherwise. */}
+            {salesOpen ? null : <p className="checkout__note">{ui.checkoutUnavailable}</p>}
           </div>
         </div>
       </main>

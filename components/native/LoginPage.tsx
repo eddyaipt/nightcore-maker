@@ -4,6 +4,7 @@ import login from "@/content/login.json";
 
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { chromeConfig } from "@/lib/chrome-config";
+import { signInAvailable } from "@/lib/launch-state";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 import { PageHead } from "./PageHead";
@@ -23,11 +24,10 @@ const doc = login as unknown as {
 };
 
 /**
- * The sign-in page while the site launches free first. There is no sign-in to
- * offer yet (the owner's Google client is not connected), so the page says so
- * plainly instead of offering a door into a route the Worker has not turned on.
- * The free tool needs no account, and the paid plans are described, not sold,
- * on the pricing page. When sign-in is connected the control comes back with
+ * The sign-in page. With the owner's Google client connected it is the page's
+ * own sign-in action (the header carries the same control everywhere); when
+ * sign-in is not connected the page says so plainly instead of offering a door
+ * into a route the Worker has not turned on. Which one it is comes from
  * `signInAvailable` in lib/launch-state.ts.
  */
 export function LoginPage() {
@@ -41,16 +41,39 @@ export function LoginPage() {
         <div className="shell">
           <PageHead title={doc.h1} lede={doc.heroText} />
           <div className="panel" data-login-panel>
-            <p className="panel__note">{ui.signInUnavailable}</p>
-            <p className="panel__note">{ui.accountsSoon}</p>
-            <div className="panel__actions">
-              <Link prefetch={false} className="btn btn--primary" href="/#tool">
-                {ui.makeNightcore}
-              </Link>
-              <Link prefetch={false} className="btn btn--secondary" href="/pricing/">
-                {ui.upgrade}
-              </Link>
-            </div>
+            {signInAvailable ? (
+              <>
+                <p className="panel__note">
+                  Sign in with Google to keep a paid plan and your saved setups on every device. The
+                  nightcore maker stays free and needs no account.
+                </p>
+                <div className="panel__actions">
+                  <a
+                    className="btn btn--primary"
+                    href="/api/auth/google/start"
+                    data-shipsite-google-login
+                  >
+                    Sign in with Google
+                  </a>
+                  <Link prefetch={false} className="btn btn--secondary" href="/pricing/">
+                    {ui.upgrade}
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="panel__note">{ui.signInUnavailable}</p>
+                <p className="panel__note">{ui.accountsSoon}</p>
+                <div className="panel__actions">
+                  <Link prefetch={false} className="btn btn--primary" href="/#tool">
+                    {ui.makeNightcore}
+                  </Link>
+                  <Link prefetch={false} className="btn btn--secondary" href="/pricing/">
+                    {ui.upgrade}
+                  </Link>
+                </div>
+              </>
+            )}
           </div>
           <div className="doc">
             <div className="doc__body">

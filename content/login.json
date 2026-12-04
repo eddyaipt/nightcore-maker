@@ -1,8 +1,8 @@
 {
   "title": "Nightcore Maker log in",
-  "description": "Nightcore Maker log in: sign-in and accounts are not connected yet. The nightcore maker on the home page is free and needs no account.",
+  "description": "Nightcore Maker log in: sign in with Google to keep a paid plan and your saved setups. The nightcore maker on the home page is free and needs no account.",
   "h1": "Log in",
-  "heroText": "Sign-in and accounts are not connected yet. The nightcore maker is free and needs no account.",
+  "heroText": "Sign in with Google to keep a paid plan or your saved setups. The nightcore maker is free and needs no account.",
   "ctas": [
     {
       "label": "Make a nightcore from your song",
@@ -14,22 +14,22 @@
     {
       "id": "what-sign-in-keeps",
       "title": "What sign-in keeps",
-      "body": "When sign-in is connected it uses Google, and Nightcore Maker receives the address Google shares for that sign-in. Nothing on this page starts a sign-in today.",
+      "body": "Sign-in uses Google, and Nightcore Maker receives the address Google shares for that sign-in.",
       "items": [
         {
           "title": "An existing plan",
-          "body": "A plan you already pay for would be available after sign-in. What each plan includes is on [pricing](/pricing/)."
+          "body": "A plan you already pay for is available after sign-in. What each plan includes is on [pricing](/pricing/)."
         },
         {
           "title": "Saved setups",
-          "body": "Setups you saved on a previous visit would be listed once you are signed in."
+          "body": "Setups you saved on a previous visit are listed once you are signed in."
         }
       ]
     },
     {
       "id": "without-an-account",
       "title": "Without an account",
-      "body": "You can [make a nightcore from your song](/) without an account. Signing in will be what ties a paid plan to you.",
+      "body": "You can [make a nightcore from your song](/) without an account. Signing in is what ties a paid plan to you.",
       "items": [
         {
           "title": "What is stored",
@@ -37,7 +37,7 @@
         },
         {
           "title": "A new plan",
-          "body": "No plan is on sale yet: the maker is free first. What each paid plan will include is on [pricing](/pricing/)."
+          "body": "Plans are on sale: the maker is free first, and Plus and Studio add the monthly limits. What each paid plan includes is on [pricing](/pricing/)."
         }
       ]
     }
@@ -46,7 +46,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Nightcore Maker log in",
-    "description": "Nightcore Maker log in: sign-in and accounts are not connected yet. The nightcore maker on the home page is free and needs no account.",
+    "description": "Nightcore Maker log in: sign in with Google to keep a paid plan and your saved setups. The nightcore maker on the home page is free and needs no account.",
     "url": "https://site.example/login/"
   }
 }

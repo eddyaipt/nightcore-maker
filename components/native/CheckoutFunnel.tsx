@@ -37,10 +37,13 @@ export function BuyCta({
     );
   }
 
+  const planId = planIdFor(tier, interval);
   return (
     <a
       className="btn btn--block plan__cta"
-      href={`/api/pay/checkout?plan=${encodeURIComponent(planIdFor(tier, interval))}`}
+      href={`/api/pay/checkout?plan=${encodeURIComponent(planId)}`}
+      data-shipsite-checkout
+      data-product={tier.id}
       onClick={() => checkoutStarted(tier.id, interval)}
     >
       {ui.checkoutCta}

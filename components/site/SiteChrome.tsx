@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { ChromeConfig, ChromeLink } from "../../lib/chrome-config";
+import { signInAvailable } from "../../lib/launch-state";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { SiteAnalytics } from "./SiteAnalytics";
 
@@ -98,15 +99,25 @@ export function SiteHeader({ config, currentPath, language }: ChromeProps) {
             <span className="menu-toggle__bars" aria-hidden="true" />
             {open ? "Close" : "Menu"}
           </button>
-          {/* On the home page the tool's own start button sits in the first
-              screen; a second button with the same words would be a duplicate. */}
-          {onHome ? null : (
-            <div className="header-actions">
+          {/* The header carries the site's sign-in everywhere it is offered; on
+              the home page the tool's own start button sits in the first screen,
+              so a second button with the same words would be a duplicate. */}
+          <div className="header-actions">
+            {signInAvailable ? (
+              <a
+                className="header-actions__signin"
+                href="/api/auth/google/start"
+                data-shipsite-google-login
+              >
+                Sign in with Google
+              </a>
+            ) : null}
+            {onHome ? null : (
               <Link prefetch={false} className="btn btn--secondary header-actions__cta" href="/#tool">
                 {ui.makeNightcore}
               </Link>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </header>
     </>

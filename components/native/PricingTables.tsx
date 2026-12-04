@@ -89,10 +89,9 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
                     <div className="plan__copy">
                       <RichText text={stripPriceClause(copy.body ?? "")} />
                     </div>
-                    {/* While the paid plans are not on sale the tier shows what
-                        it will include and nothing to buy; once checkout opens
-                        the same spot is the buy action into it. */}
-                    <BuyCta tier={tier} interval={billing} ui={ui} />
+                    {/* Each view buys its own period: the yearly card checks
+                        out the yearly plan, the monthly card the monthly one. */}
+                    <BuyCta tier={tier} interval={view} ui={ui} />
                   </div>
                 );
               })}

@@ -2948,8 +2948,40 @@ li {
     box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor;
   }
 
-  .header-actions__cta {
+  .header-actions .header-actions__cta {
     display: none;
+  }
+}
+
+/* Phone header: the brand and the menu button keep the first row, and the
+   sign-in control takes a row of its own so "Sign in with Google" is never
+   squeezed, cut off or pushed under the menu button at 320px. */
+@media (max-width: 560px) {
+  .site-header__inner {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-bottom: 6px;
+  }
+
+  .brand {
+    order: 1;
+  }
+
+  .menu-toggle {
+    order: 2;
+  }
+
+  .header-actions {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  .header-actions__signin {
+    padding-inline: 0;
+    min-height: 40px;
   }
 }
 
