@@ -135,7 +135,7 @@
       "title": "Nightcore Maker refund policy",
       "description": "The refund policy for Nightcore Maker: what cancellation does, how a wrong charge or a failed paid download is reviewed, and how to reach us.",
       "index": false,
-      "canonical": "/refunds/",
+      "canonical": "/refund/",
       "navLabel": "Refunds",
       "role": "legal",
       "routeArchetype": "legal",
@@ -161,7 +161,7 @@
       "path": "/refunds/",
       "contentKey": "refund",
       "title": "Nightcore Maker refunds",
-      "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
+      "description": "Cancel a Nightcore Maker plan by writing through the contact page. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
       "index": true,
       "canonical": "/refunds/",
       "navLabel": "Refunds",
@@ -216,8 +216,8 @@
     {
       "path": "/checkout/",
       "contentKey": "checkout",
-      "title": "Nightcore Maker checkout — Plus coming soon",
-      "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio, then pay for the monthly or yearly period you choose.",
+      "title": "Nightcore Maker checkout",
+      "description": "Nightcore Maker plans for people who make nightcore often. Pick the monthly or yearly Plus period you want, then pay on the hosted checkout.",
       "index": false,
       "canonical": "/checkout/",
       "navLabel": "Checkout",
@@ -1072,7 +1072,7 @@
       "domain": "nightcoremaker.app"
     }
   },
-  "requiresBilling": false,
+  "requiresBilling": true,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [

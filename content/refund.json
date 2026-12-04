@@ -1,6 +1,6 @@
 {
   "title": "Nightcore Maker refunds",
-  "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
+  "description": "Cancel a Nightcore Maker plan by writing through the contact page. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
   "h1": "Refunds",
   "heroText": "This page says what ending a plan does, and when a charge can be reviewed.",
   "ctas": [
@@ -56,7 +56,7 @@
     {
       "id": "after-you-cancel",
       "title": "After you cancel",
-      "body": "Ending renewal does not delete the account by itself.",
+      "body": "Ending renewal does not require any further step; to ask for your data to be deleted, write through the contact page.",
       "items": [
         {
           "title": "Deletion",
@@ -69,7 +69,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Nightcore Maker refunds",
-    "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
+    "description": "Cancel a Nightcore Maker plan by writing through the contact page. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
     "url": "https://site.example/refund/"
   }
 }

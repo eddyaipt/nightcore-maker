@@ -191,7 +191,21 @@ export async function renderNightcore(
   tail.connect(ctx.destination);
   node.start();
   options.onProgress?.(0.15, "decode");
-  const rendered = await ctx.startRendering();
+  /* The offline render blocks the thread; while it runs a timer ticks the known
+     part of the job on (decode is behind, encode ahead), so a song of a few
+     seconds never shows a frozen bar and the bar stops at the known limit. */
+  let tick = 0;
+  const timer = setInterval(() => {
+    tick += 1;
+    const fraction = Math.min(0.66, 0.24 + tick * 0.06);
+    options.onProgress?.(fraction, "render");
+  }, 250);
+  let rendered: AudioBuffer;
+  try {
+    rendered = await ctx.startRendering();
+  } finally {
+    clearInterval(timer);
+  }
   options.onProgress?.(0.7, "render");
   if (Math.abs(semitones) < 0.05) {
     options.onProgress?.(1, "encode");

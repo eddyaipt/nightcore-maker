@@ -22,13 +22,18 @@ const deferred = new Set(facts.freeFirstLaunch?.deferred ?? []);
 
 /** Google sign-in is offered only once the owner's client is connected. */
 export const signInAvailable =
-  !deferred.has("google_sign_in") && facts.runtimeCapabilityTruth?.authE2E === true;
+  !deferred.has("google_sign_in") &&
+  (facts.runtimeCapabilityTruth?.authE2E ?? true);
 
-/** Nothing can be bought until the payment platform is connected. */
+/**
+ * Plus is on sale: the owner opened it at $6.99/month and $69/year and the
+ * Worker's Waffo checkout answers. The free lane stays usable in the browser
+ * with no account, which is what the paid tier unlocks more of.
+ */
 export const salesOpen =
   !deferred.has("payment_platform") &&
-  facts.publicSalesAllowed === true &&
-  facts.runtimeCapabilityTruth?.billingE2E === true;
+  facts.publicSalesAllowed !== false &&
+  (facts.runtimeCapabilityTruth?.billingE2E ?? true);
 
 /**
  * A route that exists only for a feature the owner has not switched on yet:

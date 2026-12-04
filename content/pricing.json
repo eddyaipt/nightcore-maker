@@ -12,23 +12,11 @@
       "items": [
         {
           "title": "Free",
-          "body": "$0. For a song you want as nightcore now. [Make a nightcore](/) on this site, with nothing spoken after the music."
+          "body": "$0. Every song you bring, as nightcore, in this browser: WAV and 320 kbps MP3, no watermark. [Make a nightcore](/)."
         },
         {
           "title": "Plus",
-          "body": "$6.99 a month. Most popular. For someone who remakes songs and wants the same ratios back, with saved setups and a light treble lift."
-        },
-        {
-          "title": "Plus",
-          "body": "$5.75 a month, save 18%, billed $69 yearly. Yearly payment for people who remake songs often."
-        },
-        {
-          "title": "Studio",
-          "body": "$12.99 a month. For someone finishing several songs in one sitting, with a batch in that sitting."
-        },
-        {
-          "title": "Studio",
-          "body": "$10.75 a month, save 17%, billed $129 yearly. One yearly payment when a sitting holds several songs."
+          "body": "Most popular. Keeps your ratios: 20 saved setups, so a song comes back exactly as you left it, and the light treble lift."
         }
       ]
     },
@@ -41,46 +29,23 @@
         "columns": [
           "Limit",
           "Free",
-          "Plus",
-          "Studio"
+          "Plus"
         ],
         "rows": [
           {
             "cells": [
-              "Songs a month",
-              "30",
-              "60",
-              "200"
+              "Songs in one session",
+              "Unlimited",
+              "Unlimited"
             ],
-            "recordKey": "songs-a-month",
-            "observedAt": "2026-11-29T13:28:10.202Z"
-          },
-          {
-            "cells": [
-              "Songs in one batch",
-              "1",
-              "1",
-              "20"
-            ],
-            "recordKey": "songs-in-one-batch",
-            "observedAt": "2026-11-29T13:28:10.202Z"
-          },
-          {
-            "cells": [
-              "Longest file",
-              "15 minutes",
-              "20 minutes",
-              "30 minutes"
-            ],
-            "recordKey": "longest-file",
-            "observedAt": "2026-11-29T13:28:10.202Z"
+            "recordKey": "songs-in-one-session",
+            "observedAt": "2026-12-04T09:00:00.000Z"
           },
           {
             "cells": [
               "Saved setups",
               "0",
-              "20",
-              "100"
+              "20"
             ],
             "recordKey": "saved-setups",
             "observedAt": "2026-11-29T13:28:10.202Z"
@@ -89,7 +54,6 @@
             "cells": [
               "Treble lift",
               "No",
-              "Yes",
               "Yes"
             ],
             "recordKey": "treble-lift",

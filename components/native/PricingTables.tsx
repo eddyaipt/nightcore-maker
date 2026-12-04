@@ -18,7 +18,7 @@ export type PlanCopy = { title?: string; body?: string };
 
 const VIEWS: Billing[] = ["monthly", "yearly"];
 
-/** The approved copy names the plans in order: Free, Plus, Plus yearly, Studio, Studio yearly. */
+/** The approved copy names the plans in order: Free, Plus, then the yearly Plus line. */
 function copiesFor(items: PlanCopy[], name: string): PlanCopy[] {
   const found = items.filter((item) => (item.title ?? "").startsWith(name));
   return found.length ? found : [items[0] ?? {}];

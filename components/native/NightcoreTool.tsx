@@ -111,11 +111,11 @@ function readPlanFromJson(data: unknown): PlanInfo | null {
     const nested = (rawPlan as Record<string, unknown>).id;
     if (typeof nested === "string") id = nested;
   }
-  if (id !== "plus" && id !== "studio") id = "free";
+  if (id !== "plus") id = "free";
   const rawLimits = record.limits ?? account?.limits;
   const limits = rawLimits && typeof rawLimits === "object" ? (rawLimits as Record<string, unknown>) : {};
   const batch =
-    typeof limits.batch === "number" && limits.batch > 0 ? Math.min(20, Math.round(limits.batch)) : id === "studio" ? 20 : 1;
+    typeof limits.batch === "number" && limits.batch > 0 ? Math.min(20, Math.round(limits.batch)) : 1;
   const treble = typeof limits.treble === "boolean" ? limits.treble : id !== "free";
   const setups = typeof limits.setups === "number" && limits.setups > 0 ? Math.round(limits.setups) : 0;
   return { id, batch, treble, setups };
@@ -140,17 +140,11 @@ const EXAMPLE_SONG = {
  * scrubber, WAV/MP3 and the copy link — lives in one card that fits a 1440x900
  * screen: inputs and settings on the left, the result and its controls on the
  * right. Batch rendering follows the visitor's plan (one song on free, twenty
- * on Studio) and the treble lift is a Plus effect, stated when it is used.
+ * to the plan, one at a time) and the treble lift is a Plus effect, stated
+ * when it is used.
  */
 /** The limit a prompt talks about; the funnel reports each one once per visit. */
-type GateId = "returning" | "treble" | "batch" | "songs_per_month" | "file_minutes" | "saved_setups";
-
-/** This month's finished nightcores, counted on the visitor's own device. */
-const SONG_COUNT_KEY = "shipsite:songs-rendered";
-
-function monthStamp(): string {
-  return new Date().toISOString().slice(0, 7);
-}
+type GateId = "returning" | "treble" | "batch" | "saved_setups";
 
 /**
  * The gates already reported this visit. The set lives with the module, so a
@@ -159,29 +153,7 @@ function monthStamp(): string {
  */
 const paywallSeen = new Set<GateId>();
 
-function songsThisMonth(): number {
-  try {
-    const raw = window.localStorage.getItem(SONG_COUNT_KEY);
-    if (!raw) return 0;
-    const saved = JSON.parse(raw) as { month?: string; count?: number };
-    if (saved.month !== monthStamp() || typeof saved.count !== "number") return 0;
-    return saved.count;
-  } catch {
-    return 0;
-  }
-}
-
-function addSongsThisMonth(made: number): number {
-  const next = songsThisMonth() + made;
-  try {
-    window.localStorage.setItem(SONG_COUNT_KEY, JSON.stringify({ month: monthStamp(), count: next }));
-  } catch {
-    /* a blocked storage only loses the count */
-  }
-  return next;
-}
-
-/** "Plus (20) and Studio (100)": every number comes from the plan contract. */
+/** "Plus (20)": every number comes from the plan contract. */
 function planNames(entries: Array<{ name: string; value: number }>): string {
   const named = entries.map((entry) => `${entry.name} (${entry.value})`);
   if (named.length <= 1) return named.join("");
@@ -256,7 +228,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   }, []);
 
   /* -------------------------------------------------------------- limits */
-  const planId: PlanId = plan.id === "plus" || plan.id === "studio" ? plan.id : "free";
+  const planId: PlanId = plan.id === "plus" ? "plus" : "free";
   const limits = PLAN_LIMITS[planId];
   const savedSetupPlans = useMemo(() => planNames(plansAbove("savedSetups", 0)), []);
 
@@ -368,21 +340,11 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
       try {
         const buffer = await decodeAudioBytes(await first.arrayBuffer());
         setSignature({ peaks: peaksFor(buffer, 72), seconds: buffer.duration });
-        const minutes = Math.round((buffer.duration / 60) * 10) / 10;
-        if (minutes > limits.maxFileMinutes) {
-          const higher = plansAbove("maxFileMinutes", limits.maxFileMinutes)[0];
-          showGate(
-            "file_minutes",
-            `This song runs ${minutes} minutes; ${planId === "free" ? "the free plan" : "your plan"} takes songs up to ${limits.maxFileMinutes}.${
-              higher ? ` ${higher.name} takes files up to ${higher.value} minutes.` : ""
-            }`,
-          );
-        }
       } catch {
         setSignature(null);
       }
     },
-    [batchLimit, clearGate, limits.maxFileMinutes, planId, showGate],
+    [batchLimit, clearGate, showGate],
   );
 
   const removeSong = useCallback((id: string) => {
@@ -411,6 +373,14 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
      inside one collapsed fold: still reachable (a returning visitor who knows
      what they want, and the tool's acceptance samples that set a preset), but
      out of the way of the single path — drop a song, press start. */
+  /* B3: a rendered result answers the settings it was made with. Changing a
+     setting afterwards marks it stale: the result area says so and offers to
+     regenerate, and a download is replaced by that offer instead of saving the
+     old render under the new settings. */
+  const settingsSignature = useMemo(
+    () => ({ rate, separate, semitones: separate ? semitoneOffset : null, treble: treble && plan.treble }),
+    [rate, separate, semitoneOffset, treble, plan.treble],
+  );
   const settingsBlock = (block: ReactNode) =>
     hasSong ? (
       <div className="settings">{block}</div>
@@ -486,19 +456,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     } else if (made > 1) {
       setNotice({ tone: "success", text: `${made} nightcores are ready. Each one has its own download.` });
     }
-    if (made > 0) {
-      const used = addSongsThisMonth(made);
-      if (planId === "free" && used >= limits.songsPerMonth) {
-        const higher = plansAbove("songsPerMonth", limits.songsPerMonth)[0];
-        showGate(
-          "songs_per_month",
-          `That is ${used} nightcores this month; the free plan allows ${limits.songsPerMonth}.${
-            higher ? ` ${higher.name} raises it to ${higher.value} a month.` : ""
-          }`,
-        );
-      }
-    }
-  }, [busy, clearGate, effectiveSemitones, limits.songsPerMonth, plan.treble, planId, rate, separate, semitoneOffset, showGate, songs, treble, updateSong]);
+  }, [busy, clearGate, effectiveSemitones, plan.treble, rate, separate, semitoneOffset, songs, treble, updateSong]);
 
   /* ------------------------------------------------------------- example */
   const loadExample = useCallback(async () => {
@@ -1064,7 +1022,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     <span className="song-row__name">{entry.file.name}</span>
                     <span className="song-row__state">
                       {entry.locked
-                        ? "Studio"
+                        ? "Plus"
                         : entry.status === "done" && entry.result
                           ? `${formatLength(entry.result.seconds)} · +${entry.result.semitones.toFixed(1)}`
                           : entry.status === "working"

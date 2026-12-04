@@ -1,6 +1,6 @@
 {
   "title": "Nightcore Maker checkout",
-  "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio, then pay for the monthly or yearly period you choose.",
+  "description": "Nightcore Maker plans for people who make nightcore often. Compare what Free and Plus include, then pay for the monthly or yearly period you choose.",
   "h1": "Checkout",
   "heroText": "These plans are for people who make nightcore often enough to want a paid plan. The working tool stays on [Make a nightcore from your song](/).",
   "ctas": [],
@@ -17,14 +17,6 @@
         {
           "title": "Plus yearly",
           "body": "$5.75 a month, save 17.7%, billed $69 yearly."
-        },
-        {
-          "title": "Studio",
-          "body": "$12.99 a month. For someone who prepares many songs in one sitting."
-        },
-        {
-          "title": "Studio yearly",
-          "body": "$10.75 a month, save 17.2%, billed $129 yearly."
         }
       ]
     },
@@ -33,18 +25,16 @@
       "title": "What differs",
       "body": "These rows are the limits that differ. A yearly view uses the column of its monthly plan.",
       "table": {
-        "caption": "Plus and Studio limits",
+        "caption": "Free and Plus limits",
         "columns": [
           "Limit",
-          "Plus",
-          "Studio"
+          "Plus"
         ],
         "rows": [
           {
             "cells": [
               "Songs per month",
-              "60",
-              "200"
+              "60"
             ],
             "status": "working",
             "recordKey": "songs-per-month",
@@ -53,8 +43,7 @@
           {
             "cells": [
               "Songs per batch",
-              "1",
-              "20"
+              "1"
             ],
             "status": "working",
             "recordKey": "songs-per-batch",
@@ -63,8 +52,7 @@
           {
             "cells": [
               "Max file minutes",
-              "20",
-              "30"
+              "20"
             ],
             "status": "working",
             "recordKey": "max-file-minutes",
@@ -73,8 +61,7 @@
           {
             "cells": [
               "Saved setups",
-              "20",
-              "100"
+              "20"
             ],
             "status": "working",
             "recordKey": "saved-setups",
@@ -110,7 +97,7 @@
       {
         "@type": "WebPage",
         "name": "Nightcore Maker checkout",
-        "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio, then pay for the monthly or yearly period you choose.",
+        "description": "Nightcore Maker plans for people who make nightcore often. Compare what Free and Plus include, then pay for the monthly or yearly period you choose.",
         "url": "https://site.example/checkout/"
       },
       {

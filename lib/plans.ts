@@ -2,7 +2,7 @@
 export type Billing = "monthly" | "yearly";
 
 export type Tier = {
-  id: "plus" | "studio";
+  id: "plus";
   name: string;
   popular: boolean;
   monthly: number;
@@ -23,21 +23,11 @@ export const TIERS: Tier[] = [
     monthlyPlanId: "plus",
     yearlyPlanId: "plus-annual",
   },
-  {
-    id: "studio",
-    name: "Studio",
-    popular: false,
-    monthly: 12.99,
-    yearly: 129,
-    save: 17,
-    monthlyPlanId: "studio",
-    yearlyPlanId: "studio-annual",
-  },
 ];
 
 /**
  * The per-tier limits the pricing contract sets (pricing.md, tiers[].limits):
- * the free lane's caps and what Plus and Studio raise them to. Every limit the
+ * the free lane's caps and what Plus raises them to. Every limit the
  * site mentions is read from here, so the tool and the plan cannot drift.
  */
 export type PlanLimits = {
@@ -51,12 +41,13 @@ export type PlanLimits = {
   savedSetups: number;
 };
 
-export type PlanId = "free" | "plus" | "studio";
+export type PlanId = "free" | "plus";
 
 export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
-  free: { songsPerMonth: 30, songsPerBatch: 1, maxFileMinutes: 15, savedSetups: 0 },
-  plus: { songsPerMonth: 60, songsPerBatch: 1, maxFileMinutes: 20, savedSetups: 20 },
-  studio: { songsPerMonth: 200, songsPerBatch: 20, maxFileMinutes: 30, savedSetups: 100 },
+  // Rendering runs in the visitor's browser for free and is not metered; the
+  // one difference a plan enforces is saved setups (backend/api.mjs TIER_LIMITS).
+  free: { songsPerMonth: Infinity, songsPerBatch: 1, maxFileMinutes: Infinity, savedSetups: 0 },
+  plus: { songsPerMonth: Infinity, songsPerBatch: 1, maxFileMinutes: Infinity, savedSetups: 20 },
 };
 
 /** The limit a note talks about. */

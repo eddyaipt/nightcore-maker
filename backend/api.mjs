@@ -27,10 +27,9 @@ const PLANS = [
     amount_usd: 0,
     period: "month",
     entitlements: [
-      "30 songs a month, one at a time, rendered in your browser",
+      "Whole songs rendered free in your browser, no account needed",
       "1 song in one batch",
-      "Files up to 15 minutes",
-      "Whole-song WAV and 320 kbps MP3 download",
+      "Whole-song WAV and 320 kbps MP3 download, no watermark",
       "No saved setups, no treble lift",
     ],
   },
@@ -40,11 +39,10 @@ const PLANS = [
     amount_usd: 6.99,
     period: "month",
     entitlements: [
-      "60 songs a month, one at a time",
+      "Unlimited nightcores in your browser",
       "20 saved setups",
       "Light treble lift at export",
-      "Files up to 20 minutes",
-      "1 song in one batch",
+      "WAV and 320 kbps MP3, no watermark",
     ],
   },
   {
@@ -53,51 +51,22 @@ const PLANS = [
     amount_usd: 69,
     period: "year",
     entitlements: [
-      "60 songs a month, one at a time",
+      "Unlimited nightcores in your browser",
       "20 saved setups",
       "Light treble lift at export",
-      "Files up to 20 minutes",
-      "1 song in one batch",
-    ],
-  },
-  {
-    id: "studio",
-    name: "Studio",
-    amount_usd: 12.99,
-    period: "month",
-    entitlements: [
-      "200 songs a month in your browser",
-      "100 saved setups",
-      "Light treble lift at export",
-      "Files up to 30 minutes",
-      "20 songs in one batch",
-    ],
-  },
-  {
-    id: "studio-annual",
-    name: "Studio, yearly",
-    amount_usd: 129,
-    period: "year",
-    entitlements: [
-      "200 songs a month in your browser",
-      "100 saved setups",
-      "Light treble lift at export",
-      "Files up to 30 minutes",
-      "20 songs in one batch",
+      "WAV and 320 kbps MP3, no watermark",
     ],
   },
 ];
 
 /* The pricing contract's own numbers, per tier, exactly as lib/plans.ts holds them. */
 const TIER_LIMITS = {
-  free: { songsPerMonth: 30, setups: 0, batch: 1, treble: false, maxMinutes: 15 },
-  plus: { songsPerMonth: 60, setups: 20, batch: 1, treble: true, maxMinutes: 20 },
-  studio: { songsPerMonth: 200, setups: 100, batch: 20, treble: true, maxMinutes: 30 },
+  free: { setups: 0, batch: 1, treble: false },
+  plus: { setups: 20, batch: 1, treble: true },
 };
 
 function tierOf(planId) {
   const id = String(planId || "free");
-  if (id.startsWith("studio")) return "studio";
   if (id.startsWith("plus")) return "plus";
   return "free";
 }
@@ -692,8 +661,6 @@ function tierForPlan(plan) {
     free: { tier: "free", amount: 0 },
     plus: { tier: "plus", amount: 6.99, interval: "month" },
     "plus-annual": { tier: "plus", amount: 69, interval: "year" },
-    studio: { tier: "studio", amount: 12.99, interval: "month" },
-    "studio-annual": { tier: "studio", amount: 129, interval: "year" },
   }[plan] || null;
 }
 
