@@ -1108,7 +1108,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                 {resultStale ? (
                   <div className="result-stale" id="result-stale-note" data-tool-stale="true" role="status">
                     <p className="result-stale__text">
-                      {`Your settings moved to ${rate.toFixed(2)}× after this nightcore was made: the player and both downloads still hold the ${result.rate.toFixed(2)}× version.`}
+                      {`Your settings moved to ${rate.toFixed(2)}× after this nightcore was made. The player still holds the ${result.rate.toFixed(2)}× version, and both downloads stay paused until you make it again.`}
                     </p>
                     <button
                       type="button"
@@ -1187,7 +1187,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                       className="btn btn--secondary"
                       data-tool-download="wav"
                       onClick={downloadWav}
-                      disabled={busy}
+                      disabled={busy || resultStale}
                       aria-describedby={resultStale ? "result-stale-note" : undefined}
                     >
                       Download WAV
@@ -1197,7 +1197,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                       className="btn btn--secondary"
                       data-tool-download="mp3"
                       onClick={() => void downloadMp3()}
-                      disabled={mp3Busy}
+                      disabled={mp3Busy || resultStale}
                       aria-describedby={resultStale ? "result-stale-note" : undefined}
                     >
                       {mp3Busy ? "Preparing MP3…" : "Download MP3"}

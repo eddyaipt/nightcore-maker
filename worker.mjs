@@ -139,14 +139,14 @@ export function canonicalHostRedirectFor(requestUrl, method, env) {
   };
 }
 
-// - The refund document has one page, /refunds/ — one route, one content key
-//   (the route registry may not claim a content key twice: that fails the
-//   build). The singular slug was the second route over the same copy; the
-//   footer, the body links and the search contract's trust-page rule name the
-//   plural, so the plural is the page and the singular keeps its inbound links
-//   and its ranking by a permanent move instead of a 404: 301 for a page
-//   request, 308 for the rest so a method and body survive.
-const legacyPaths = { "/refund": "/refunds/" };
+// - The refund document answers on two addresses, /refund/ (the plan's legal
+//   path, the one the footer, /checkout/ and /contact/ link) and /refunds/ (the
+//   search contract's trust path). Both serve the same document in one request
+//   with 200 and neither moves to the other; they share one content document
+//   (content/refund.json) and one content key, so the build's content-key rule
+//   stays satisfied, and /refunds/ points rel=canonical at /refund/. There is
+//   no legacy slug left to redirect.
+const legacyPaths = {};
 
 export function legacyPathRedirectFor(requestUrl, method) {
   let url;

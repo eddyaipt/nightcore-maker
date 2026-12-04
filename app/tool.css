@@ -42,7 +42,7 @@
 
 .hero h1 {
   max-width: 24ch;
-  font-size: clamp(27px, 2.6vw, 38px);
+  font-size: clamp(30px, 3vw, var(--fs-display));
   line-height: 1.15;
   text-wrap: balance;
 }

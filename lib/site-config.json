@@ -130,12 +130,40 @@
       "lastModified": "2026-11-29"
     },
     {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Nightcore Maker refund policy",
+      "description": "The refund policy for Nightcore Maker: what cancellation does, how a wrong charge or a failed paid download is reviewed, and how to reach us.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "Refunds",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "261d5540e779fdfd715abb6bc4d1c80a90ddfe766ae314fd46711691dff75ff9",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:2a91dd2f3cff1e136572a45663de9cf431d4648bac0be395b0e09dbaeec8892f",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-11-29"
+    },
+    {
       "path": "/refunds/",
       "contentKey": "refund",
       "title": "Nightcore Maker refunds",
       "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
       "index": false,
-      "canonical": "/refunds/",
+      "canonical": "/refund/",
       "navLabel": "Refunds",
       "role": "legal",
       "routeArchetype": "legal",
@@ -973,7 +1001,8 @@
     ],
     "authE2E": true,
     "billingE2E": true,
-    "backendMode": "WORKER_REQUIRED"
+    "backendMode": "WORKER_REQUIRED",
+    "requiresBilling": true
   },
   "fontLinks": [
     "https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap",
@@ -1025,7 +1054,7 @@
         },
         {
           "label": "Refunds",
-          "href": "/refunds/"
+          "href": "/refund/"
         }
       ]
     }
