@@ -599,6 +599,25 @@
   background: var(--surface-inset);
 }
 
+.result-wait--working {
+  border-style: solid;
+  border-color: var(--accent, #3a4a63);
+}
+
+.progress__track {
+  height: 8px;
+  border-radius: 999px;
+  background: #1b2433;
+  overflow: hidden;
+}
+
+.progress__bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent, #d94f9b);
+  transition: width 0.2s linear;
+}
+
 .result-wait__title {
   margin: 0;
   font-weight: 600;

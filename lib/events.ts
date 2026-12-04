@@ -85,15 +85,31 @@ function visitId(): string {
   const session = storage("session");
   try {
     const kept = session?.getItem(SID_KEY);
-    if (kept) return kept;
+    if (kept) {
+      writeVisitCookie(kept);
+      return kept;
+    }
     const bytes = new Uint8Array(8);
     crypto.getRandomValues(bytes);
     const id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
     session?.setItem(SID_KEY, id);
+    writeVisitCookie(id);
     return id;
   } catch {
     return "";
   }
+}
+
+/**
+ * The same id as a first-party cookie (a session cookie), so a link the Worker
+ * answers — the checkout — can tie the purchase back to this visit without the
+ * page having to re-render its href on the client.
+ */
+function writeVisitCookie(id: string): void {
+  if (typeof document === "undefined" || !id) return;
+  const current = document.cookie.match(/(?:^|;\s*)ncr_visit=([a-z0-9]+)/);
+  if (current && current[1] === id) return;
+  document.cookie = "ncr_visit=" + id + "; Path=/; SameSite=Lax";
 }
 
 /** The visit's id, for the links that carry the funnel into the Worker. */

@@ -745,10 +745,23 @@ async function guestAccount(env) {
   }
 }
 
+/* The funnel's visit id: the page sets it as a cookie when the visitor's
+   session starts, so the checkout link needs no id of its own and the start
+   event is still tied to the same visit. */
+const VISIT_COOKIE = "ncr_visit";
+
+function visitIdFrom(request, url) {
+  const fromQuery = String(url.searchParams.get("sid") || "").slice(0, 40);
+  if (fromQuery) return fromQuery;
+  const header = request.headers.get("cookie") || "";
+  const match = header.match(new RegExp("(?:^|;\\s*)" + VISIT_COOKIE + "=([a-z0-9]{6,40})"));
+  return match ? match[1] : "";
+}
+
 async function handleCheckout(request, env) {
   const url = new URL(request.url);
   const plan = String(url.searchParams.get("plan") || "");
-  const sid = String(url.searchParams.get("sid") || "").slice(0, 40);
+  const sid = visitIdFrom(request, url);
   if (!planById(plan) || plan === "free") return redirect("/pricing/?state=unknown_plan");
   if (!PRODUCT_BY_PLAN[plan]) return redirect("/pricing/?state=not_open");
   if (!paymentsConfigured(env)) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");

@@ -6,7 +6,6 @@ import {
   checkoutCompleted,
   checkoutStarted,
   ctaClicked,
-  currentVisitId,
   type CheckoutInterval,
 } from "@/lib/events";
 import { salesOpen } from "@/lib/launch-state";
@@ -47,11 +46,13 @@ export function BuyCta({
   return (
     <a
       className="btn btn--block plan__cta"
-      href={`/api/pay/checkout?plan=${encodeURIComponent(planIdFor(tier, interval))}&sid=${encodeURIComponent(currentVisitId())}`}
+      href={`/api/pay/checkout?plan=${encodeURIComponent(planIdFor(tier, interval))}`}
       data-pay-cta={tier.id}
-      onClick={() => {
+      onClick={(event) => {
         ctaClicked(tier.id, interval, where);
         checkoutStarted(tier.id, interval);
+        /* Let the browser navigate: the page unloads and a reported event would be lost. */
+        event.currentTarget.blur();
       }}
     >
       {ui.checkoutCta}

@@ -1,6 +1,6 @@
 {
   "title": "Nightcore Maker pricing",
-  "description": "Plans for people who remake songs and want the same ratios back, or who finish several songs in one sitting. Nightcore Maker pricing: the browser path is free, Plus keeps 20 saved setups across visits.",
+  "description": "Nightcore Maker pricing: the browser path is free with WAV and MP3 exports, and Plus keeps 20 saved speed and pitch setups across visits.",
   "h1": "Nightcore Maker pricing",
   "heroText": "Plans for people who remake songs and want the same ratios back, or who finish several songs in one sitting.",
   "ctas": [],
@@ -35,8 +35,8 @@
           {
             "cells": [
               "Songs in one session",
-              "Unlimited",
-              "Unlimited"
+              "As many as you like",
+              "As many as you like"
             ],
             "recordKey": "songs-in-one-session",
             "observedAt": "2026-12-04T09:00:00.000Z"

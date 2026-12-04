@@ -667,10 +667,21 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
         }),
       });
       if (!response.ok) throw new Error("save_failed");
-      setSetupNote(`Saved as “${name}”. It is on your account page.`);
+      const body = (await response.json().catch(() => null)) as
+        | { setups?: { name?: string }[] }
+        | null;
+      const saved = Array.isArray(body?.setups) ? body.setups : [];
+      const list = saved.map((row) => row.name).filter(Boolean).join(", ");
+      setSetupNote(
+        list
+          ? `Saved “${name}”. Your saved setups: ${list}.`
+          : `Saved “${name}”.`,
+      );
       setSetupName("");
     } catch {
-      setSetupNote("That setup was not saved. Sign in again and try once more.");
+      setSetupNote(
+        "That setup was not saved. Check your connection and press Save setup once more.",
+      );
     } finally {
       setSavingSetup(false);
     }
@@ -943,7 +954,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     </button>
                     <p className="save-setup__note" data-setup-gate={plan.setups > 0 ? "plan" : "plus"}>
                       {plan.setups > 0
-                        ? `Saved setups are listed on your account page; your plan keeps ${plan.setups}.`
+                        ? `Your plan keeps ${plan.setups} saved speed and pitch setups. They save with the account you bought with, so use this browser.`
                         : `Saved setups come with ${savedSetupPlans}.`}
                     </p>
                   </div>
@@ -995,8 +1006,8 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
               <div className="plan-note" role="status" data-tool-plan-note data-tool-upgrade-prompt={upgradeGate ?? undefined}>
                 <p className="plan-note__line">{upgradeNote}</p>
                 <p className="plan-note__line">
-                  Saved setups and the treble lift come with a paid plan. The paid plans are coming
-                  soon — nothing is charged today.{" "}
+                  Saved setups and the treble lift come with a paid plan: Plus is $6.99 a month or $69
+                  a year.{" "}
                   <Link
                     prefetch={false}
                     href="/pricing/"
@@ -1199,6 +1210,19 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                   onPause={() => setPlaying(false)}
                   onEnded={() => setPlaying(false)}
                 />
+              </div>
+            ) : busy ? (
+              <div className="result-wait result-wait--working" data-tool-output="result-wait" data-tool-render-wait role="status" aria-live="polite">
+                <p className="result-wait__title">{stageLabel}…</p>
+                <div className="progress__track">
+                  <div className="progress__bar" style={{ width: `${Math.round(Math.max(0.03, progress) * 100)}%` }} />
+                </div>
+                <p className="result-wait__hint">
+                  All of it runs in this tab on your device. Your nightcore is {formatLength(newSeconds || 0)} long
+                  {rate !== 1 ? ` at ${rate.toFixed(2)}×` : ""}
+                  {separate || !effectiveSemitones ? "" : ` and +${effectiveSemitones.toFixed(1)} pitch`}. The player lands
+                  here when it is done.
+                </p>
               </div>
             ) : (
               <div className="result-wait" data-tool-output="result-wait">

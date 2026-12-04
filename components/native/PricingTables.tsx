@@ -78,9 +78,16 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
                       <span className="plan__amount">{money(amount)}</span>
                       <span className="plan__per">{ui.perMonth}</span>
                     </p>
-                    {monthlyView ? null : (
+                    {monthlyView ? (
                       <p className="plan__note">
-                        <span>{money(tier.yearly) + ui.perYear}</span>
+                        {money(tier.yearly) + ui.perYear}{" "}
+                        <span className="plan__save">
+                          {ui.savePercent} {tier.save}%
+                        </span>
+                      </p>
+                    ) : (
+                      <p className="plan__note">
+                        {ui.billedYearly} {money(tier.yearly)}{" "}
                         <span className="plan__save">
                           {ui.savePercent} {tier.save}%
                         </span>
