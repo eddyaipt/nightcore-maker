@@ -12,7 +12,7 @@
       "items": [
         {
           "title": "Free",
-          "body": "$0. For a song you want as nightcore now. [Make a nightcore](/) on this site, with nothing spoken after the music."
+          "body": "$0. For a song you want as nightcore now. Up to 15-minute files, WAV and MP3 download, no login, and every note is made in your browser. [Make a nightcore](/) with nothing spoken after the music."
         },
         {
           "title": "Plus",
@@ -94,6 +94,30 @@
             ],
             "recordKey": "treble-lift",
             "observedAt": "2026-11-29T13:28:10.202Z"
+          },
+          {
+            "cells": [
+              "Download formats",
+              "WAV + MP3",
+              "WAV + MP3",
+              "WAV + MP3"
+            ]
+          },
+          {
+            "cells": [
+              "Account needed to make one",
+              "No",
+              "No",
+              "No"
+            ]
+          },
+          {
+            "cells": [
+              "Where the nightcore is made",
+              "In your browser",
+              "In your browser",
+              "In your browser"
+            ]
           }
         ],
         "lastCheckedAt": "2026-11-29T13:28:10.202Z"

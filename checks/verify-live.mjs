@@ -589,7 +589,7 @@ async function main() {
      Worker moves it to /refund/ with a permanent redirect. Opening it here
      proves the links in terms, privacy, checkout, contact and account (which
      keep the approved copy's wording) land on the refund page, not a 404. */
-  const routes = ["/", "/pricing/", "/privacy/", "/terms/", "/refund/", "/refunds/", "/contact/", "/account/", "/login/", "/checkout/"];
+  const routes = ["/", "/pricing/", "/privacy/", "/terms/", "/refund/", "/refunds/", "/contact/", "/nightcore-maker-alternatives/"];
   for (const route of routes) {
     for (const width of [1440, 390]) {
       const { context, page } = await open(browser, { viewport: { width, height: width === 390 ? 844 : 900 }, mobile: width === 390 });
@@ -633,10 +633,6 @@ async function main() {
             ),
           `${selling.buy} buy links; CTAs: ${selling.ctas.map((cta) => `${cta.tag}${cta.href}`).join(" / ")}`,
         );
-      }
-      if (route === "/login/" && width === 1440) {
-        const starts = await page.evaluate(() => document.querySelectorAll('a[href*="/api/auth"], a[href*="/api/pay/"]').length);
-        control("sign-in waits until Google is connected", starts === 0, `${starts} sign-in links`);
       }
       await context.close();
     }

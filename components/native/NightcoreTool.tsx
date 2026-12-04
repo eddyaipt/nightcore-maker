@@ -32,6 +32,8 @@ type PlayerMode = "original" | "nightcore";
 interface SongResult {
   wav: Blob;
   url: string;
+  /** Peak envelope of the rendered song, one value per bar of the player's waveform. */
+  peaks: number[];
   seconds: number;
   semitones: number;
   rate: number;
@@ -463,6 +465,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
           result: {
             wav,
             url: URL.createObjectURL(wav),
+            peaks: peaksFor(rendered, 96),
             seconds: rendered.duration,
             semitones: effectiveSemitones,
             rate,
@@ -607,20 +610,27 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     if (audio && Number.isFinite(value)) audio.currentTime = value;
   }, []);
 
+  /* A render belongs to the speed, pitch and treble it was made with. Change any
+     of them and the old file is out of date: playback stays, the downloads and
+     the share link wait for the new render. */
+  const resultStale =
+    result !== null &&
+    (result.rate !== rate || result.semitones !== effectiveSemitones || result.treble !== trebleApplied);
+
   const total = mode === "nightcore" ? (result?.seconds ?? duration) : duration;
 
   const downloadWav = useCallback(() => {
-    if (!result) return;
+    if (!result || resultStale) return;
     try {
       saveBlob(result.wav, `${baseName(activeSong?.file.name)}-nightcore.wav`);
       track("export", { format: "wav", seconds: Math.round(result.seconds || 0) });
     } catch {
       setNotice({ tone: "error", text: "The WAV download did not start. Try again, or use the MP3." });
     }
-  }, [activeSong?.file.name, result]);
+  }, [activeSong?.file.name, result, resultStale]);
 
   const downloadMp3 = useCallback(async () => {
-    if (!result || mp3Busy) return;
+    if (!result || mp3Busy || resultStale) return;
     setMp3Busy(true);
     try {
       const audio = await decodeAudioBytes(await result.wav.arrayBuffer());
@@ -633,9 +643,10 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     } finally {
       setMp3Busy(false);
     }
-  }, [activeSong?.file.name, mp3Busy, result]);
+  }, [activeSong?.file.name, mp3Busy, result, resultStale]);
 
   const copyLink = useCallback(async () => {
+    if (resultStale) return;
     const href = shareHref("/", { rate, semitones: effectiveSemitones, treble: trebleApplied });
     const url = `${window.location.origin}${href}`;
     try {
@@ -646,7 +657,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
       setCopyState("failed");
       setNotice({ tone: "error", text: `Copying was blocked here. The link is ${url}` });
     }
-  }, [effectiveSemitones, rate, trebleApplied]);
+  }, [effectiveSemitones, rate, resultStale, trebleApplied]);
 
   /* ------------------------------------------------------------- setups */
   const saveSetup = useCallback(async () => {
@@ -680,10 +691,10 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
         }),
       });
       if (!response.ok) throw new Error("save_failed");
-      setSetupNote(`Saved as “${name}”. It is on your account page.`);
+      setSetupNote(`Saved as “${name}”. It stays on this device.`);
       setSetupName("");
     } catch {
-      setSetupNote("That setup was not saved. Sign in again and try once more.");
+      setSetupNote("That setup was not saved. Try once more in a moment.");
     } finally {
       setSavingSetup(false);
     }
@@ -956,7 +967,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     </button>
                     <p className="save-setup__note" data-setup-gate={plan.setups > 0 ? "plan" : "plus"}>
                       {plan.setups > 0
-                        ? `Saved setups are listed on your account page; your plan keeps ${plan.setups}.`
+                        ? `Saved setups are listed here; your plan keeps ${plan.setups}.`
                         : `Saved setups come with ${savedSetupPlans}.`}
                     </p>
                   </div>
@@ -1003,6 +1014,18 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                 </div>
               </div>
             ) : null}
+
+            <p className="tool__plan-line" data-tool-plan-line>
+              Free covers the basics: a full song in WAV or MP3, no account, made in your browser.{" "}
+              <Link
+                prefetch={false}
+                href="/pricing/"
+                onClick={() => track("upgrade_click", { gate: "plan_note" })}
+              >
+                The plans unlock more
+              </Link>
+              .
+            </p>
 
             {upgradeNote ? (
               <div className="plan-note" role="status" data-tool-plan-note data-tool-upgrade-prompt={upgradeGate ?? undefined}>
@@ -1081,7 +1104,28 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                   </span>
                 </div>
 
+                {resultStale ? (
+                  <p className="result-panel__stale" role="status" data-tool-stale>
+                    Settings changed — press {startLabel} to make the {rate.toFixed(2)}× version.
+                    Downloads and the share link wait until the new song is made.
+                  </p>
+                ) : null}
+
                 <div className="player">
+                  <div className="wave" aria-hidden="true" data-tool-wave>
+                    {result.peaks.map((peak, index) => (
+                      <span
+                        key={index}
+                        className={
+                          total > 0 && index / result.peaks.length < current / total
+                            ? "is-played"
+                            : undefined
+                        }
+                        style={{ height: `${Math.max(4, Math.round(peak * 100))}%` }}
+                      />
+                    ))}
+                  </div>
+
                   <div className="player__row">
                     <button
                       type="button"
@@ -1141,16 +1185,35 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                   </div>
 
                   <div className="downloads">
-                    <button type="button" className="btn btn--secondary" data-tool-download="wav" onClick={downloadWav}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      data-tool-download="wav"
+                      onClick={downloadWav}
+                      disabled={resultStale}
+                    >
                       Download WAV
                     </button>
-                    <button type="button" className="btn btn--secondary" data-tool-download="mp3" onClick={() => void downloadMp3()} disabled={mp3Busy}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      data-tool-download="mp3"
+                      onClick={() => void downloadMp3()}
+                      disabled={mp3Busy || resultStale}
+                    >
                       {mp3Busy ? "Preparing MP3…" : "Download MP3"}
                     </button>
                   </div>
 
                   <div className="result-panel__foot">
-                    <button type="button" className="link-btn" data-tool-copy data-tool-share onClick={() => void copyLink()}>
+                    <button
+                      type="button"
+                      className="link-btn"
+                      data-tool-copy
+                      data-tool-share
+                      onClick={() => void copyLink()}
+                      disabled={resultStale}
+                    >
                       {copyState === "copied" ? "Link copied" : copyState === "failed" ? "Copy failed — link shown above" : "Copy link to this nightcore"}
                     </button>
                     <span className="result-panel__hint">The link keeps this speed and pitch.</span>

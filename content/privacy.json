@@ -44,7 +44,7 @@
       "items": [
         {
           "title": "Payment cookie",
-          "body": "Stripe may set a cookie on [checkout](/checkout/) to complete the payment."
+          "body": "Stripe may set a cookie at checkout to complete the payment."
         },
         {
           "title": "A charge to review",

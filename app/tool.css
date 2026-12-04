@@ -396,6 +396,30 @@
   color: var(--accent, var(--text));
 }
 
+/* ------------------------------------ what is free and what a plan adds, one line */
+
+.tool__plan-line {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.tool__plan-line a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.result-panel__stale {
+  margin: 0;
+  padding: 2px 0 2px 10px;
+  border-left: 3px solid var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
 /* ------------------------------------------------------------- batch list */
 
 .songs {
@@ -517,6 +541,27 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* the rendered song's own peak envelope, the playhead read off current/total */
+.wave {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 46px;
+  margin: 2px 0 10px;
+  pointer-events: none;
+}
+
+.wave > span {
+  flex: 1 1 0;
+  min-width: 1px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--muted) 42%, transparent);
+}
+
+.wave > span.is-played {
+  background: var(--accent, var(--text));
 }
 
 .player__time {
