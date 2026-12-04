@@ -645,6 +645,29 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     }
   }, [activeSong?.file.name, mp3Busy, result]);
 
+  // B3: a download never stays disabled on a stale result. Pressing one after the
+  // settings moved regenerates at the new settings first, then downloads that.
+  const pendingDownload = useRef<null | "wav" | "mp3">(null);
+  const downloadAfterRefresh = useCallback(
+    (kind: "wav" | "mp3") => () => {
+      if (resultStale) {
+        pendingDownload.current = kind;
+        void start();
+        return;
+      }
+      if (kind === "wav") downloadWav();
+      else void downloadMp3();
+    },
+    [downloadMp3, downloadWav, resultStale, start],
+  );
+  useEffect(() => {
+    const kind = pendingDownload.current;
+    if (!kind || !result || resultStale || busy) return;
+    pendingDownload.current = null;
+    if (kind === "wav") downloadWav();
+    else void downloadMp3();
+  }, [busy, downloadMp3, downloadWav, result, resultStale]);
+
   const copyLink = useCallback(async () => {
     const href = shareHref("/", { rate, semitones: effectiveSemitones, treble: trebleApplied });
     const url = `${window.location.origin}${href}`;
@@ -1186,8 +1209,8 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                       type="button"
                       className="btn btn--secondary"
                       data-tool-download="wav"
-                      onClick={downloadWav}
-                      disabled={busy || resultStale}
+                      onClick={downloadAfterRefresh("wav")}
+                      disabled={busy}
                       aria-describedby={resultStale ? "result-stale-note" : undefined}
                     >
                       Download WAV
@@ -1196,8 +1219,8 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                       type="button"
                       className="btn btn--secondary"
                       data-tool-download="mp3"
-                      onClick={() => void downloadMp3()}
-                      disabled={mp3Busy || resultStale}
+                      onClick={downloadAfterRefresh("mp3")}
+                      disabled={mp3Busy}
                       aria-describedby={resultStale ? "result-stale-note" : undefined}
                     >
                       {mp3Busy ? "Preparing MP3…" : "Download MP3"}

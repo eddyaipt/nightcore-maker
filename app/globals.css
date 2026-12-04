@@ -20,9 +20,9 @@
   --secondary: #f3d7c4;
   --focus: #f3d7c4;
 
-  --fs-display: 40px;
+  --fs-display: 48px;
   --fs-h2: 28px;
-  --fs-h3: 20px;
+  --fs-h3: 24px;
   --fs-body: 17px;
   --fs-small: 14px;
 
@@ -97,7 +97,7 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(30px, 4.2vw, var(--fs-display));
+  font-size: var(--fs-display);
 }
 h2 {
   font-size: clamp(24px, 3vw, var(--fs-h2));
@@ -919,7 +919,7 @@ textarea.field {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
   gap: var(--space-5);
   margin-top: var(--space-5);
   padding: 0;
@@ -2291,7 +2291,7 @@ figcaption {
 /* ------------------------------------------------------------ phone order */
 @media (max-width: 520px) {
   .hero h1 {
-    font-size: 1.85rem;
+    font-size: var(--fs-display);
   }
 
   .hero__lede {
@@ -2812,7 +2812,7 @@ figcaption a,
    --------------------------------------------------------------------------- */
 :root {
   --space-section: 64px;
-  --measure-reading: 68ch;
+  --measure-reading: 56ch;
 }
 
 /* Inner-page titles take the display step, clear of 17px body copy. */
@@ -2970,4 +2970,13 @@ li {
 
 .pricing__billing-note {
   max-width: var(--measure-reading);
+}
+
+
+/* Phone: the display headline stays a headline without swallowing the tool. */
+@media (max-width: 640px) {
+  h1,
+  .hero h1 {
+    font-size: 34px;
+  }
 }

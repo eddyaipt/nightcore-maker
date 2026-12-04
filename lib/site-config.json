@@ -1053,8 +1053,12 @@
           "href": "/terms/"
         },
         {
-          "label": "Refunds",
+          "label": "Refund policy",
           "href": "/refund/"
+        },
+        {
+          "label": "Refund questions",
+          "href": "/refunds/"
         }
       ]
     }
@@ -1068,6 +1072,7 @@
       "domain": "nightcoremaker.app"
     }
   },
+  "requiresBilling": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
