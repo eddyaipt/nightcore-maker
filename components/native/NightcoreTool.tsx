@@ -553,6 +553,16 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
   }, [activeId, songs]);
   const result = activeSong?.result ?? null;
 
+  /* A result keeps the settings it was rendered with. Changing speed, pitch or
+     the treble lift afterwards leaves it out of date: the player and both
+     downloads still hold the old version, so they say so and wait for a new
+     render instead of handing the visitor the song they no longer asked for. */
+  const resultStale =
+    Boolean(result) &&
+    (Math.abs((result?.rate ?? 0) - rate) > 0.0001 ||
+      (result?.semitones ?? 0) !== effectiveSemitones ||
+      Boolean(result?.treble) !== trebleApplied);
+
   const completed = useRef<unknown>(null);
   useEffect(() => {
     if (!result || completed.current === result) return;
@@ -1042,7 +1052,21 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     </span>
                     {entry.result ? (
                       <span className="song-row__acts">
-                        <button type="button" className="link-btn" data-song-download="wav" onClick={() => saveBlob(entry.result!.wav, `${baseName(entry.file.name)}-nightcore.wav`)}>
+                        <button
+                          type="button"
+                          className="link-btn"
+                          data-song-download="wav"
+                          onClick={() => {
+                            saveBlob(entry.result!.wav, `${baseName(entry.file.name)}-nightcore.wav`);
+                            track("export", {
+                              format: "wav",
+                              seconds: Math.round(entry.result!.seconds || 0),
+                              rate: entry.result!.rate,
+                              semitones: entry.result!.semitones,
+                              source: "song-list",
+                            });
+                          }}
+                        >
                           WAV
                         </button>
                         <button type="button" className="link-btn" data-song-open onClick={() => { setActiveId(entry.id); setMode("nightcore"); }}>
@@ -1080,6 +1104,23 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     {result.treble ? " · treble lifted" : ""}
                   </span>
                 </div>
+
+                {resultStale ? (
+                  <div className="result-stale" id="result-stale-note" data-tool-stale="true" role="status">
+                    <p className="result-stale__text">
+                      {`Your settings moved to ${rate.toFixed(2)}× after this nightcore was made: the player and both downloads still hold the ${result.rate.toFixed(2)}× version.`}
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn--primary"
+                      data-tool-stale-regenerate
+                      onClick={() => void start()}
+                      disabled={busy}
+                    >
+                      {busy ? "Making it again…" : `Make it again at ${rate.toFixed(2)}×`}
+                    </button>
+                  </div>
+                ) : null}
 
                 <div className="player">
                   <div className="player__row">
@@ -1141,10 +1182,24 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                   </div>
 
                   <div className="downloads">
-                    <button type="button" className="btn btn--secondary" data-tool-download="wav" onClick={downloadWav}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      data-tool-download="wav"
+                      onClick={downloadWav}
+                      disabled={busy}
+                      aria-describedby={resultStale ? "result-stale-note" : undefined}
+                    >
                       Download WAV
                     </button>
-                    <button type="button" className="btn btn--secondary" data-tool-download="mp3" onClick={() => void downloadMp3()} disabled={mp3Busy}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      data-tool-download="mp3"
+                      onClick={() => void downloadMp3()}
+                      disabled={mp3Busy}
+                      aria-describedby={resultStale ? "result-stale-note" : undefined}
+                    >
                       {mp3Busy ? "Preparing MP3…" : "Download MP3"}
                     </button>
                   </div>

@@ -8,6 +8,8 @@
  * payment granted, and the messages the contact form sends.
  */
 
+import { createCheckoutSession, verifyWaffoWebhook, waffoCredentials } from "./waffo.mjs";
+
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
@@ -246,6 +248,33 @@ function eventProps(value) {
   return out;
 }
 
+/** Events only the Worker itself may write: a browser cannot claim a sale. */
+const SERVER_EVENTS = new Set(["purchase", "refund"]);
+
+async function recordServerEvent(env, name, path, props, sid = "") {
+  if (!env.DB) return;
+  /* id "evs_" + 16 hex marks a fact the site's server saw, never a page. */
+  const id = "evs_" + randomHex(8);
+  const now = new Date().toISOString();
+  try {
+    await env.DB.prepare(
+      "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+    )
+      .bind(id, name, path, JSON.stringify(props), now, String(sid || "").slice(0, 40))
+      .run();
+  } catch {
+    try {
+      await env.DB.prepare(
+        "INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?, ?, ?, ?, ?)",
+      )
+        .bind(id, name, path, JSON.stringify(props), now)
+        .run();
+    } catch (error) {
+      console.error("server event insert failed", name, error);
+    }
+  }
+}
+
 async function handleEvents(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   let body = {};
@@ -256,6 +285,7 @@ async function handleEvents(request, env) {
   }
   const name = typeof body?.name === "string" ? body.name : "";
   if (!EVENT_NAME.test(name)) return json({ error: "invalid_name" }, 400);
+  if (SERVER_EVENTS.has(name)) return json({ error: "server_event" }, 400);
   if (!env.DB) return json({ error: "db_unavailable" }, 503);
 
   const path = String(body?.path || "/").slice(0, 200) || "/";
@@ -283,15 +313,27 @@ async function handleEvents(request, env) {
     // A rate table that is missing must not lose the event.
   }
 
+  // The tab's own random visit id: it joins this event to the rest of the same
+  // visit (a page view, a download, a checkout) and names no one.
+  const sid = String(body?.sid || "").slice(0, 40);
   const id = "evt_" + randomHex(8);
   try {
     await env.DB.prepare(
-      "INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?, ?, ?, ?, ?)",
+      "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
     )
-      .bind(id, name, path, JSON.stringify(props), now)
+      .bind(id, name, path, JSON.stringify(props), now, sid)
       .run();
   } catch (error) {
-    console.error("event insert failed", error);
+    // A database migrated before the visit id must still keep the event.
+    try {
+      await env.DB.prepare(
+        "INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?, ?, ?, ?, ?)",
+      )
+        .bind(id, name, path, JSON.stringify(props), now)
+        .run();
+    } catch (fallbackError) {
+      console.error("event insert failed", fallbackError ?? error);
+    }
   }
 
   // Rows older than 90 days go as the door is used: no cron, no scheduler.
@@ -379,7 +421,8 @@ function googleConfigured(env) {
 }
 
 function paymentsConfigured(env) {
-  return Boolean(env.PAYMENT_PROVIDER && (env.PAYMENT_SECRET_KEY || env.PAYMENT_API_KEY));
+  /* Waffo, the owner's payment platform: a merchant pair is bound. */
+  return Boolean(waffoCredentials(env));
 }
 
 async function currentSession(request, env) {
@@ -418,18 +461,11 @@ async function planFor(env, accountId) {
 
 async function handleGoogleStart(request, env) {
   if (!googleConfigured(env)) {
-    if (wantsHtml(request)) {
-      return humanPage(
-        "Sign-in opens with the paid plans",
-        "Nightcore Maker launches free first: the tool on the home page needs no account, and no sign-in client is connected yet. Everything the free lane promises works without one, and accounts open here once sign-in is switched on.",
-        [
-          ["Make a nightcore", "/"],
-          ["See the plans", "/pricing/"],
-        ],
-        200,
-      );
-    }
-    return json({ error: "sign_in_not_configured" }, 503);
+    /* Not ready: a script gets a machine answer that agrees with
+       /api/auth/config, and a visitor is sent to a page of the site that
+       says the same thing rather than a raw error. */
+    if (wantsHtml(request)) return redirect(`${siteOrigin(request)}/?state=signin_unavailable`, 302);
+    return json({ error: "google_auth_not_configured" }, 409);
   }
   const state = randomHex(16);
   const redirectUri = `${siteOrigin(request)}/api/auth/google/callback`;
@@ -499,6 +535,18 @@ async function handleGoogleCallback(request, env) {
       .bind(id, email, String(profile?.name || ""), now)
       .run();
     account = { id, email, name: String(profile?.name || "") };
+  }
+
+  /* A guest who bought first and signed in after keeps the plan. */
+  try {
+    const previous = await currentSession(request, env);
+    if (previous && previous.account_id && previous.account_id !== account.id) {
+      await env.DB.prepare("UPDATE subscriptions SET account_id = ? WHERE account_id = ?")
+        .bind(account.id, previous.account_id)
+        .run();
+    }
+  } catch {
+    /* nothing was bought on that account */
   }
 
   const token = randomHex(24);
@@ -691,17 +739,86 @@ async function stripeCreate(env, plan, session, request) {
   return data?.url || null;
 }
 
+/* What is on sale: Plus only, monthly and yearly, in the owner's Waffo store.
+   Studio stays listed as a plan and opens when the owner says so. */
+const PRODUCT_BY_PLAN = {
+  plus: "PROD_47qfaYREPcyzsJ4svZmdxA",
+  "plus-annual": "PROD_4O0nX0QtsUBEVCU6waudbR",
+};
+
+const PLAN_BY_PRODUCT = {
+  PROD_47qfaYREPcyzsJ4svZmdxA: "plus",
+  PROD_4O0nX0QtsUBEVCU6waudbR: "plus-annual",
+};
+
+/**
+ * A buyer with no account yet: checkout makes one, so paying never waits on a
+ * sign-in screen. It holds no email and no name, and a later Google sign-in in
+ * the same browser carries its subscription over to that account.
+ */
+async function guestAccount(env) {
+  if (!env.DB) return null;
+  try {
+    const now = new Date().toISOString();
+    const accountId = "acc_" + randomHex(8);
+    const email = "guest_" + randomHex(8) + "@guest.nightcoremaker.app";
+    await env.DB.prepare("INSERT INTO accounts (id, email, name, created_at) VALUES (?, ?, ?, ?)")
+      .bind(accountId, email, "", now)
+      .run();
+    const token = randomHex(24);
+    await env.DB.prepare(
+      "INSERT INTO sessions (token, account_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+    )
+      .bind(token, accountId, now, isoIn(SESSION_DAYS * 86400_000))
+      .run();
+    return { accountId, token };
+  } catch (error) {
+    console.error("guest account failed", error);
+    return null;
+  }
+}
+
 async function handleCheckout(request, env) {
   const url = new URL(request.url);
   const plan = String(url.searchParams.get("plan") || "");
+  const sid = String(url.searchParams.get("sid") || "").slice(0, 40);
   if (!planById(plan) || plan === "free") return redirect("/pricing/?state=unknown_plan");
+  if (!PRODUCT_BY_PLAN[plan]) return redirect("/pricing/?state=not_open");
   if (!paymentsConfigured(env)) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
-  const session = await currentSession(request, env);
-  if (!session) return redirect("/?next=checkout&plan=" + encodeURIComponent(plan));
-  if (env.PAYMENT_PROVIDER !== "stripe") return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
-  const checkoutUrl = await stripeCreate(env, plan, session, request);
-  if (!checkoutUrl) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
-  return redirect(checkoutUrl, 303);
+  let session = await currentSession(request, env);
+  let issuedCookie = "";
+  if (!session) {
+    /* Buying never sends the visitor through a sign-in screen: a guest account
+       is made here, and its cookie returns with them from the payment. */
+    const guest = await guestAccount(env);
+    if (!guest) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
+    session = { account_id: guest.accountId, email: "" };
+    issuedCookie = sessionCookie(guest.token, SESSION_DAYS * 86400);
+  }
+  const accountId = String(session.account_id || session.accountId || "");
+  if (!accountId) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
+  const credentials = waffoCredentials(env);
+  const origin = url.origin;
+  const externalId = plan + "|" + accountId + "|" + randomHex(4);
+  try {
+    const created = await createCheckoutSession(credentials, {
+      productId: PRODUCT_BY_PLAN[plan],
+      externalId,
+      successUrl: origin + "/api/pay/return?plan=" + encodeURIComponent(plan) + "&state=success",
+      cancelUrl: origin + "/checkout/?plan=" + encodeURIComponent(plan) + "&state=cancelled",
+      buyerEmail: session.email || undefined,
+    });
+    if (!created || !created.checkoutUrl) throw new Error("no checkout url");
+    await recordServerEvent(env, "checkout_started", "/api/pay/checkout", { plan, mode: credentials.environment }, sid);
+    return redirect(created.checkoutUrl, 303, issuedCookie ? { "set-cookie": issuedCookie } : undefined);
+  } catch (error) {
+    console.error("checkout failed", error);
+    return redirect(
+      "/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable",
+      302,
+      issuedCookie ? { "set-cookie": issuedCookie } : undefined,
+    );
+  }
 }
 
 async function handleReturn(request, env) {
@@ -759,20 +876,14 @@ async function handleWebhook(request, env) {
   if (!env.DB) return json({ error: "db_unavailable" }, 503);
   if (!paymentsConfigured(env)) return json({ error: "payments_not_connected" }, 503);
   const raw = await request.text();
-  const signatureHeader = request.headers.get("stripe-signature") || "";
-  const secret = env.PAYMENT_WEBHOOK_SECRET;
-  if (env.PAYMENT_PROVIDER === "stripe" && secret) {
-    let timestamp = "";
-    let provided = "";
-    for (const part of signatureHeader.split(",")) {
-      const [key, value] = part.split("=");
-      if (key === "t") timestamp = value;
-      if (key === "v1") provided = value;
-    }
-    if (!timestamp || !provided) return json({ error: "invalid_signature" }, 400);
-    const expected = await hmacHex(secret, `${timestamp}.${raw}`);
-    if (!timingSafeEqual(expected, provided)) return json({ error: "invalid_signature" }, 400);
-  }
+  const signature =
+    request.headers.get("x-waffo-signature") ||
+    request.headers.get("x-signature") ||
+    request.headers.get("waffo-signature") ||
+    "";
+  /* Waffo signs every delivery with its own key; a bad one unlocks nothing. */
+  const verified = await verifyWaffoWebhook(raw, signature, env);
+  if (!verified) return json({ error: "invalid_signature" }, 400);
 
   let event = {};
   try {
@@ -781,42 +892,61 @@ async function handleWebhook(request, env) {
     return json({ error: "invalid_json" }, 400);
   }
 
-  const object = event?.data?.object || {};
-  const type = String(event?.type || "");
+  const data = event?.data?.order || event?.data?.object || event?.data || event?.order || {};
+  const type = String(event?.type || event?.eventType || event?.event || "").toLowerCase();
+  const status = String(data?.status || data?.orderStatus || data?.paymentStatus || "").toLowerCase();
+  const externalId = String(data?.orderMerchantExternalId || data?.merchantExternalId || "");
+  const parts = externalId.split("|");
+  const accountId = String(parts[1] || data?.metadata?.account_id || "");
+  const planFromExternal = String(parts[0] || "");
+  const productId = String(data?.productId || data?.product?.id || "");
+  const plan = planById(planFromExternal) && planFromExternal !== "free" ? planFromExternal : PLAN_BY_PRODUCT[productId] || "";
+  const cancelled = /refund|cancel|expire|fail|chargeback/.test(type) ||
+    ["refunded", "canceled", "cancelled", "expired", "failed", "refund"].includes(status);
+  const paid = /paid|succeed|complete|active|renew|payment/.test(type) ||
+    ["paid", "completed", "succeeded", "active", "success"].includes(status);
+  const amount = Number(data?.amountUsd ?? data?.amount_usd ?? data?.amount ?? data?.totalAmount ?? 0) || 0;
   const now = new Date().toISOString();
-  const tierId = String(object?.metadata?.tier_id || object?.subscription_details?.metadata?.tier_id || "");
+  const ref = String(data?.subscriptionId || data?.orderId || data?.id || "");
 
   try {
-    if (type === "checkout.session.completed" || type === "invoice.paid") {
-      const accountId = String(object?.client_reference_id || object?.metadata?.account_id || "");
-      const plan = planById(tierId);
-      if (accountId && plan) {
-        const periodEnd = object?.current_period_end
-          ? new Date(Number(object.current_period_end) * 1000).toISOString()
-          : null;
-        const id = "sub_" + randomHex(8);
+    if (paid && !cancelled && plan && accountId) {
+      const existing = await env.DB.prepare(
+        "SELECT id FROM subscriptions WHERE account_id = ? AND status = 'active'",
+      )
+        .bind(accountId)
+        .first();
+      if (existing) {
         await env.DB.prepare(
-          "INSERT INTO subscriptions (id, account_id, tier_id, provider, provider_ref, status, period_end, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?)",
+          "UPDATE subscriptions SET tier_id = ?, provider_ref = ?, updated_at = ? WHERE id = ?",
         )
-          .bind(id, accountId, plan.id, env.PAYMENT_PROVIDER, String(object?.id || ""), periodEnd, now, now)
+          .bind(plan, ref, now, existing.id)
+          .run();
+      } else {
+        await env.DB.prepare(
+          "INSERT INTO subscriptions (id, account_id, tier_id, provider, provider_ref, status, period_end, created_at, updated_at) VALUES (?, ?, ?, 'waffo', ?, 'active', NULL, ?, ?)",
+        )
+          .bind("sub_" + randomHex(8), accountId, plan, ref, now, now)
           .run();
       }
-    } else if (type === "customer.subscription.deleted" || type === "charge.refunded") {
-      const ref = String(object?.subscription || object?.id || "");
-      const accountId = String(object?.metadata?.account_id || object?.client_reference_id || "");
+      const mode = waffoCredentials(env)?.environment || "test";
+      await recordServerEvent(env, "checkout_completed", "/api/pay/webhook", { plan, mode });
+      await recordServerEvent(env, "purchase", "/api/pay/webhook", { plan, amount_usd: amount, mode });
+    } else if (cancelled && (accountId || ref)) {
       if (accountId) {
         await env.DB.prepare(
           "UPDATE subscriptions SET status = 'canceled', updated_at = ? WHERE account_id = ? AND status = 'active'",
         )
           .bind(now, accountId)
           .run();
-      } else if (ref) {
+      } else {
         await env.DB.prepare(
           "UPDATE subscriptions SET status = 'canceled', updated_at = ? WHERE provider_ref = ? AND status = 'active'",
         )
           .bind(now, ref)
           .run();
       }
+      await recordServerEvent(env, "refund", "/api/pay/webhook", { plan, amount_usd: amount });
     }
   } catch (error) {
     console.error("webhook store failed", error);
@@ -836,6 +966,7 @@ export async function handleApi(request, env) {
   try {
     if (path === "/api/_site/events") return await handleEvents(request, env);
     if (path === "/api/_site/contact") return await handleContact(request, env);
+    if (path === "/api/auth/config") return json({ sign_in_ready: googleConfigured(env) });
     if (path === "/api/auth/status") {
       return json({ google: googleConfigured(env), payments: paymentsConfigured(env) });
     }

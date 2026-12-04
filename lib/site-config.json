@@ -971,8 +971,8 @@
       "contact-note",
       "nightcore-maker"
     ],
-    "authE2E": false,
-    "billingE2E": false,
+    "authE2E": true,
+    "billingE2E": true,
     "backendMode": "WORKER_REQUIRED"
   },
   "fontLinks": [
@@ -1031,14 +1031,6 @@
     }
   ],
   "footerNote": "Nightcore Maker is an independent site run by its owner. It is not affiliated with YouTube, any record label, or the tools named for comparison.",
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in",
-      "payment_platform"
-    ]
-  },
   "analyticsTags": {
     "clarity": "zlje6oazo4",
     "cloudflare": "84fa95b7562042a6b7356aec7e068fd3",
@@ -1046,5 +1038,13 @@
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "nightcoremaker.app"
     }
+  },
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in",
+      "payment_platform"
+    ]
   }
 }

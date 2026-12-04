@@ -30,6 +30,7 @@ const EVENT_NAME = /^[a-z][a-z0-9_]{1,39}$/;
 const ENTRANCE_KEY = "shipsite:entrance";
 const LANDING_KEY = "shipsite:landing";
 const SEEN_KEY = "shipsite:first-seen";
+const SID_KEY = "shipsite:sid";
 
 function storage(area: "local" | "session"): Storage | null {
   try {
@@ -74,6 +75,33 @@ export function isReturning(): boolean {
   }
 }
 
+/**
+ * The visit's id: one per tab, made on its first event and kept in session
+ * storage, so every event of a visit (its page view, the song it rendered, the
+ * file it exported, the checkout it opened) can be read back as one record.
+ * It says nothing about who the visitor is.
+ */
+function visitId(): string {
+  const session = storage("session");
+  try {
+    const kept = session?.getItem(SID_KEY);
+    if (kept) return kept;
+    const bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    const id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    session?.setItem(SID_KEY, id);
+    return id;
+  } catch {
+    return "";
+  }
+}
+
+/** The visit's id, for the links that carry the funnel into the Worker. */
+export function currentVisitId(): string {
+  if (typeof window === "undefined") return "";
+  return visitId();
+}
+
 export function track(name: string, props: EventProps = {}): void {
   if (typeof window === "undefined" || !EVENT_NAME.test(name)) return;
   const path = window.location.pathname || "/";
@@ -95,7 +123,7 @@ export function track(name: string, props: EventProps = {}): void {
   } catch {
     /* no tag loaded */
   }
-  const body = JSON.stringify({ name, path, props });
+  const body = JSON.stringify({ name, path, props, sid: visitId() });
   try {
     if (typeof navigator.sendBeacon === "function") {
       const beacon = new Blob([body], { type: "application/json" });
@@ -142,6 +170,12 @@ function reportCheckout(
 ): void {
   if (!tier) return;
   track(name, { tier, interval });
+}
+
+/** A buy action was pressed: the moment the paid offer was taken up. */
+export function ctaClicked(tier: string, interval: CheckoutInterval, where: string): void {
+  if (!tier) return;
+  track("cta_click", { tier, interval, where });
 }
 
 /** The page view every page reports; `entrance` marks the tab's first one. */

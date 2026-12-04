@@ -2,7 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
-import { checkoutCompleted, checkoutStarted, type CheckoutInterval } from "@/lib/events";
+import {
+  checkoutCompleted,
+  checkoutStarted,
+  ctaClicked,
+  currentVisitId,
+  type CheckoutInterval,
+} from "@/lib/events";
 import { salesOpen } from "@/lib/launch-state";
 import { TIERS, type Tier } from "@/lib/plans";
 import type { UiStrings } from "@/lib/ui-strings";
@@ -37,11 +43,16 @@ export function BuyCta({
     );
   }
 
+  const where = `pricing:${planIdFor(tier, interval)}`;
   return (
     <a
       className="btn btn--block plan__cta"
-      href={`/api/pay/checkout?plan=${encodeURIComponent(planIdFor(tier, interval))}`}
-      onClick={() => checkoutStarted(tier.id, interval)}
+      href={`/api/pay/checkout?plan=${encodeURIComponent(planIdFor(tier, interval))}&sid=${encodeURIComponent(currentVisitId())}`}
+      data-pay-cta={tier.id}
+      onClick={() => {
+        ctaClicked(tier.id, interval, where);
+        checkoutStarted(tier.id, interval);
+      }}
     >
       {ui.checkoutCta}
     </a>
