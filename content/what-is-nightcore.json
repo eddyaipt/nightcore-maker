@@ -1,0 +1,73 @@
+{
+  "title": "What Is Nightcore? Meaning and How to Make One",
+  "description": "Nightcore is a song sped up with its pitch raised at the same time. Learn what the term means, how it differs from a sped-up version, and how to make one.",
+  "h1": "What Is Nightcore, and How Do You Make One?",
+  "heroText": "A nightcore is an existing song played faster while its pitch is raised by the same amount, so it sounds higher and brighter, not merely faster. That pairing is the whole definition.",
+  "ctas": [
+    {
+      "label": "Open the tool",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-it-sounds",
+      "title": "How it sounds in practice",
+      "body": "The vocal sits higher, the tempo is quicker, and the whole track gets the bright, energetic feel people mean by nightcore music. Online, the label is used loosely for any fast, high version of a song."
+    },
+    {
+      "id": "where-the-line-sits",
+      "title": "Where the line sits",
+      "body": "A sped-up version only changes speed and keeps the pitch. A remix rearranges the song. A nightcore is neither: the faster playback and the pitch lift move together, which is why it sounds bright rather than just quick."
+    },
+    {
+      "id": "why-it-is-argued-about",
+      "title": "Why it is argued about",
+      "body": "A nightcore is someone else's recording changed, so credit to the original artist and permission to republish are the recurring questions. The site's own rule for what you may upload is on [terms](/terms/). Use only audio you have the right to remake."
+    },
+    {
+      "id": "how-one-is-made",
+      "title": "How one is made",
+      "body": "Pitch is measured in semitones, which is why the same trick can be tuned instead of guessed. A semitone is the distance between one note and the next: raise the pitch by one semitone and the whole track sounds a little higher; a few semitones make the lift obvious. Speed sets the pace, and the semitone setting sets how far the notes rise."
+    },
+    {
+      "id": "three-steps",
+      "title": "Three steps with this tool",
+      "body": "The first pass on one song is meant to be finished on the first screen.",
+      "items": [
+        {
+          "title": "Choose your file",
+          "body": "Pick an mp3 or wav you already have."
+        },
+        {
+          "title": "Set the speed",
+          "body": "Raise the speed; the pitch follows. Adjust the semitone amount separately if you want the lift different from the speed."
+        },
+        {
+          "title": "Preview and export",
+          "body": "Listen before you keep it, then export the full song. The file stays in the browser: no upload, no sign-up, no watermark."
+        }
+      ]
+    },
+    {
+      "id": "where-the-free-tier-stops",
+      "title": "Where the free tier stops",
+      "body": "The free tier covers one song up to the site's file-length limit. Longer files, extra effects, remembered ratios and batch work sit in the paid plans. The plan details are on [pricing](/pricing/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What speed and pitch do people usually use?",
+      "answer": "Settings vary by song and by listener; there is no one standard. Start from the default the tool opens with and adjust speed and pitch by ear."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes, for one song. The section above and [pricing](/pricing/) carry the boundary and the paid extras."
+    },
+    {
+      "question": "Does it work on a phone?",
+      "answer": "It is a web page, not a native app. If your phone can open and process the audio file, it works there."
+    }
+  ]
+}

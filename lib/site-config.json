@@ -133,7 +133,7 @@
       "path": "/refund/",
       "contentKey": "refund",
       "title": "Nightcore Maker refunds",
-      "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
+      "description": "Cancel a Nightcore Maker plan. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
       "index": false,
       "canonical": "/refund/",
       "navLabel": "Refunds",
@@ -186,72 +186,6 @@
       "lastModified": "2026-11-29"
     },
     {
-      "path": "/account/",
-      "contentKey": "account",
-      "title": "Nightcore Maker account",
-      "description": "See your Nightcore Maker plan, songs left this month, and saved setups. Switch plans or end renewal from the account page.",
-      "index": false,
-      "canonical": "/account/",
-      "navLabel": "Account",
-      "role": "feature",
-      "routeArchetype": "account",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/account/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "1e43186763977343c4f94154b0fd88917fa82cff8c77bcfaa4d7ab3389557806",
-      "requiredStates": [
-        "unauthenticated_redirect",
-        "loading",
-        "ready",
-        "error",
-        "session_expired"
-      ],
-      "requiredActions": [
-        "load_session_identity",
-        "navigate_account_sections",
-        "logout"
-      ],
-      "copyContractRef": "copy:70ae6e42385f1f16e2a3403f2713c623f4c17491579cf8553225b1bb8c88c1a4",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-11-29"
-    },
-    {
-      "path": "/login/",
-      "contentKey": "login",
-      "title": "Nightcore Maker log in",
-      "description": "Nightcore Maker log in: sign-in and accounts are not connected yet. The nightcore maker on the home page is free and needs no account.",
-      "index": false,
-      "canonical": "/login/",
-      "navLabel": "Log in",
-      "role": "feature",
-      "routeArchetype": "auth",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/login/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "3bb7929e5cd40e110fd07c53514f6c2abed7ced5e4f5a910917781b9e2ed4e59",
-      "requiredStates": [
-        "signed_out",
-        "provider_loading",
-        "authentication_error"
-      ],
-      "requiredActions": [
-        "start_sign_in",
-        "complete_or_cancel_provider",
-        "consume_callback_once",
-        "verify_session",
-        "logout"
-      ],
-      "copyContractRef": "copy:a901745b5439360b4e3f5eeef6355d6c7e98738d30f35dc3d4afc272da9fb7ab",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-11-29"
-    },
-    {
       "path": "/checkout/",
       "contentKey": "checkout",
       "title": "Nightcore Maker checkout",
@@ -289,6 +223,17 @@
       "navLabel": "Alternatives",
       "lastModified": "2026-11-29",
       "canonical": "/nightcore-maker-alternatives/"
+    },
+    {
+      "path": "/what-is-nightcore/",
+      "contentKey": "what-is-nightcore",
+      "role": "guide",
+      "title": "What Is Nightcore? Meaning and How to Make One",
+      "description": "Nightcore is a song sped up with its pitch raised at the same time. Learn what the term means, how it differs from a sped-up version, and how to make one.",
+      "index": true,
+      "navLabel": "What is nightcore",
+      "lastModified": "2026-12-04",
+      "canonical": "/what-is-nightcore/"
     }
   ],
   "nav": [
@@ -301,25 +246,15 @@
       "href": "/nightcore-maker-alternatives/"
     },
     {
-      "label": "Account",
-      "href": "/account/"
+      "label": "What is nightcore",
+      "href": "/what-is-nightcore/"
     },
     {
       "label": "Contact",
       "href": "/contact/"
     }
   ],
-  "navGroups": [
-    {
-      "label": "Account",
-      "items": [
-        {
-          "label": "Account",
-          "href": "/account/"
-        }
-      ]
-    }
-  ],
+  "navGroups": [],
   "navMore": [],
   "design": {
     "background": "#0c1220",
@@ -601,50 +536,6 @@
           {
             "type": "prose",
             "source": "a-reply"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/account/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "statusStrip",
-            "source": "what-you-see",
-            "emphasis": "lead"
-          },
-          {
-            "type": "cards",
-            "source": "what-you-can-change"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/login/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "cards",
-            "source": "what-sign-in-keeps",
-            "emphasis": "lead"
-          },
-          {
-            "type": "actions",
-            "source": "without-an-account"
           },
           {
             "type": "footer"
@@ -1105,16 +996,16 @@
         {
           "label": "Alternatives",
           "href": "/nightcore-maker-alternatives/"
+        },
+        {
+          "label": "What is nightcore",
+          "href": "/what-is-nightcore/"
         }
       ]
     },
     {
       "title": "Support",
       "links": [
-        {
-          "label": "Your account",
-          "href": "/account/"
-        },
         {
           "label": "Contact us",
           "href": "/contact/"
