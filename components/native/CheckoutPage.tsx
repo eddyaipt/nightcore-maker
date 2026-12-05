@@ -16,6 +16,28 @@ const copy = checkout as unknown as CheckoutCopy;
 
 const checkoutSections =
   (checkout as unknown as { sections?: Section[] }).sections ?? [];
+const checkoutFaq =
+  (checkout as unknown as { faq?: { question: string; answer: string }[] })
+    .faq ?? [];
+
+function FaqAnswer({ text }: { text: string }) {
+  const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g);
+  return (
+    <p className="faq__answer">
+      {parts.map((part, i) => {
+        const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+        if (m) {
+          return (
+            <a key={i} href={m[2]}>
+              {m[1]}
+            </a>
+          );
+        }
+        return <span key={i}>{part}</span>;
+      })}
+    </p>
+  );
+}
 
 export function CheckoutPage() {
   const ui = uiStringsFor("en");
@@ -30,6 +52,19 @@ export function CheckoutPage() {
           <div className="page-body">
             <PageSections sections={checkoutSections} />
           </div>
+          {checkoutFaq.length ? (
+            <section className="section" id="checkout-questions">
+              <h2 className="section__title">Questions people ask</h2>
+              <div className="faq">
+                {checkoutFaq.map((entry) => (
+                  <details className="faq__item" key={entry.question}>
+                    <summary className="faq__summary">{entry.question}</summary>
+                    <FaqAnswer text={entry.answer} />
+                  </details>
+                ))}
+              </div>
+            </section>
+          ) : null}
           <div className="checkout">
             {salesOpen ? (
               TIERS.map((tier) => (
