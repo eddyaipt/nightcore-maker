@@ -16,12 +16,11 @@ import { normalizeRoutePath } from "./site-config";
 import { contentFromRoute, sanitizePageContent, type PageContent } from "./content";
 
 export async function loadPageContent(key: string, route?: Route): Promise<PageContent> {
-  // "/refund/" and "/refunds/" are two live routes over one document: the
-  // "refunds" key aliases the same refund.json so there is a single source
-  // of truth to maintain (each route is self-canonical, no redirect hop).
-  const aliases: Record<string, string> = { refunds: "refund" };
+  // "/refund/" and "/refunds/" are two live routes over the same document:
+  // content/refunds.json carries the identical copy of content/refund.json
+  // (each route is self-canonical, no redirect hop).
   const candidates = [
-    aliases[key] ?? key,
+    key,
     normalizeRoutePath(route?.path ?? "/").slice(1) || "home",
   ];
   for (const candidate of candidates) {
