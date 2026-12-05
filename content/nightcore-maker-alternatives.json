@@ -73,87 +73,12 @@
     {
       "id": "where-others-win",
       "title": "When another tool fits better",
-      "body": "A reason to leave is a control this page cannot give you. Two names in the set earn a real one, and two gaps are about the output itself.",
-      "table": {
-        "caption": "Reasons to leave, and what to confirm on the other page",
-        "columns": [
-          "If you need",
-          "Where to start",
-          "What to confirm on that page"
-        ],
-        "rows": [
-          {
-            "cells": [
-              "The new file's length on screen, and an A/B flip between original and result",
-              "Audio Lab",
-              "That both controls are on its first screen; a single preview is not the same thing"
-            ]
-          },
-          {
-            "cells": [
-              "A named preset as the way in",
-              "SnipSound",
-              "Whether the preset sets pitch too, or only speed"
-            ]
-          },
-          {
-            "cells": [
-              "A video file, not audio",
-              "Another listed tool",
-              "That it really exports video; this writeup does not assume every name in the set does"
-            ]
-          },
-          {
-            "cells": [
-              "A long chain of effects",
-              "A listed tool that offers that range",
-              "The range on its page, not the range its name suggests"
-            ]
-          },
-          {
-            "cells": [
-              "Reverse nightcore, un-nightcore, vocal separation, cover art, or fetching audio from a video platform",
-              "A different kind of product",
-              "Nothing on this comparison: these jobs are not a hidden mode here, and not a how-to we will add"
-            ]
-          }
-        ]
-      }
+      "body": "Audio Lab is the better fit when you need the length of the new file on screen and an A/B flip between the original and the result. Those checks are listed above, and they are a real reason to leave. A single preview is not the same control. If hearing both versions back to back is how you decide, start on Audio Lab.\n\nSnipSound is the better fit when you want presets as the way in. Setting speed and then moving pitch yourself is a different habit. If a named preset is what you came for, SnipSound matches that job better than this site.\n\nVideo export is another clean reason to leave. This site gives you audio. It does not make a video. If the file you have to post is a video, another listed tool is the better fit. Confirm the export on that tool's own page. This writeup does not pretend every name in the set exports video.\n\nA larger effect set is the same kind of gap. This site is not a wide effects desk. When the job is a long chain of effects this site does not have, pick a listed tool that actually offers that range, and check the page rather than assuming the range from the name.\n\nThis page will not offer reverse nightcore, un-nightcore, vocal separation, cover art, or fetching audio from a video platform. Those jobs are not a hidden mode here, and they are not a how-to we will add to send you somewhere else. If that is the work, you need a different kind of product than any pitch this comparison makes."
     },
     {
       "id": "what-you-can-check",
       "title": "A checklist you can run",
-      "body": "Read this as a checklist, not as a second copy of the notes above. Seven points decide a browser nightcore tool for someone who already holds the song.",
-      "items": [
-        {
-          "title": "Speed and pitch move together",
-          "body": "The track gets faster, and the notes sit higher. If a page only speeds the file and leaves the pitch where it was, it is not doing the same job, even if the button says nightcore."
-        },
-        {
-          "title": "Semitone split from speed",
-          "body": "On this site, semitone adjusts apart from the tempo: keep the faster feel and still set how far the pitch rises. Confirm that split on the first screen if pitch and speed must not be locked."
-        },
-        {
-          "title": "Preview before download",
-          "body": "A live preview and an A/B preview are different controls; the differences sit in the notes above. What you are checking is whether you can listen before you keep a file."
-        },
-        {
-          "title": "Full-song download",
-          "body": "The file you take is the whole track. An app cap is not a web cap: read the browser page rather than treating a phone app's export limit as a limit of a page with a similar name."
-        },
-        {
-          "title": "File stays on the device",
-          "body": "The render happens in the browser, on the machine you are using. You are checking that the song is not required to leave that device."
-        },
-        {
-          "title": "No watermark, no signup for the first song",
-          "body": "The download is not stamped with a voice or a tone the tool added, and the first finished pass does not sit behind an account. The opening of this page states how this site handles both."
-        },
-        {
-          "title": "The two unreviewed names",
-          "body": "Nightcore.app and Nightcored.co stay in the set so you can run this same checklist on them yourself. Absence of a copied note is not a verdict that they fail a point; it means the teardown did not state it."
-        }
-      ]
+      "body": "Read this as a checklist, not as a second copy of the notes above. Seven points decide a browser nightcore tool for someone who already holds the song.\n\nSpeed and pitch move together in the basic nightcore listen. The track gets faster, and the notes sit higher. That pairing is the core result to hear. If a page only speeds the file and leaves the pitch where it was, it is not doing the same job, even if the button says nightcore.\n\nSemitone is the point that can split from speed. On this site, semitone can be adjusted apart from the tempo. You can keep the faster feel and still set how far the pitch rises. Confirm that split on the first screen if pitch and speed must not be locked. Do not assume another page has the same split unless it shows the control. A displayed semitone shift is already noted for Audio Lab above; that note is not repeated as a new claim here.\n\nPreview means you hear the result before you keep a file. A live preview and an A/B preview are different controls, and those differences sit in the notes above. What you are checking is whether you can listen before download.\n\nFull-song download means the file you take is the whole track. Do not treat a short export from a phone app as the limit of a browser page that shares a similar name. Read the browser page. An app cap is not a web cap, and this comparison will not write an app-only limit as if it belonged to a site in the list.\n\nFile staying on the device means the render happens in the browser, on the machine you are using. You are checking that the song is not required to leave that device for the result to come back.\n\nNo watermark means the audio you download is not stamped with a voice or a tone the tool added. No account for the first song means the first finished pass does not sit behind signup. The opening of this page already states how this site handles those two checks. Use the opening for this site, and use each listed page for the others.\n\nNightcore.app and Nightcored.co stay in the set so you can run this same checklist yourself. Absence of a copied note is not a verdict that they fail a point. It means the teardown text used for this page did not state that point, so this page will not invent it."
     },
     {
       "id": "how-to-choose",
