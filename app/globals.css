@@ -1044,6 +1044,17 @@ textarea.field {
   overflow-x: auto;
 }
 
+/* The nightcore's own waveform, drawn from the rendered result. */
+.waveform {
+  width: 100%;
+  height: 48px;
+  margin-top: var(--space-3);
+  --wave-quiet: #d4cfc6;
+  --wave-loud: var(--accent);
+  display: block;
+}
+
+
 .compare {
   width: 100%;
   border-collapse: collapse;
@@ -1070,6 +1081,14 @@ textarea.field {
 
 .compare tbody td:first-child {
   font-weight: 600;
+}
+
+/* Row and column labels keep their words on one line: a 3-column table at
+   phone width scrolls in its wrap instead of splitting a label like
+   "Extreme 1.40×" across two lines. */
+.compare thead th,
+.compare tbody th {
+  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------- pages */
@@ -1271,10 +1290,18 @@ textarea.field {
 
 .contact-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(24px, 5vw, 56px);
   align-items: start;
   padding-bottom: var(--space-9);
+}
+
+/* A grid item's automatic minimum size would otherwise let the aside's
+   scrollable table (nowrap row labels) push the whole column to the
+   table's min-content width and overflow a phone screen. */
+.contact-grid > *,
+.contact-aside > * {
+  min-width: 0;
 }
 
 .contact-form {
@@ -1283,6 +1310,9 @@ textarea.field {
   padding: clamp(16px, 3vw, 28px);
   display: grid;
   gap: var(--space-4);
+  max-width: 40rem;
+  margin-inline: auto;
+  width: 100%;
 }
 
 .contact-form .btn {
@@ -2138,6 +2168,7 @@ textarea.field {
 
 .page-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
 }
 
@@ -2209,6 +2240,17 @@ figcaption {
 @media (max-width: 520px) {
   .compare th:first-child {
     min-width: 7rem;
+  }
+
+  /* A narrow phone column must not break a preset's name mid-phrase. */
+  .table-wrap th:first-child,
+  .table-wrap td:first-child {
+    white-space: nowrap;
+  }
+
+  .table-wrap th,
+  .table-wrap td {
+    padding: 8px 6px;
   }
 
   .compare {
@@ -2812,7 +2854,7 @@ figcaption a,
    --------------------------------------------------------------------------- */
 :root {
   --space-section: 64px;
-  --measure-reading: 56ch;
+  --measure-reading: 44rem;
 }
 
 /* Inner-page titles take the display step, clear of 17px body copy. */
@@ -2852,20 +2894,50 @@ li {
   font-size: var(--fs-body);
 }
 
-/* The FAQ card insets its answers by 1.5rem a side; widen the card by that
-   much so the answers end on the same measure as the running text. */
+/* The FAQ card spans the reading column; its answers keep their 1.5rem inset. */
 .pg .faq {
-  max-width: calc(var(--measure-reading) + 3rem);
+  max-width: none;
 }
 
-/* Same-level sections on an inner page sit exactly one token apart. */
+/* Inner pages read in one centred column: the whole shell narrows to the
+   reading measure, so every block (headings, prose, tables, cards) starts on
+   the same left edge. */
+.pg .shell {
+  max-width: calc(var(--measure-reading) + 4rem);
+}
+
+.pg .section__title {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.pg .section__body,
+.pg .prose {
+  margin-inline: 0;
+}
+
+/* Same-level sections on an inner page sit exactly one token apart, and no
+   child margin collapses through a section to widen the gap. */
 .pg .shell > .section {
+  display: flow-root;
   padding-block: 0;
   margin-block: 0;
 }
 
 .pg .shell > .section + .section {
   margin-top: var(--space-section);
+}
+
+/* The checkout block is a peer of the sections above it and keeps the same
+   rhythm and the same reading measure. */
+.pg .checkout,
+.pg .shell > .checkout {
+  margin-top: var(--space-section);
+}
+
+.checkout {
+  max-width: none;
+  margin-inline: 0;
 }
 
 /* ------------------------------------------------------------ phone menu */

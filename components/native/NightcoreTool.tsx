@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import Link from "next/link";
 
 import { encodeMp3Async } from "@/lib/mp3-encode";
+import Waveform from "./Waveform";
 import {
   MAX_FILE_BYTES,
   PRESET_LABELS,
@@ -1168,6 +1169,8 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     />
                     <span className="player__time">{formatLength(total)}</span>
                   </div>
+
+                  <Waveform url={result.url} current={current} total={total} />
 
                   <div className="player__volume" role="group" aria-label="Volume">
                     <button

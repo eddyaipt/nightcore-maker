@@ -38,20 +38,33 @@
       "id": "what-we-cannot-help",
       "title": "What we cannot help with",
       "body": "Some requests cannot be completed from this form, even with a clear message.",
-      "items": [
-        {
-          "title": "Rights you do not have",
-          "body": "We cannot give you the right to use a song you do not already have the right to use."
-        },
-        {
-          "title": "Audio from another site",
-          "body": "We cannot fetch a track from a video site or a streaming service."
-        },
-        {
-          "title": "A charge we cannot match",
-          "body": "A billing note without the plan name and the charge date cannot be matched to a payment."
-        }
-      ]
+      "table": {
+        "caption": "Requests the form cannot complete",
+        "columns": [
+          "Request",
+          "Why the form cannot complete it"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Rights to a song you do not already have",
+              "Only you can hold that right; we cannot grant it"
+            ]
+          },
+          {
+            "cells": [
+              "Fetching a track from a video site or a streaming service",
+              "The form cannot fetch audio from another site"
+            ]
+          },
+          {
+            "cells": [
+              "Matching a billing note to a payment",
+              "It needs the plan name and the charge date; without them there is nothing to match"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "a-reply",

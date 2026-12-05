@@ -2,7 +2,7 @@
   "title": "Nightcore Maker: free, from your own song",
   "description": "Nightcore Maker makes a free, faster, higher preview from a song you already have, then a sped-up version you can download.",
   "h1": "Nightcore maker from the song you already have",
-  "heroText": "Nightcore Maker makes a faster, higher nightcore from a song you already have. Hear the preview, then download the whole sped-up version. The first song needs no account. Saved setups and a treble lift are on the [paid plans](/pricing/).",
+  "heroText": "Nightcore Maker makes a faster, higher nightcore from a song you already have. Hear the preview, then download the whole sped-up version. The first song needs no account.",
   "ctas": [
     {
       "label": "Make my nightcore",
@@ -56,34 +56,53 @@
           "title": "Download a new file",
           "body": "The download is a separate file. The song you started with stays where it was. A paid plan can keep the ratios you settled on, so the next song does not start from the default again."
         }
-      ]
+      ],
+      "table": {
+        "caption": "The three starting points, measured on a 3:00 song",
+        "columns": [
+          "Preset",
+          "The song becomes",
+          "Pitch rise"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Mild 1.15×",
+              "2:37",
+              "+2.4 semitones"
+            ]
+          },
+          {
+            "cells": [
+              "Classic 1.25×",
+              "2:24",
+              "+3.9 semitones"
+            ]
+          },
+          {
+            "cells": [
+              "Extreme 1.40×",
+              "2:09",
+              "+5.8 semitones"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "limits",
       "title": "What it will not do",
       "body": "The song stays on your device. Nightcore Maker does not upload it or keep a copy.",
-      "items": [
-        {
-          "title": "Not a reverse tool",
-          "body": "It will not slow a nightcore back toward the original speed."
-        },
-        {
-          "title": "Your file, your call",
-          "body": "Nightcore Maker does not clear copyright or call the result fair use. You are responsible for what you bring. See the [terms](/terms/)."
-        },
-        {
-          "title": "Independent",
-          "body": "This site is not affiliated with YouTube, any record label, or the tools named for comparison. It is an independent site run by its owner."
-        },
-        {
-          "title": "No extra jobs",
-          "body": "It does not split vocals from the track, write a cover image, or cut a video."
-        },
-        {
-          "title": "What a plan adds",
-          "body": "A paid plan is for a light treble lift, saved ratios, and several songs in one sitting. The first song does not wait on that plan. Limits for each plan are on [pricing](/pricing/)."
-        }
-      ]
+      "table": {
+        "caption": "What Nightcore Maker leaves out",
+        "columns": ["Limit", "What happens instead"],
+        "rows": [
+          ["Not other jobs", "It will not slow a nightcore back toward the original speed, and it does not split vocals from the track, write a cover image, or cut a video."],
+          ["Independent", "This site is not affiliated with YouTube, any record label, or the tools named for comparison. It is an independent site run by its owner."],
+          ["Your file, your call", "Nightcore Maker does not clear copyright or call the result fair use. You are responsible for what you bring. The terms page has the details."],
+          ["What a plan adds", "A paid plan is for a light treble lift, saved ratios, and several songs in one sitting. The first song does not wait on that plan. The pricing page has the limits for each plan."]
+        ]
+      }
     }
   ],
   "faq": [

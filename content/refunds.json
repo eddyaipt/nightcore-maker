@@ -1,7 +1,7 @@
 {
-  "description": "Cancel a Nightcore Maker plan by writing through the contact page. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
+  "description": "Cancel a Nightcore Maker plan by writing through the contact page.",
   "h1": "Refunds",
-  "heroText": "This page says what ending a plan does, and when a charge can be reviewed.",
+  "heroText": "This page says what ending a plan does.",
   "ctas": [
     {
       "label": "Request a review",
@@ -33,11 +33,16 @@
       "id": "review",
       "title": "A charge to review",
       "body": "Nightcore Maker does not advertise a goodwill refund window. A wrong charge, or a paid download that did not arrive, can be reviewed.",
+      "table": {
+        "caption": "What a review request includes",
+        "columns": ["You include", "Why it matters"],
+        "rows": [
+          ["The plan name", "Matches the charge to the plan you bought"],
+          ["The charge date", "Finds the payment in the records"],
+          ["What you expected", "Shows what went wrong"]
+        ]
+      },
       "items": [
-        {
-          "title": "What to include",
-          "body": "Use the [contact page](/contact/). Include the plan name, the charge date, and what you expected."
-        },
         {
           "title": "The law",
           "body": "Where the law requires a refund, this page does not remove that right."
@@ -68,7 +73,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Nightcore Maker refunds",
-    "description": "Cancel a Nightcore Maker plan by writing through the contact page. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
+    "description": "Cancel a Nightcore Maker plan by writing through the contact page.",
     "url": "https://site.example/refund/"
   }
 }

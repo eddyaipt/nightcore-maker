@@ -24,7 +24,38 @@
     {
       "id": "how-speed-and-pitch-move-together",
       "title": "How speed and pitch move together",
-      "body": "Speed and pitch are tied: raising the tempo raises the key with it. The pitch change is counted in semitones, and that is why a small speed increase already sounds noticeably higher. You are not applying two unrelated effects; you are making one linked move that changes both together."
+      "body": "Speed and pitch are tied: raising the tempo raises the key with it. The pitch change is counted in semitones, and that is why a small speed increase already sounds noticeably higher. You are not applying two unrelated effects; you are making one linked move that changes both together.",
+      "table": {
+        "caption": "The tool's presets on a 3:00 song",
+        "columns": [
+          "Preset",
+          "The song becomes",
+          "Pitch rise"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Mild 1.15×",
+              "2:37",
+              "+2.4 semitones"
+            ]
+          },
+          {
+            "cells": [
+              "Classic 1.25×",
+              "2:24",
+              "+3.9 semitones"
+            ]
+          },
+          {
+            "cells": [
+              "Extreme 1.40×",
+              "2:09",
+              "+5.8 semitones"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "make-one-in-three-steps",
@@ -57,7 +88,7 @@
       "items": [
         {
           "title": "Is nightcore the same as sped up?",
-          "body": "No. A sped-up version keeps the original pitch; nightcore raises the pitch with the speed."
+          "body": "No. The comparison section above has the full answer — speed only, arrangement reworked, or speed and pitch together."
         },
         {
           "title": "Why does it sound higher?",

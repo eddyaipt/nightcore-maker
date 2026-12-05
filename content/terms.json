@@ -34,6 +34,16 @@
       "id": "plans-and-files",
       "title": "Plans and files",
       "body": "A paid plan renews until you cancel it. Prices and limits are on [Nightcore Maker pricing](/pricing/) and at [checkout](/checkout/).",
+      "table": {
+        "caption": "Where each plan question is answered",
+        "columns": ["Question", "Answered on"],
+        "rows": [
+          ["What a plan costs and includes", "Nightcore Maker pricing"],
+          ["Cancelling, and when a charge is reviewed", "Refunds and cancellation"],
+          ["Paying for a plan", "Checkout"],
+          ["Using the tool itself", "Make a nightcore from your song"]
+        ]
+      },
       "items": [
         {
           "title": "Cancel and refunds",
