@@ -1,6 +1,6 @@
 {
   "title": "Nightcore Maker pricing",
-  "description": "Nightcore Maker pricing: the browser path is free with WAV and MP3 exports, and Plus keeps 20 saved speed and pitch setups across visits.",
+  "description": "Nightcore Maker pricing: the browser path is free with WAV and MP3 exports, Plus keeps 20 saved speed and pitch setups, and Studio keeps 100 with 20 songs in one batch.",
   "h1": "Nightcore Maker pricing",
   "heroText": "Plans for people who remake songs and want the same ratios back, or who finish several songs in one sitting.",
   "ctas": [],
@@ -17,24 +17,34 @@
         {
           "title": "Plus",
           "body": "Most popular. Keeps your ratios: 20 saved setups, so a song comes back exactly as you left it, and the light treble lift."
+        },
+        {
+          "title": "Studio",
+          "body": "Everything in Plus, for long sessions: 20 songs in one batch, 100 saved setups, and the light treble lift."
+        },
+        {
+          "title": "Studio, yearly",
+          "body": "Everything in Plus, for long sessions: 20 songs in one batch, 100 saved setups, and the light treble lift, billed once for the year."
         }
       ]
     },
     {
       "id": "comparison",
       "title": "What changes",
-      "body": "Nightcore Maker pricing: two plans, and the differences are the two rows below. New to nightcore itself? [What is nightcore](/what-is-nightcore/) explains it before you pick a plan.",
+      "body": "Nightcore Maker pricing: three plans, and the differences are the rows below. New to nightcore itself? [What is nightcore](/what-is-nightcore/) explains it before you pick a plan.",
       "table": {
         "caption": "Plan limits",
         "columns": [
           "Limit",
           "Free",
-          "Plus"
+          "Plus",
+          "Studio"
         ],
         "rows": [
           {
             "cells": [
               "Songs in one session",
+              "As many as you like",
               "As many as you like",
               "As many as you like"
             ],
@@ -45,7 +55,8 @@
             "cells": [
               "Saved setups",
               "0",
-              "20"
+              "20",
+              "100"
             ],
             "recordKey": "saved-setups",
             "observedAt": "2026-11-29T13:28:10.202Z"
@@ -54,6 +65,7 @@
             "cells": [
               "Treble lift",
               "No",
+              "Yes",
               "Yes"
             ],
             "recordKey": "treble-lift",

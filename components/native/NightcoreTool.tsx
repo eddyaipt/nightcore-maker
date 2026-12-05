@@ -548,6 +548,12 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     }
   }, [source]);
 
+  // B4: volume beside the player, stepping 10% at a time between 0 and 100%.
+  const [volume, setVolume] = useState(80);
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume / 100;
+  }, [volume]);
+
   const togglePlay = useCallback(async () => {
     const audio = audioRef.current;
     if (!audio || !source) return;
@@ -599,28 +605,56 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
     }
   }, [activeSong?.file.name, mp3Busy, result]);
 
-  // B3: a download never stays disabled on a stale result. Pressing one after the
-  // settings moved regenerates at the new settings first, then downloads that.
-  const pendingDownload = useRef<null | "wav" | "mp3">(null);
-  const downloadAfterRefresh = useCallback(
-    (kind: "wav" | "mp3") => () => {
-      if (resultStale) {
-        pendingDownload.current = kind;
-        void start();
-        return;
+  // B6: after a result exists, changing speed, pitch or treble re-renders the
+  // nightcore live (debounced while a slider is dragged — see the effect
+  // below). The Make button is only for the first generation. Downloads and
+  // Copy link stay disabled while the new render runs, so a stale version can
+  // never be saved; when the render lands they come back holding it.
+  const [updating, setUpdating] = useState(false);
+  const updateRun = useRef(0);
+  const updateRender = useCallback(async () => {
+    const song = songs.find((entry) => entry.result);
+    if (!song) return;
+    const token = ++updateRun.current;
+    setUpdating(true);
+    setNotice(null);
+    try {
+      const decoded = await decodeAudioBytes(await song.file.arrayBuffer());
+      if (!decoded) throw new Error("decode");
+      const rendered = await renderNightcore(decoded, {
+        rate,
+        semitoneOffset: separate ? semitoneOffset : 0,
+        treble: treble && plan.treble,
+      });
+      if (token !== updateRun.current) return;
+      const wav = wavBlob(rendered);
+      updateSong(song.id, {
+        status: "done",
+        progress: 1,
+        result: {
+          wav,
+          url: URL.createObjectURL(wav),
+          seconds: rendered.duration,
+          semitones: effectiveSemitones,
+          rate,
+          treble: treble && plan.treble,
+        },
+      });
+      setProgress(1);
+    } catch {
+      if (token === updateRun.current) {
+        setNotice({ tone: "error", text: "The updated version could not be rendered. The last finished nightcore is kept." });
       }
-      if (kind === "wav") downloadWav();
-      else void downloadMp3();
-    },
-    [downloadMp3, downloadWav, resultStale, start],
-  );
+    } finally {
+      if (token === updateRun.current) setUpdating(false);
+    }
+  }, [effectiveSemitones, plan.treble, rate, separate, semitoneOffset, songs, treble, updateSong]);
+
   useEffect(() => {
-    const kind = pendingDownload.current;
-    if (!kind || !result || resultStale || busy) return;
-    pendingDownload.current = null;
-    if (kind === "wav") downloadWav();
-    else void downloadMp3();
-  }, [busy, downloadMp3, downloadWav, result, resultStale]);
+    if (!result || !resultStale || busy) return;
+    const timer = window.setTimeout(() => void updateRender(), 300);
+    return () => window.clearTimeout(timer);
+  }, [busy, result, resultStale, updateRender]);
 
   const copyLink = useCallback(async () => {
     const href = shareHref("/", { rate, semitones: effectiveSemitones, treble: trebleApplied });
@@ -764,7 +798,7 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
               />
               {songs.length === 0 ? (
                 <span className="dropzone__body">
-                  <span className="dropzone__title">Drop a song here, or click to choose one</span>
+                  <span className="dropzone__title">Drag and drop a song here</span>
                   <span className="dropzone__meta">
                     MP3, WAV, M4A, OGG or FLAC · up to {MAX_MB} MB · the song stays on your device
                   </span>
@@ -1093,21 +1127,10 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                   </span>
                 </div>
 
-                {resultStale ? (
-                  <div className="result-stale" id="result-stale-note" data-tool-stale="true" role="status">
-                    <p className="result-stale__text">
-                      {`Your settings moved to ${rate.toFixed(2)}× after this nightcore was made. The player still holds the ${result.rate.toFixed(2)}× version, and both downloads stay paused until you make it again.`}
-                    </p>
-                    <button
-                      type="button"
-                      className="btn btn--primary"
-                      data-tool-stale-regenerate
-                      onClick={() => void start()}
-                      disabled={busy}
-                    >
-                      {busy ? "Making it again…" : `Make it again at ${rate.toFixed(2)}×`}
-                    </button>
-                  </div>
+                {updating ? (
+                  <p className="result-updating" data-tool-updating="true" role="status">
+                    Updating your nightcore to {rate.toFixed(2)}× — downloads pause until it is ready.
+                  </p>
                 ) : null}
 
                 <div className="player">
@@ -1146,6 +1169,30 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                     <span className="player__time">{formatLength(total)}</span>
                   </div>
 
+                  <div className="player__volume" role="group" aria-label="Volume">
+                    <button
+                      type="button"
+                      className="vol-btn"
+                      data-volume-down
+                      aria-label="Volume down"
+                      onClick={() => setVolume((v) => Math.max(0, v - 10))}
+                    >
+                      −
+                    </button>
+                    <span className="player__volume-level" aria-live="polite">
+                      {volume}%
+                    </span>
+                    <button
+                      type="button"
+                      className="vol-btn"
+                      data-volume-up
+                      aria-label="Volume up"
+                      onClick={() => setVolume((v) => Math.min(100, v + 10))}
+                    >
+                      +
+                    </button>
+                  </div>
+
                   <div className="ab" role="group" aria-label="Compare original and nightcore">
                     <button
                       type="button"
@@ -1174,9 +1221,8 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                       type="button"
                       className="btn btn--secondary"
                       data-tool-download="wav"
-                      onClick={downloadAfterRefresh("wav")}
-                      disabled={busy}
-                      aria-describedby={resultStale ? "result-stale-note" : undefined}
+                      onClick={downloadWav}
+                      disabled={busy || updating || resultStale}
                     >
                       Download WAV
                     </button>
@@ -1184,16 +1230,15 @@ export function NightcoreTool({ ui }: { ui: UiStrings }) {
                       type="button"
                       className="btn btn--secondary"
                       data-tool-download="mp3"
-                      onClick={downloadAfterRefresh("mp3")}
-                      disabled={mp3Busy}
-                      aria-describedby={resultStale ? "result-stale-note" : undefined}
+                      onClick={() => void downloadMp3()}
+                      disabled={mp3Busy || updating || resultStale}
                     >
                       {mp3Busy ? "Preparing MP3…" : "Download MP3"}
                     </button>
                   </div>
 
                   <div className="result-panel__foot">
-                    <button type="button" className="link-btn" data-tool-copy data-tool-share onClick={() => void copyLink()}>
+                    <button type="button" className="link-btn" data-tool-copy data-tool-share onClick={() => void copyLink()} disabled={updating || resultStale}>
                       {copyState === "copied" ? "Link copied" : copyState === "failed" ? "Copy failed — link shown above" : "Copy link to this nightcore"}
                     </button>
                     <span className="result-panel__hint">The link keeps this speed and pitch.</span>

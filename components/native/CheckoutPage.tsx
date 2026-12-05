@@ -8,6 +8,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 
 import { PageHead } from "./PageHead";
 import { BuyCta, CheckoutFunnel } from "./CheckoutFunnel";
+import { salesOpen } from "@/lib/launch-state";
 
 type CheckoutCopy = { h1: string; description?: string; heroText?: string };
 
@@ -30,7 +31,8 @@ export function CheckoutPage() {
             <PageSections sections={checkoutSections} />
           </div>
           <div className="checkout">
-            {TIERS.map((tier) => (
+            {salesOpen ? (
+              TIERS.map((tier) => (
               <section className="checkout__row" key={tier.id}>
                 <div className="checkout__facts">
                   <h2 className="checkout__name">{tier.name}</h2>
@@ -49,7 +51,10 @@ export function CheckoutPage() {
                   <BuyCta tier={tier} interval="monthly" ui={ui} />
                 </div>
               </section>
-            ))}
+            ))
+            ) : (
+              <p className="checkout__note">{ui.comingSoon}</p>
+            )}
             <p className="checkout__note">{ui.checkoutUnavailable}</p>
           </div>
         </div>

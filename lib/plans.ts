@@ -2,7 +2,7 @@
 export type Billing = "monthly" | "yearly";
 
 export type Tier = {
-  id: "plus";
+  id: "plus" | "studio";
   name: string;
   popular: boolean;
   monthly: number;
@@ -23,6 +23,16 @@ export const TIERS: Tier[] = [
     monthlyPlanId: "plus",
     yearlyPlanId: "plus-annual",
   },
+  {
+    id: "studio",
+    name: "Studio",
+    popular: false,
+    monthly: 12.99,
+    yearly: 129,
+    save: 17,
+    monthlyPlanId: "studio",
+    yearlyPlanId: "studio-annual",
+  },
 ];
 
 /**
@@ -41,13 +51,14 @@ export type PlanLimits = {
   savedSetups: number;
 };
 
-export type PlanId = "free" | "plus";
+export type PlanId = "free" | "plus" | "studio";
 
 export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
   // Rendering runs in the visitor's browser for free and is not metered; the
   // one difference a plan enforces is saved setups (backend/api.mjs TIER_LIMITS).
   free: { songsPerMonth: Infinity, songsPerBatch: 1, maxFileMinutes: Infinity, savedSetups: 0 },
   plus: { songsPerMonth: Infinity, songsPerBatch: 1, maxFileMinutes: Infinity, savedSetups: 20 },
+  studio: { songsPerMonth: Infinity, songsPerBatch: 20, maxFileMinutes: Infinity, savedSetups: 100 },
 };
 
 /** The limit a note talks about. */

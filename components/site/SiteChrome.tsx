@@ -153,9 +153,6 @@ export function SiteFooter({ config, language }: ChromeProps) {
               <span className="brand__name">{config.brandName}</span>
             </Link>
             {config.footerNote ? <p className="footer__small">{config.footerNote}</p> : null}
-            <p className="footer__small footer__built">
-              <a href="https://shipsite.ai" rel="noopener noreferrer">Made with ShipSite.ai</a>
-            </p>
             {siteUpdated ? (
               <p className="footer__small footer__updated">
                 {ui.lastUpdated}{" "}

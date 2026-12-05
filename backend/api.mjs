@@ -57,17 +57,43 @@ const PLANS = [
       "WAV and 320 kbps MP3, no watermark",
     ],
   },
+  {
+    id: "studio",
+    name: "Studio",
+    amount_usd: 12.99,
+    period: "month",
+    entitlements: [
+      "Everything in Plus",
+      "20 songs in one batch",
+      "100 saved setups",
+      "Light treble lift at export",
+    ],
+  },
+  {
+    id: "studio-annual",
+    name: "Studio, yearly",
+    amount_usd: 129,
+    period: "year",
+    entitlements: [
+      "Everything in Plus",
+      "20 songs in one batch",
+      "100 saved setups",
+      "Light treble lift at export",
+    ],
+  },
 ];
 
 /* The pricing contract's own numbers, per tier, exactly as lib/plans.ts holds them. */
 const TIER_LIMITS = {
   free: { setups: 0, batch: 1, treble: false },
   plus: { setups: 20, batch: 1, treble: true },
+  studio: { setups: 100, batch: 20, treble: true },
 };
 
 function tierOf(planId) {
   const id = String(planId || "free");
   if (id.startsWith("plus")) return "plus";
+  if (id.startsWith("studio")) return "studio";
   return "free";
 }
 
@@ -661,6 +687,8 @@ function tierForPlan(plan) {
     free: { tier: "free", amount: 0 },
     plus: { tier: "plus", amount: 6.99, interval: "month" },
     "plus-annual": { tier: "plus", amount: 69, interval: "year" },
+    studio: { tier: "studio", amount: 12.99, interval: "month" },
+    "studio-annual": { tier: "studio", amount: 129, interval: "year" },
   }[plan] || null;
 }
 
@@ -676,7 +704,7 @@ async function stripeCreate(env, plan, session, request) {
   params.set("line_items[0][price_data][recurring][interval]", target.interval);
   params.set(
     "line_items[0][price_data][product_data][name]",
-    `Nightcore Maker Plus`,
+    `Nightcore Maker ${plan.startsWith("studio") ? "Studio" : "Plus"}`,
   );
   params.set(
     "success_url",
@@ -706,16 +734,20 @@ async function stripeCreate(env, plan, session, request) {
   return data?.url || null;
 }
 
-/* What is on sale: Plus only, monthly and yearly, in the owner's Waffo store.
-   The owner opened Plus only; Studio stays shut until there is volume. */
+/* What is on sale, per the approved pricing contract: Plus and Studio,
+   each monthly and yearly, in the owner's Waffo store. */
 const PRODUCT_BY_PLAN = {
-  plus: "PROD_47qfaYREPcyzsJ4svZmdxA",
-  "plus-annual": "PROD_4O0nX0QtsUBEVCU6waudbR",
+  plus: "PROD_6zPoXEUFXLEmP92JNTeP65",
+  "plus-annual": "PROD_6S6XEnR2lyPBVdoL7xFVgz",
+  studio: "PROD_3PY7arq3qZqe2OJJ0GGidL",
+  "studio-annual": "PROD_4pioeyaCk6tiC2rI4aiI7n",
 };
 
 const PLAN_BY_PRODUCT = {
-  PROD_47qfaYREPcyzsJ4svZmdxA: "plus",
-  PROD_4O0nX0QtsUBEVCU6waudbR: "plus-annual",
+  PROD_6zPoXEUFXLEmP92JNTeP65: "plus",
+  PROD_6S6XEnR2lyPBVdoL7xFVgz: "plus-annual",
+  PROD_3PY7arq3qZqe2OJJ0GGidL: "studio",
+  PROD_4pioeyaCk6tiC2rI4aiI7n: "studio-annual",
 };
 
 /**
@@ -963,6 +995,13 @@ export async function handleApi(request, env) {
         free: PLANS[0],
         currency: "USD",
         payments_connected: paymentsConfigured(env),
+      });
+    }
+    if (path === "/api/pay/status") {
+      const credentials = waffoCredentials(env);
+      return json({
+        keysBound: Boolean(credentials),
+        mode: credentials?.environment === "live" ? "live" : "test",
       });
     }
     if (path === "/api/pay/checkout") return await handleCheckout(request, env);
