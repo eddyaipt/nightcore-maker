@@ -159,7 +159,7 @@
     },
     {
       "path": "/refunds/",
-      "contentKey": "refund",
+      "contentKey": "refunds",
       "title": "Nightcore Maker refund questions",
       "description": "Cancel a Nightcore Maker plan by writing through the contact page. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
       "index": true,
@@ -1065,18 +1065,19 @@
   ],
   "footerNote": "Nightcore Maker is an independent site run by its owner. It is not affiliated with YouTube, any record label, or the tools named for comparison.",
   "requiresBilling": true,
+  "freeFirstLaunch": {
+    "reason": "live_keys_missing",
+    "deferred": [
+      "live_payment_keys"
+    ]
+  },
   "analyticsTags": {
+    "ga4": "G-KZ068KESX4",
     "clarity": "zlje6oazo4",
     "cloudflare": "84fa95b7562042a6b7356aec7e068fd3",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "nightcoremaker.app"
     }
-  },
-  "freeFirstLaunch": {
-    "reason": "live_keys_missing",
-    "deferred": [
-      "live_payment_keys"
-    ]
   }
 }
