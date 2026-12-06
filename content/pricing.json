@@ -95,7 +95,7 @@
     },
     {
       "question": "How do refunds work?",
-      "answer": "Plans are prepaid for a month. Refunds follow the hosted checkout rules on the [refund page](/refunds/). Include the plan name and the charge date."
+      "answer": "Plans are prepaid for a month. Refunds follow the hosted checkout rules on the [refund page](/refund/). Include the plan name and the charge date."
     },
     {
       "question": "Does Nightcore Maker see my card number?",

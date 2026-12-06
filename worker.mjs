@@ -139,7 +139,7 @@ export function canonicalHostRedirectFor(requestUrl, method, env) {
   };
 }
 
-// - The refund document answers on /refunds/ (the plan's legal path, the one
+// - The refund document answers on /refund/ (the plan's legal path, the one
 //   the footer, /checkout/ and /contact/ link). It serves the document in one
 //   request with 200 and carries its own canonical; there is no legacy slug
 //   left to redirect.
