@@ -99,7 +99,7 @@ export function useAccount(): Account {
   );
   useEffect(() => {
     if (current.status === "loading") void refreshAccount();
-    const restored = (event: PageTransitionEvent) => { if (event.persisted) void refreshAccount(); };
+    const restored = (event: PageTransitionEvent) => { if (event.persisted || hasSessionHint()) void refreshAccount(); };
     window.addEventListener("pageshow", restored);
     return () => window.removeEventListener("pageshow", restored);
   }, []);

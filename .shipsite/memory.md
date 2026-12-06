@@ -42,6 +42,7 @@ _(none yet)_
 _(none yet)_
 
 ## Lessons
+- 2026-12-06 · This site's trust pages are exactly the contract route set (/, /pricing/, /privacy/, /terms/, /refund/, /contact/, /account/, /login/, /checkout/); /refund/ is the only refund page — never re-add a second /refunds/ trust — why: The seo-strategy contract requires trust pages to match the route set; a duplicate /refunds/ page added in an earlier round blocked the build check until it was removed. (from run_0c1015df-cf4)
 - 2026-12-06 · Each fact (price, plan count, promise) is stated once per page, in the section where the visitor decides. — why: QA sent it back on /pricing/ (from copy agent)
 - 2026-12-06 · The renewals intro must match the actual number of plans on the page — three plans, so not 'both'. — why: QA sent it back on /pricing/ (from copy agent)
 - 2026-12-06 · The hero does not restate plan details that the plan cards below already carry. — why: QA sent it back on /pricing/ (from copy agent)
@@ -49,4 +50,3 @@ _(none yet)_
 - 2026-12-06 · 设计阶段首屏渲染的固定雷区：深色卡上 2px 描边 #3d2c34 只有 ~1.2:1 会挂 controls:contrast，边框须 ≥3:1（改用 #7d6270/#9a8290）；A/B 等复选框必须 appearance:none 自绘，原生控件即阻断；手机 390 上工具卡要排第一、照片隐藏，否则主按钮掉出 844px 首屏；Preset 胶囊永远算可用态，「未就绪」只归主按钮。 — why: 本站 run（首屏渲染 1）实测产出这九条 blocking findings，修复已写回契约；后续 build/QA 按同一测量复检。 (from run_b0078646-b38-design)
 - 2026-12-06 · Every plan card must name its exact plan and price with its billing period, with each yearly price beside its monthly plan. — why: QA sent it back on /pricing/ (from copy agent)
 - 2026-12-06 · A page must not offer fewer plans than the approved pricing contract sells. — why: QA sent it back on /pricing/ (from copy agent)
-- 2026-12-06 · /pricing/ plan cards must be honest text (prices, save 17%, "paid plans are coming soon — nothing is chargeable today") with NO checkout action or /api/auth href: the frozen copy bound every Studio card to a checkout CTA — why: content:pricing-off-contract:/pricing/ blocked three QA runs (run_3a4e037e-b1f, run_66f03e51-d65, run_35260954-aa7); the 2026-12-06 repair pairs a copy revision with the render so gate and contract stop fighting. (from run_35260954-aa7-infra-qa)

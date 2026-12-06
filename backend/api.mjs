@@ -194,6 +194,23 @@ function sessionCookie(token, maxAge) {
   return parts.join("; ");
 }
 
+/* A same-site path a redirect may return to: only site paths, never a protocol-relative or absolute URL. */
+function urlSafePath(value) {
+  const path = String(value || "");
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return "/";
+  if (/^[a-z][a-z0-9+.-]*:/i.test(path.slice(1))) return "/";
+  return path;
+}
+
+/* A readable companion to the HttpOnly session cookie: the header's account
+   area looks for it before it asks /api/auth/me, so the page the Google
+   sign-in returns to shows the account at once, with no manual refresh.
+   No HttpOnly, no Secure-only scripts — but SameSite=Lax and host-only,
+   correct on both the production domain and the preview workers.dev origin. */
+function sessionHintCookie(maxAge) {
+  return `shipsite_session_hint=1; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+}
+
 function isoIn(ms) {
   return new Date(Date.now() + ms).toISOString();
 }
@@ -443,6 +460,9 @@ async function handleGoogleStart(request, env) {
     return json({ error: "google_auth_not_configured" }, 409);
   }
   const state = randomHex(16);
+  /* The page to come back to rides inside the state cookie (same host, same
+     lifetime), so the callback can return the visitor where they signed in. */
+  const requested = urlSafePath(new URL(request.url).searchParams.get("returnTo"));
   const redirectUri = `${siteOrigin(request)}/api/auth/google/callback`;
   const authorize = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authorize.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
@@ -452,7 +472,7 @@ async function handleGoogleStart(request, env) {
   authorize.searchParams.set("state", state);
   authorize.searchParams.set("prompt", "select_account");
   const cookie = [
-    `${OAUTH_STATE_COOKIE}=${state}`,
+    `${OAUTH_STATE_COOKIE}=${encodeURIComponent(`${state}~${requested}`)}`,
     "Path=/",
     "HttpOnly",
     "Secure",
@@ -467,7 +487,11 @@ async function handleGoogleCallback(request, env) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  if (!code || !state || state !== cookieValue(request, OAUTH_STATE_COOKIE)) {
+  const stored = cookieValue(request, OAUTH_STATE_COOKIE) || "";
+  const sep = stored.indexOf("~");
+  const storedState = sep < 0 ? stored : stored.slice(0, sep);
+  const returnTo = sep < 0 ? "/" : urlSafePath(stored.slice(sep + 1));
+  if (!code || !state || state !== storedState) {
     return redirect("/?state=signin_failed");
   }
   if (!env.DB) return redirect("/?state=signin_failed");
@@ -531,9 +555,10 @@ async function handleGoogleCallback(request, env) {
     .bind(token, account.id, now, isoIn(SESSION_DAYS * 86400_000))
     .run();
 
-  return redirect("/", 303, {
-    "set-cookie": sessionCookie(token, SESSION_DAYS * 86400),
-  });
+  const headers = new Headers({ location: returnTo, "cache-control": "no-store" });
+  headers.append("set-cookie", sessionCookie(token, SESSION_DAYS * 86400));
+  headers.append("set-cookie", sessionHintCookie(SESSION_DAYS * 86400));
+  return new Response(null, { status: 303, headers });
 }
 
 async function handleMe(request, env) {
@@ -549,6 +574,12 @@ async function handleMe(request, env) {
   }
   const plan = await planFor(env, session.account_id);
   return json({
+    /* The shape components/AccountArea.tsx (accountOf) documents and reads:
+       signedIn/user/plan/subscription. */
+    signedIn: true,
+    user: { email: session.email, name: session.name || null, picture: null },
+    plan,
+    subscription: plan !== "free",
     account: {
       id: session.account_id,
       email: session.email,
@@ -571,7 +602,10 @@ async function handleLogout(request, env) {
       /* an unreadable session still signs the visitor out of this browser */
     }
   }
-  return json({ ok: true }, 200, {});
+  const headers = new Headers(JSON_HEADERS);
+  headers.append("set-cookie", sessionCookie("", 0));
+  headers.append("set-cookie", sessionHintCookie(0));
+  return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
 }
 
 /* ------------------------------------------------------------------ setups */
