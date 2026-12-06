@@ -1,6 +1,6 @@
 {
   "title": "Nightcore Maker checkout",
-  "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio — plans open soon; nothing can be bought on the site today.",
+  "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio, paid monthly — plans open soon; nothing can be bought on the site today.",
   "h1": "Checkout",
   "heroText": "These plans are for people who make nightcore often enough to want a paid plan. Plans are not open for purchase yet. The working tool stays on [Make a nightcore from your song](/).",
   "ctas": [
@@ -14,7 +14,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Plans are not open for purchase yet. When they open, each card will show the amount charged for one month.",
+      "body": "Plans are not open for purchase yet. Each plan below shows the amount charged for one month.",
       "items": [
         {
           "title": "Plus",
@@ -94,7 +94,7 @@
             "name": "When will I be charged again?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The first charge happens when you confirm a plan. Later charges fall on the same calendar point each month or each year, matching the period you chose."
+              "text": "The first charge happens when you confirm a plan. Later charges fall on the same calendar point each month, matching the month you paid for."
             }
           },
           {
@@ -102,7 +102,7 @@
             "name": "How do I cancel a plan?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Open your account and end renewal there, before the next charge. The period already paid for runs to its end."
+              "text": "When a paid plan can be cancelled, that choice lives where the plan was bought, on the checkout provider's page. Until then no plan can be paid for at all."
             }
           },
           {

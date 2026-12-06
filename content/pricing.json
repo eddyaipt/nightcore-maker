@@ -2,7 +2,7 @@
   "title": "Nightcore Maker pricing",
   "description": "Plans for people who remake songs or finish several at once. Monthly opens first. The browser path stays free to try.",
   "h1": "Nightcore Maker pricing",
-  "heroText": "Plans for people who remake songs and want the same ratios back, or who finish several songs in one sitting.",
+  "heroText": "Pick the plan that fits how you remake songs.",
   "ctas": [
     {
       "label": "Get Plus",
@@ -19,7 +19,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Free works today. Plus and Studio are listed so you can see what each one adds.",
+      "body": "Free works today. Plus and Studio show what each one adds.",
       "items": [
         {
           "title": "Free",
@@ -27,7 +27,7 @@
         },
         {
           "title": "Plus",
-          "body": "$2.99 a month. Most popular. For someone who remakes songs and wants the same ratios back, with saved setups and a light treble lift."
+          "body": "$2.99 a month. For someone who remakes songs and wants the same ratios back, with saved setups and a light treble lift."
         },
         {
           "title": "Studio",
@@ -81,7 +81,7 @@
     {
       "id": "faq",
       "title": "Renewals",
-      "body": "Both plans are monthly, one month at a time. There is no annual option today: the next month only starts when the month you paid for has run out."
+      "body": "All plans are monthly, one month at a time. The next month only starts when the month you paid for has run out."
     }
   ],
   "faq": [

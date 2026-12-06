@@ -19,11 +19,17 @@ export default function CheckoutPage({ content, config }: PageProps) {
 
         <section className="sec" id={plans.id}>
           <div className="prose">
-            <h2 id={`${plans.id}-h`}>Plans open soon</h2>
+            <h2 id={`${plans.id}-h`}>{plans.title}</h2>
             <p>
-              Plus and Studio are not open for purchase yet — nothing can be bought on this site
-              today. Compare them on the <a href="/pricing/">pricing</a> page.
+              {plans.body} Compare them on the <a href="/pricing/">pricing</a> page.
             </p>
+            <ul>
+              {plans.items?.map((item) => (
+                <li key={item.title}>
+                  <strong>{item.title}</strong> — <RichText text={item.body ?? ""} /> Coming soon.
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
