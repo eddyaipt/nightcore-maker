@@ -34,10 +34,8 @@ export default function PricingPage({ content, config }: PageProps) {
                     {isPlus ? <p className="plan-flag">Most popular</p> : null}
                     <h3>{item.title}</h3>
                     <RichText text={item.body ?? ""} />
-                    {isPlus ? (
-                      <a className="btn-primary plan-btn" data-shipsite-checkout="plus" href="/api/pay/checkout?plan=plus">Get Plus — $2.99 a month</a>
-                    ) : isStudio ? (
-                      <a className="btn-primary plan-btn" data-shipsite-checkout="studio" href="/api/pay/checkout?plan=studio">Get Studio — $4.99 a month</a>
+                    {isPlus || isStudio ? (
+                      <p className="plan-btn plan-coming-soon">Coming soon — buying is not open yet</p>
                     ) : (
                       <a className="btn-primary plan-btn" href="/#tool">Make a nightcore</a>
                     )}
@@ -46,7 +44,7 @@ export default function PricingPage({ content, config }: PageProps) {
               })}
             </div>
             {items.some((item) => item.title === "Plus" || item.title === "Studio") ? (
-              <p className="plan-note">Paid plans open Waffo's hosted checkout. You sign in with Google first, and your saved setups carry into the plan.</p>
+              <p className="plan-note">Paid plans are not open to buy yet — buying turns on when the site launches for real. Until then the tool stays free.</p>
             ) : null}
           </section>
         ) : null}

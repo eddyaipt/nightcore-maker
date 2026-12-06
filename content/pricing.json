@@ -19,7 +19,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Free works today. Plus and Studio show what each one adds.",
+      "body": "Free works today. Plus and Studio are coming soon — buying is not open yet.",
       "items": [
         {
           "title": "Free",
@@ -27,11 +27,11 @@
         },
         {
           "title": "Plus",
-          "body": "$2.99 a month. For someone who remakes songs and wants the same ratios back, with saved setups and a light treble lift."
+          "body": "Coming soon — $2.99 a month when it opens. For someone who remakes songs and wants the same ratios back, with saved setups and a light treble lift."
         },
         {
           "title": "Studio",
-          "body": "$4.99 a month. For someone finishing several songs in one sitting, with a batch in that sitting."
+          "body": "Coming soon — $4.99 a month when it opens. For someone finishing several songs in one sitting, with a batch in that sitting."
         }
       ]
     },
@@ -87,7 +87,7 @@
   "faq": [
     {
       "question": "When am I charged?",
-      "answer": "You pay at checkout for one month of the plan you chose. The next charge falls on the same calendar point the following month."
+      "answer": "Buying is not open yet, so nothing is charged today. When buying opens, you pay at checkout for one month of the plan you chose, and the next charge falls on the same calendar point the following month."
     },
     {
       "question": "How do I stop the next renewal?",
@@ -119,7 +119,7 @@
             "name": "When am I charged?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "You pay at checkout for one month of the plan you chose. The next charge falls on the same calendar point the following month."
+              "text": "Buying is not open yet, so nothing is charged today. When buying opens, you pay at checkout for one month of the plan you chose, and the next charge falls on the same calendar point the following month."
             }
           },
           {
