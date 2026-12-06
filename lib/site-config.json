@@ -984,6 +984,7 @@
         {
           "id": "failed-read",
           "given": {},
+          "expectedState": "error",
           "expect": [
             {
               "kind": "contains",

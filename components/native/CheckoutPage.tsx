@@ -22,8 +22,7 @@ export default function CheckoutPage({ content, config }: PageProps) {
             <h2 id={`${plans.id}-h`}>Plans open soon</h2>
             <p>
               Plus and Studio are not open for purchase yet — nothing can be bought on this site
-              today. Compare them on the <a href="/pricing/">pricing</a> page. The whole tool keeps
-              working free, in the browser, without a plan.
+              today. Compare them on the <a href="/pricing/">pricing</a> page.
             </p>
           </div>
         </section>
