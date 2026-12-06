@@ -36,7 +36,7 @@ const PLANS = [
   {
     id: "plus",
     name: "Plus",
-    amount_usd: 6.99,
+    amount_usd: 2.99,
     period: "month",
     entitlements: [
       "Unlimited nightcores in your browser",
@@ -46,20 +46,21 @@ const PLANS = [
     ],
   },
   {
-    id: "plus-annual",
-    name: "Plus, yearly",
-    amount_usd: 69,
-    period: "year",
+    id: "studio",
+    name: "Studio",
+    amount_usd: 4.99,
+    period: "month",
     entitlements: [
-      "Unlimited nightcores in your browser",
-      "20 saved setups",
-      "Light treble lift at export",
+      "Everything Plus gives",
+      "100 saved setups",
+      "20 songs in one batch",
       "WAV and 320 kbps MP3, no watermark",
     ],
   },
-  // Studio is not on sale: the owner opened Plus only (2026-12) until there
-  // is volume. TIER_LIMITS.studio and tierOf still resolve a legacy "studio"
-  // plan id to its entitlements, so an existing subscriber keeps what they paid for.
+  /* Annual tiers stay off the shelf: the owner took the yearly plans
+     (Plus $69, Studio $129) down on 2026-12-06 and will reopen them later.
+     PLAN_BY_PRODUCT below still resolves their products, so a subscription
+     bought before then keeps what it paid for. */
 ];
 
 /* The pricing contract's own numbers, per tier, exactly as lib/plans.ts holds them. */
@@ -664,9 +665,9 @@ async function handleSetups(request, env, path) {
 function tierForPlan(plan) {
   return {
     free: { tier: "free", amount: 0 },
-    plus: { tier: "plus", amount: 6.99, interval: "month" },
+    plus: { tier: "plus", amount: 2.99, interval: "month" },
     "plus-annual": { tier: "plus", amount: 69, interval: "year" },
-    studio: { tier: "studio", amount: 12.99, interval: "month" },
+    studio: { tier: "studio", amount: 4.99, interval: "month" },
     "studio-annual": { tier: "studio", amount: 129, interval: "year" },
   }[plan] || null;
 }
@@ -713,14 +714,18 @@ async function stripeCreate(env, plan, session, request) {
   return data?.url || null;
 }
 
-/* What is on sale: Plus only — the owner opened Plus monthly and yearly
-   (2026-12), each in the owner's Waffo store; Studio waits until there is
-   volume. */
+/* What is on sale: Plus $2.99/mo and Studio $4.99/mo, monthly only (owner
+   decision 2026-12-06). The $6.99/$69/$12.99/$129 products are archived in
+   the owner's Waffo store; PLAN_BY_PRODUCT still resolves them so an earlier
+   subscriber keeps what they paid for. */
+/* Product ids are environment-specific in the owner's Waffo store: these are
+   the test-environment ids (preview runs test payments). Production keys are
+   not added yet ($SHIPSITE_SECRET_PAYMENT_MERCHANT_ID / _PRIVATE_KEY are
+   owner-pending); when they land, set the production ids for the same two
+   products there. */
 const PRODUCT_BY_PLAN = {
   plus: "PROD_6zPoXEUFXLEmP92JNTeP65",
-  "plus-annual": "PROD_6S6XEnR2lyPBVdoL7xFVgz",
   studio: "PROD_3PY7arq3qZqe2OJJ0GGidL",
-  "studio-annual": "PROD_4pioeyaCk6tiC2rI4aiI7n",
 };
 
 const PLAN_BY_PRODUCT = {
