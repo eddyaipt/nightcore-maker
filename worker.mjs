@@ -139,14 +139,10 @@ export function canonicalHostRedirectFor(requestUrl, method, env) {
   };
 }
 
-// - The refund document answers on two addresses, /refund/ (the plan's legal
-//   path, the one the footer, /checkout/ and /contact/ link) and /refunds/ (the
-//   search contract's trust path). Both serve the same document in one request
-//   with 200 and neither moves to the other; each carries its own canonical
-//   (/refunds/ is self-canonical: it is the search contract's trust path). They share one
-//   (content/refund.json) and one content key, so the build's content-key rule
-//   stays satisfied, and /refunds/ points rel=canonical at /refund/. There is
-//   no legacy slug left to redirect.
+// - The refund document answers on /refund/ (the plan's legal path, the one
+//   the footer, /checkout/ and /contact/ link). It serves the document in one
+//   request with 200 and carries its own canonical; there is no legacy slug
+//   left to redirect.
 const legacyPaths = {};
 
 export function legacyPathRedirectFor(requestUrl, method) {

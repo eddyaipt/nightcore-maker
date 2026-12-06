@@ -12,7 +12,6 @@ import LoginPage from "./LoginPage";
 import PricingPage from "./PricingPage";
 import PrivacyPage from "./PrivacyPage";
 import RefundPage from "./RefundPage";
-import RefundsPage from "./RefundsPage";
 import TermsPage from "./TermsPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
@@ -34,9 +33,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,
   "/refund/": RefundPage,
-  // The search contract's trust page (lib/site-config.json lists /refunds/
-  // as an indexable, self-canonical route).
-  "/refunds/": RefundsPage,
   "/terms/": TermsPage,
 };
 
