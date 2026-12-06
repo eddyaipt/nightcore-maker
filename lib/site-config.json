@@ -1,5 +1,5 @@
 {
-  "title": "Nightcore Maker — make a faster, higher nightcore from a song you already have",
+  "title": "Nightcore Maker \u2014 make a faster, higher nightcore from a song you already have",
   "description": "Upload a song you already have, hear a faster and higher nightcore in the browser, and download the whole file. No account for the first song.",
   "brandName": "Nightcore Maker",
   "domain": "nightcore-maker.shipsite-preview.dev",
@@ -339,7 +339,7 @@
     "buttonGeometry": "Filled magenta primary 48px tall with 9px radius; outlined s",
     "surfaceTreatment": "Fill-only surfaces one tone step above the ground (#241a20 o",
     "backgroundTexture": "None: one flat warm-dark ground; the colour comes from the c",
-    "dataDisplay": "The tool's numbers (ratio, old → new length, semitones) set",
+    "dataDisplay": "The tool's numbers (ratio, old \u2192 new length, semitones) set",
     "iconLanguage": "Minimal 2px-stroke line glyphs only where a control needs on",
     "sectionSequence": [
       "tool",
@@ -353,7 +353,7 @@
     "motion": "subtle",
     "motionMotifs": [
       "The length bar animates its width to the selected ratio in 2",
-      "The result container fades and rises in (opacity 0→1, transl",
+      "The result container fades and rises in (opacity 0\u21921, transl",
       "Buttons deepen their fill on press, 150ms"
     ],
     "typeScale": 1.35,
@@ -531,7 +531,7 @@
           },
           {
             "type": "cards",
-            "variant": "three plan cards side by side — Free quieter outline-styled,",
+            "variant": "three plan cards side by side \u2014 Free quieter outline-styled,",
             "source": "plans",
             "span": 12,
             "collapse": "stack"
@@ -805,6 +805,39 @@
           }
         ]
       }
+    },
+    "/refunds/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "cancel",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "source": "cancel",
+            "span": 12
+          },
+          {
+            "type": "prose",
+            "source": "review",
+            "span": 12
+          },
+          {
+            "type": "prose",
+            "source": "after-you-cancel",
+            "span": 12
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
     }
   },
   "capabilities": [
@@ -845,7 +878,7 @@
       ],
       "states": {
         "idle": "Empty fields with labels",
-        "working": "Sending…",
+        "working": "Sending\u2026",
         "success": "A status line saying the message was sent",
         "error": "A status line saying it did not send, with the fields kept",
         "empty": "No status line before sending"
@@ -886,15 +919,15 @@
           "options": [
             {
               "value": "1.15",
-              "label": "Mild 1.15×"
+              "label": "Mild 1.15\u00d7"
             },
             {
               "value": "1.25",
-              "label": "Classic 1.25×"
+              "label": "Classic 1.25\u00d7"
             },
             {
               "value": "1.40",
-              "label": "Extreme 1.40×"
+              "label": "Extreme 1.40\u00d7"
             }
           ]
         }
@@ -1024,7 +1057,7 @@
   "assetPlan": [
     {
       "path": "/images/booth-hands.png",
-      "subject": "A hand on a laptop trackpad at a dark desk — the visitor mid-job, about to drop their song",
+      "subject": "A hand on a laptop trackpad at a dark desk \u2014 the visitor mid-job, about to drop their song",
       "purpose": "",
       "alt": "A hand rests on a laptop trackpad at a dark desk beside a mug",
       "source": "https://images.pexels.com/photos/2047910/pexels-photo-2047910.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
