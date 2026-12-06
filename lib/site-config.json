@@ -132,8 +132,8 @@
     {
       "path": "/refund/",
       "contentKey": "refund",
-      "title": "Nightcore Maker refunds",
-      "description": "Plans are prepaid monthly. What ending a plan does, and how a wrong charge or a failed paid download is reviewed.",
+      "title": "Nightcore Maker refund policy",
+      "description": "Ending a plan, refunds and how a wrong charge or a failed paid download is reviewed on Nightcore Maker.",
       "index": false,
       "canonical": "/refunds/",
       "navLabel": "Refunds",
@@ -160,8 +160,8 @@
     {
       "path": "/refunds/",
       "contentKey": "refund",
-      "title": "Nightcore Maker refunds",
-      "description": "Plans are prepaid monthly. What ending a plan does, and how a wrong charge or a failed paid download is reviewed.",
+      "title": "Nightcore Maker refunds and cancellations",
+      "description": "Plans are prepaid monthly. What ending a plan does, and how a wrong charge or a failed paid download is reviewed, in one place.",
       "index": true,
       "canonical": "/refunds/",
       "navLabel": "Refunds",
@@ -1303,6 +1303,10 @@
         {
           "label": "Refunds",
           "href": "/refunds/"
+        },
+        {
+          "label": "Refund policy",
+          "href": "/refund/"
         }
       ]
     }
