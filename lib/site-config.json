@@ -158,6 +158,34 @@
       "lastModified": "2026-12-06"
     },
     {
+      "path": "/refunds/",
+      "contentKey": "refund",
+      "title": "Nightcore Maker refunds",
+      "description": "Plans are prepaid monthly. What ending a plan does, and how a wrong charge or a failed paid download is reviewed.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "Refunds",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "9ac1323d0471edd4c9983f41e8ff265d7c7d5ed5d1c1e050dcba95b41ca4239a",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:2a91dd2f3cff1e136572a45663de9cf431d4648bac0be395b0e09dbaeec8892f",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    },
+    {
       "path": "/contact/",
       "contentKey": "contact",
       "title": "Nightcore Maker contact",
