@@ -508,9 +508,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               onChange={(event) => {
                 const target = Number(event.target.value);
                 setPosition(target);
-                if (playing) {
-                  playFrom(hearOriginal ? made.original : made.nightcore, target, made.newSeconds);
-                }
+                playFrom(hearOriginal ? made.original : made.nightcore, target, made.newSeconds);
               }}
             />
             <label>
@@ -550,24 +548,9 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         </div>
       ) : null}
 
-      {demo ? (
-        <button
-          className="btn-secondary demo-btn"
-          type="button"
-          data-shipsite-example="come-up-for-air"
-          disabled={demoLoading}
-          onClick={() => void loadDemo()}
-        >
-          {demoLoading ? ui.demoLoading : ui.demoLabel}
-        </button>
-      ) : (
-        <button className="quiet-link" type="button" aria-disabled="true" title={ui.demoDisabled}>
-          {ui.demoDisabled}
-        </button>
-      )}
-      <p className="demo-credit" data-shipsite-example-credit="come-up-for-air">
-        {ui.demoCredit}
-      </p>
+      <button className="quiet-link" type="button" aria-disabled="true" title={ui.demoDisabled}>
+        {ui.demoDisabled}
+      </button>
     </form>
   );
 }
