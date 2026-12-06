@@ -1,131 +1,115 @@
-import Link from "next/link";
+import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { FaqList, RichText, type CopyFaq } from "@/components/site/Sections";
+import type { PageProps } from "./types";
 
-import pricing from "@/content/pricing.json";
-import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
-import { salesOpen } from "@/lib/launch-state";
-import { siteConfig } from "@/lib/site-config";
-import { chromeConfig } from "@/lib/chrome-config";
-import { uiStringsFor } from "@/lib/ui-strings";
+type PlanItem = { title?: string; body?: string };
 
-import { PageHead } from "./PageHead";
-import { PricingTables } from "./PricingTables";
-import { RichText } from "./RichText";
-
-type TableRow = { cells?: string[] };
-type Table = { caption?: string; columns?: string[]; rows?: TableRow[] };
-
-const doc = pricing as unknown as {
-  h1: string;
-  heroText?: string;
-  sections: {
-    id: string;
-    title?: string;
-    body?: string;
-    items?: { title?: string; body?: string }[];
-    table?: Table;
-  }[];
-  faq?: { question: string; answer: string }[];
-};
-
-export function PricingPage() {
-  const ui = uiStringsFor(siteConfig.language);
-
+/** /pricing/ — plans side by side, the limits table, then the checkout questions. */
+export default function PricingPage({ content, config }: PageProps) {
+  const brand = config.brandName;
+  const [plans, comparison, faqSection] = content.sections;
+  const items = (plans?.items ?? []) as PlanItem[];
+  const table = comparison?.table;
   return (
-    <>
-      <SiteHeader config={chromeConfig} currentPath="/pricing/" />
-      <main id="main" className="pg">
-        <div className="shell">
-          <PageHead title={doc.h1} lede={doc.heroText} />
+    <div className="wrap">
+      <SiteHeader config={config} />
+      <main id="main">
+        <section className="page-head">
+          <h1>{content.h1}</h1>
+          <div className="lede"><RichText text={content.heroText ?? ""} /></div>
+        </section>
 
-          {salesOpen ? null : (
-            <p className="pricing__trust pricing__notice">
-              The paid plans are not on sale yet: card payment is not connected, so nothing is charged
-              today. Every plan below shows what it will include. The nightcore maker on the{" "}
-              <Link prefetch={false} href="/">
-                home page
-              </Link>{" "}
-              is free and needs no account.
-            </p>
-          )}
+        {plans ? (
+          <section className="sec" id="plans">
+            <div className="prose">
+              <h2 id={plans.id}>{plans.title}</h2>
+              <RichText text={plans.body ?? ""} />
+            </div>
+            <div className="plans">
+              {items.map((item) => {
+                const isPlus = item.title === "Plus";
+                const isStudio = item.title === "Studio";
+                const href = isPlus
+                  ? "/api/pay/checkout?plan=plus"
+                  : isStudio
+                    ? "/api/pay/checkout?plan=studio"
+                    : "#tool";
+                return (
+                  <div className={`plan${isPlus ? " plan-featured" : ""}`} key={`${item.title}-${item.body?.slice(0, 24)}`}>
+                    {isPlus ? <p className="plan-flag">Most popular</p> : null}
+                    <h3>{item.title}</h3>
+                    <RichText text={item.body ?? ""} />
+                    <a
+                      className="btn-primary plan-btn"
+                      href={href}
+                      {...(isPlus || isStudio
+                        ? { "data-shipsite-checkout": true, "data-product": isPlus ? "plus" : "studio" }
+                        : {})}
+                    >
+                      {isStudio ? "Get Studio" : isPlus ? "Get Plus" : "Make a nightcore"}
+                    </a>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
 
-          {doc.sections.map((section) => (
-            <section key={section.id} id={section.id} className="section" aria-labelledby={`${section.id}-title`}>
-              {section.title ? (
-                <h2 className="section__title" id={`${section.id}-title`}>
-                  {section.title}
-                </h2>
-              ) : null}
-              {section.body ? (
-                <p className="section__body">
-                  <RichText text={section.body} />
+        {comparison?.table ? (
+          <section className="sec" id="comparison">
+            <div className="prose">
+              <h2 id={comparison.id}>{comparison.title}</h2>
+              <RichText text={comparison.body ?? ""} />
+            </div>
+            <div className="table-box">
+              <table>
+                <caption>{comparison.table.caption}</caption>
+                <thead>
+                  <tr>
+                    {comparison.table.columns.map((column) => (
+                      <th key={column} scope="col">{column}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparison.table.rows.map((row) => (
+                    <tr key={row.cells[0]}>
+                      {row.cells.map((cell, index) =>
+                        index === 0 ? (
+                          <th key={index} scope="row">{cell}</th>
+                        ) : (
+                          <td key={index}>{cell}</td>
+                        ),
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {comparison.table.lastCheckedAt ? (
+                <p className="updated">
+                  Checked <time dateTime={String(comparison.table.lastCheckedAt).slice(0, 10)}>{String(comparison.table.lastCheckedAt).slice(0, 10)}</time>
                 </p>
               ) : null}
-              {section.items?.length ? <PricingTables ui={ui} items={section.items} /> : null}
-              {section.table ? (
-                <div className="table-wrap">
-                  <table className="compare">
-                    {section.table.caption ? (
-                      <caption className="compare__caption">{section.table.caption}</caption>
-                    ) : null}
-                    <thead>
-                      <tr>
-                        {(section.table.columns ?? []).map((column, index) => (
-                          <th key={column} scope="col" className={index === 0 ? "compare__term" : undefined}>
-                            {column}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(section.table.rows ?? []).map((row, rowIndex) => (
-                        <tr key={rowIndex}>
-                          {(row.cells ?? []).map((cell, cellIndex) =>
-                            cellIndex === 0 ? (
-                              <th key={cellIndex} scope="row" className="compare__term">
-                                {cell}
-                              </th>
-                            ) : (
-                              <td key={cellIndex}>{cell}</td>
-                            ),
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : null}
-            </section>
-          ))}
+            </div>
+          </section>
+        ) : null}
 
-          {doc.faq?.length ? (
-            <section className="section" id="questions" aria-labelledby="questions-title">
-              <h2 className="section__title" id="questions-title">
-                {ui.questions}
-              </h2>
-              <div className="faq">
-                {doc.faq.map((entry) => (
-                  <details className="faq__item" key={entry.question}>
-                    <summary className="faq__summary">{entry.question}</summary>
-                    <p className="faq__answer">
-                      <RichText text={entry.answer} />
-                    </p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          ) : null}
+        {faqSection ? (
+          <section className="sec" id="checkout-faq">
+            <div className="prose">
+              <h2 id={faqSection.id}>{faqSection.title}</h2>
+              <RichText text={faqSection.body ?? ""} />
+            </div>
+            <FaqList faq={(content.faq ?? []) as CopyFaq[]} />
+          </section>
+        ) : null}
 
-          <p className="pricing__trust">
-            Card payment through the site&apos;s checkout. Cancel any time from your account; a refund
-            request goes through the{" "}
-            <Link prefetch={false} href="/refund/">
-              refund page
-            </Link>
-            .
-          </p>
-        </div>
+        <section className="closing">
+          <p className="lede">The tool itself stays free — start with a song you already have.</p>
+          <a className="btn-primary cta" href="/#tool">Make my nightcore</a>
+        </section>
       </main>
-      <SiteFooter config={chromeConfig} />
-    </>
+      <SiteFooter config={config} />
+    </div>
   );
 }

@@ -10,7 +10,7 @@
     "predev": "node scripts/copy-pdf-assets.mjs && node scripts/prepare-media-assets.mjs && node scripts/emit-static-assets.mjs",
     "prebuild": "node scripts/copy-pdf-assets.mjs && node scripts/prepare-media-assets.mjs && node scripts/optimize-images.mjs && node scripts/emit-static-assets.mjs",
     "build": "next build",
-    "postbuild": "node scripts/flatten-rsc-payloads.mjs && node scripts/generate-csp-manifest.mjs && node scripts/inject-analytics-tags.mjs",
+    "postbuild": "node scripts/flatten-rsc-payloads.mjs && node scripts/generate-csp-manifest.mjs",
     "deploy": "opennextjs-cloudflare build && wrangler deploy",
     "cf-build": "opennextjs-cloudflare build",
     "cf-preview": "opennextjs-cloudflare preview"
@@ -38,6 +38,8 @@
   "overrides": {
     "brace-expansion@^2": "2.1.7",
     "brace-expansion@^5": "5.0.12",
+    "cross-spawn": "7.1.0",
+    "ws": "8.23.0",
     "postcss": "8.5.28",
     "glob": "12.0.0",
     "minimatch": "10.2.5",

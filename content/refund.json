@@ -18,7 +18,7 @@
       "items": [
         {
           "title": "Where",
-          "body": "Ask on the [contact page](/contact/) and renewal ends there. You can do that at any point before the next charge."
+          "body": "Open your [account](/account/) and end renewal there. You can do that at any point before the next charge."
         },
         {
           "title": "The period you paid",
@@ -56,7 +56,7 @@
     {
       "id": "after-you-cancel",
       "title": "After you cancel",
-      "body": "Ending renewal does not delete the account by itself.",
+      "body": "Ending renewal is a note to the owner, not a deletion of your data by itself.",
       "items": [
         {
           "title": "Deletion",
@@ -70,6 +70,6 @@
     "@type": "WebPage",
     "name": "Nightcore Maker refunds",
     "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
-    "url": "https://site.example/refunds/"
+    "url": "https://site.example/refund/"
   }
 }

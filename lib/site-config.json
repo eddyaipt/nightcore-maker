@@ -42,7 +42,7 @@
       "copyContractRef": "copy:0c08a6406ebf17d8bb01b389b94ead164587a9f1e49acf4c36e9b069532b5943",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-29"
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/pricing/",
@@ -59,7 +59,7 @@
       "compositionIdOrTemplateFamily": "route:/pricing/",
       "coverageMode": "direct_screen",
       "representativeScreenId": null,
-      "designIrHash": "eb4f316cd24bed9a422b7199b9de51b6d9842322f43c7b04e657b9734f3bebaf",
+      "designIrHash": "46c060c092fe9d928d097ad88854583840362ae2bbfa02f69f999118dcaaaa03",
       "requiredStates": [
         "plans_ready",
         "checkout_unavailable_or_removed"
@@ -71,7 +71,7 @@
       "copyContractRef": "copy:c8067841d5112007cb019f4b63431611e92c371d1eca4eff31658cac0015316b",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-29"
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/privacy/",
@@ -88,7 +88,7 @@
       "compositionIdOrTemplateFamily": "route:/privacy/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "8bc9879986538325dda241a68dc694646f191db122f98813c7dbb96486ce8e67",
+      "designIrHash": "d8239153d3022b04cf839e472c21286e8d3d2c586521ab634519306197c14baf",
       "requiredStates": [
         "ready"
       ],
@@ -99,7 +99,7 @@
       "copyContractRef": "copy:db171c146511a42ef3027acb7bb330036e6336dc562cad3bfa9fd061a17dea7c",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-29"
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/terms/",
@@ -116,7 +116,7 @@
       "compositionIdOrTemplateFamily": "route:/terms/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "97797ff4d1103bf85c74bff50ea1f2c09002524acf4548225ee1ef683a49fa8d",
+      "designIrHash": "51f32072f9958b61697a44f4c1b90dca059bade87b9a2bff59cf1258cf5a0252",
       "requiredStates": [
         "ready"
       ],
@@ -127,7 +127,7 @@
       "copyContractRef": "copy:39d0421542a2567a307cdff9eb21b3772160898920eb92fa318102a8e9556eff",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-29"
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/refund/",
@@ -144,7 +144,7 @@
       "compositionIdOrTemplateFamily": "route:/refund/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "261d5540e779fdfd715abb6bc4d1c80a90ddfe766ae314fd46711691dff75ff9",
+      "designIrHash": "9ac1323d0471edd4c9983f41e8ff265d7c7d5ed5d1c1e050dcba95b41ca4239a",
       "requiredStates": [
         "ready"
       ],
@@ -155,7 +155,7 @@
       "copyContractRef": "copy:2a91dd2f3cff1e136572a45663de9cf431d4648bac0be395b0e09dbaeec8892f",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-29"
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/contact/",
@@ -172,7 +172,7 @@
       "compositionIdOrTemplateFamily": "route:/contact/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "54186cc77d465ab896b1a9e29d7de23958902eb256a4d71a0ddac66f0fd241d7",
+      "designIrHash": "fff071b1d24a05bcf27998013c89c29004b182bde55f043d7e0c6c6a7e699335",
       "requiredStates": [
         "ready"
       ],
@@ -183,7 +183,73 @@
       "copyContractRef": "copy:415a08d466f027c5f814a406bfffab8465f08453da5d2061a86f9c41427cf366",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-29"
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/account/",
+      "contentKey": "account",
+      "title": "Nightcore Maker account",
+      "description": "See your Nightcore Maker plan, songs left this month, and saved setups. Switch plans or end renewal from the account page.",
+      "index": false,
+      "canonical": "/account/",
+      "navLabel": "Account",
+      "role": "feature",
+      "routeArchetype": "account",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/account/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "95741b84ea0d455b1a781f3d456f6d58f057c8c3aaa40d99bfc457c702555cc6",
+      "requiredStates": [
+        "unauthenticated_redirect",
+        "loading",
+        "ready",
+        "error",
+        "session_expired"
+      ],
+      "requiredActions": [
+        "load_session_identity",
+        "navigate_account_sections",
+        "logout"
+      ],
+      "copyContractRef": "copy:70ae6e42385f1f16e2a3403f2713c623f4c17491579cf8553225b1bb8c88c1a4",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/login/",
+      "contentKey": "login",
+      "title": "Nightcore Maker log in",
+      "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. The tool on the home page does not require an account.",
+      "index": false,
+      "canonical": "/login/",
+      "navLabel": "Log in",
+      "role": "feature",
+      "routeArchetype": "auth",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/login/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "2735579af9878a407cc9f035fbcbdc61ffb08285d923ba132bda42f18241a6e7",
+      "requiredStates": [
+        "signed_out",
+        "provider_loading",
+        "authentication_error"
+      ],
+      "requiredActions": [
+        "start_sign_in",
+        "complete_or_cancel_provider",
+        "consume_callback_once",
+        "verify_session",
+        "logout"
+      ],
+      "copyContractRef": "copy:a901745b5439360b4e3f5eeef6355d6c7e98738d30f35dc3d4afc272da9fb7ab",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/checkout/",
@@ -200,7 +266,7 @@
       "compositionIdOrTemplateFamily": "route:/checkout/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "d1afd180f0978225e8cd48c47e5d87336d25b3797cfa3e906d71aad78662f261",
+      "designIrHash": "1167d553f7659dc1167b81722a0ac0ed223b4cd357121af34631f23dcb1129f3",
       "requiredStates": [
         "ready"
       ],
@@ -211,123 +277,128 @@
       "copyContractRef": "copy:71dba1dceea1e6aab2f4ab5795d10baae078e18675ed29819ef727eb4b3d29c1",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-29"
+      "lastModified": "2026-12-06"
     },
     {
-      "path": "/nightcore-maker-alternatives/",
-      "contentKey": "nightcore-maker-alternatives",
-      "role": "compare",
-      "title": "Nightcore maker alternatives, compared",
-      "description": "Compare browser nightcore makers you can use against Nightcore Maker. Facts come from a 29 November 2026 teardown and the live tool, not a fresh crawl.",
-      "index": true,
-      "navLabel": "Alternatives",
-      "lastModified": "2026-11-29",
-      "canonical": "/nightcore-maker-alternatives/"
-    },
-    {
-      "path": "/what-is-nightcore/",
-      "contentKey": "what-is-nightcore",
-      "role": "guide",
-      "title": "What Is Nightcore? Meaning and How to Make One",
-      "description": "Nightcore is a song sped up with its pitch raised together. See how it differs from a sped-up version or a remix, where the debate comes from, and how to make one.",
-      "index": true,
-      "navLabel": "What is nightcore",
-      "lastModified": "2026-12-04",
-      "canonical": "/what-is-nightcore/"
+      "path": "/refunds/",
+      "contentKey": "refunds",
+      "title": "Nightcore Maker refunds",
+      "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
+      "index": false,
+      "canonical": "/refunds/",
+      "navLabel": "Refunds",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refunds/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "9ac1323d0471edd4c9983f41e8ff265d7c7d5ed5d1c1e050dcba95b41ca4239a",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:2a91dd2f3cff1e136572a45663de9cf431d4648bac0be395b0e09dbaeec8892f",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
     }
   ],
   "nav": [
+    {
+      "label": "Make a nightcore",
+      "href": "/"
+    },
     {
       "label": "Pricing",
       "href": "/pricing/"
     },
     {
-      "label": "Alternatives",
-      "href": "/nightcore-maker-alternatives/"
-    },
-    {
-      "label": "What is nightcore",
-      "href": "/what-is-nightcore/"
-    },
-    {
-      "label": "Contact",
-      "href": "/contact/"
+      "label": "Account",
+      "href": "/account/"
     }
   ],
   "navGroups": [],
   "navMore": [],
   "design": {
-    "background": "#0c1220",
-    "surface": "#162033",
-    "text": "#eef3f8",
-    "accent": "#ff5a1f",
+    "background": "#171114",
+    "surface": "#241a20",
+    "text": "#f4ecf0",
+    "accent": "#ff4f8b",
     "font": "system-ui, sans-serif"
   },
   "visual": {
-    "layoutArchetype": "Tool card beside a short claim, reading sections full width",
-    "navigationModel": "Short header: brand, three links grouped, log in at the far",
-    "heroComposition": "Left claim, right tool card; the card's duration pair is the",
-    "radiusFamily": "10px controls, 16px cards",
-    "buttonGeometry": "48px filled rectangle, 10px corners, one accent fill",
-    "surfaceTreatment": "Cards are one tone lighter than the navy field, no resting s",
-    "backgroundTexture": "none",
-    "dataDisplay": "Duration pair and semitone shift inside the tool; plan limit",
-    "iconLanguage": "Almost none; the mark is two rising bars, controls use words",
+    "layoutArchetype": "A tool-console archetype: every page is one 1180px container",
+    "navigationModel": "Brand wordmark left; three grouped links (Make a nightcore,",
+    "heroComposition": "Left column: h1 plus one lede sentence and a short photo str",
+    "radiusFamily": "14px on cards and the console, 9px on buttons and fields, 99",
+    "buttonGeometry": "Filled magenta primary 48px tall with 9px radius; outlined s",
+    "surfaceTreatment": "Fill-only surfaces one tone step above the ground (#241a20 o",
+    "backgroundTexture": "None: one flat warm-dark ground; the colour comes from the c",
+    "dataDisplay": "The tool's numbers (ratio, old → new length, semitones) set",
+    "iconLanguage": "Minimal 2px-stroke line glyphs only where a control needs on",
     "sectionSequence": [
       "tool",
       "answer",
       "how-it-works",
-      "limits"
+      "limits",
+      "faq",
+      "closing-action-back-to-the-tool"
     ],
     "density": "comfortable",
     "motion": "subtle",
     "motionMotifs": [
-      "Duration figures and waveform fade in when the preview is re",
-      "One progress bar fills in place of the primary button while"
+      "The length bar animates its width to the selected ratio in 2",
+      "The result container fades and rises in (opacity 0→1, transl",
+      "Buttons deepen their fill on press, 150ms"
     ],
     "typeScale": 1.35,
     "headingWeight": 600,
     "headingCase": "none",
-    "contentMeasure": 72,
-    "maxWidth": 1200,
+    "contentMeasure": 68,
+    "maxWidth": 1180,
     "colors": {
-      "background": "#0c1220",
-      "surface": "#162033",
-      "text": "#eef3f8",
-      "accent": "#ff5a1f",
-      "secondary": "#f3d7c4",
+      "background": "#171114",
+      "surface": "#241a20",
+      "text": "#f4ecf0",
+      "accent": "#ff4f8b",
+      "secondary": "#d9a795",
       "gradient": {
         "angle": 180,
-        "from": "#291b20",
-        "to": "#552820"
+        "from": "#331822",
+        "to": "#5d2438"
       },
-      "font": "Figtree, \"Segoe UI\", sans-serif",
-      "headingFont": "Outfit, \"Segoe UI\", sans-serif"
+      "font": "'Hanken Grotesk','Segoe UI',sans-serif",
+      "headingFont": "'Unbounded','Hanken Grotesk','Segoe UI',sans-serif"
     },
     "variantDefaults": {
-      "tool": "one bounded card",
-      "hero": "left aligned claim, no eyebrow"
+      "hero": "job headline: h1 in Unbounded at display size on the left, o",
+      "tool": "console card: one bounded fill-only surface, drop zone, pill",
+      "faq": "question at 1.25rem in the display face, answer at 68ch, sep"
     },
-    "aestheticDirection": "navy booth, orange rise",
+    "aestheticDirection": "playhead & ratio",
     "customDialect": {
       "space": {
         "related": 1,
-        "group": 1.1,
+        "group": 1.15,
         "section": 1.2
       },
-      "headingTracking": "-0.02em",
       "displayFloorBoost": 1.1,
       "textureOpacity": 0,
       "motion": {
-        "duration": 0.6,
-        "distance": 0.8,
-        "ease": "cubic-bezier(0.2,0,0.2,1)"
+        "duration": 0.9,
+        "distance": 1,
+        "ease": "cubic-bezier(0.3,0,0.2,1)"
       }
     },
     "firstScreenBrief": "",
     "brandVoice": {
-      "headline": "Make a nightcore from your song",
-      "lede": "Hear the higher, shorter version, then keep the whole file."
+      "headline": "Same song, shorter and higher.",
+      "lede": "Bring a song you already have; hear it sped up and pitched higher, then download the whole nightcore free."
     },
     "signatureObject": "",
     "subjectInventory": []
@@ -341,47 +412,101 @@
         },
         {
           "type": "row",
-          "collapse": "stack",
           "children": [
             {
-              "type": "stack",
+              "type": "group",
               "span": 5,
               "children": [
                 {
                   "type": "hero",
-                  "variant": "left headline and one sentence, no picture",
-                  "source": "tool",
-                  "emphasis": "lead"
+                  "variant": "job headline: the h1 and the one-sentence lede from the froz",
+                  "emphasis": "lead",
+                  "collapse": "stack"
+                },
+                {
+                  "type": "media",
+                  "variant": "a wide dark desk photograph strip under the lede, warm-shado",
+                  "source": "answer",
+                  "collapse": "hide",
+                  "motion": "none"
                 }
               ]
             },
             {
-              "type": "stack",
+              "type": "group",
               "span": 7,
               "children": [
                 {
                   "type": "tool",
-                  "variant": "one bounded card: drop zone, three preset pills, primary but",
+                  "variant": "one bounded console card: dashed drop zone with verb label a",
                   "source": "tool",
-                  "emphasis": "lead",
-                  "capability": "nightcore-maker"
+                  "collapse": "stack",
+                  "capability": "nightcore-render",
+                  "motion": "the length bar animates its width to the selected ratio; wav"
                 }
               ]
             }
           ]
         },
         {
-          "type": "prose",
-          "source": "answer",
-          "emphasis": "normal"
+          "type": "row",
+          "children": [
+            {
+              "type": "prose",
+              "variant": "one reading column defining nightcore, bold first sentence,",
+              "source": "answer",
+              "span": 7
+            },
+            {
+              "type": "cards",
+              "variant": "three short fact cards from the answer list, aligned to the",
+              "source": "answer",
+              "span": 5
+            }
+          ]
         },
         {
-          "type": "steps",
-          "source": "how-it-works"
+          "type": "row",
+          "children": [
+            {
+              "type": "media",
+              "variant": "hands-with-cables photograph beside the steps, cut to a tall",
+              "source": "how-it-works",
+              "span": 4
+            },
+            {
+              "type": "steps",
+              "variant": "four numbered steps in one column, plain numerals at text si",
+              "source": "how-it-works",
+              "span": 8
+            }
+          ]
         },
         {
-          "type": "cards",
-          "variant": "quiet list, not icon tiles",
+          "type": "row",
+          "children": [
+            {
+              "type": "media",
+              "variant": "speaker-cone close-up, treated dark",
+              "source": "limits",
+              "span": 4
+            },
+            {
+              "type": "cards",
+              "variant": "five short boundary cards, fill-only surfaces, no outline bo",
+              "source": "limits",
+              "span": 8
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "variant": "question at text-weight display size, answer at 68ch, separa",
+          "source": "faq"
+        },
+        {
+          "type": "actions",
+          "variant": "one closing line whose link says the tool's own verb and scr",
           "source": "limits"
         },
         {
@@ -400,142 +525,33 @@
           },
           {
             "type": "hero",
+            "variant": "short headline and the one-sentence frame; the billing state",
             "source": "plans",
             "emphasis": "lead"
           },
           {
             "type": "cards",
-            "variant": "plan cards side by side with a monthly yearly toggle",
-            "source": "plans"
+            "variant": "three plan cards side by side — Free quieter outline-styled,",
+            "source": "plans",
+            "span": 12,
+            "collapse": "stack"
           },
           {
             "type": "table",
+            "variant": "one plain plan-limits table, real rules only here",
             "source": "comparison",
+            "span": 12,
             "mobilePresentation": "cards"
           },
           {
             "type": "faq",
+            "variant": "billing questions in one reading column",
             "source": "faq"
           },
           {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/privacy/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "prose",
-            "source": "your-song"
-          },
-          {
-            "type": "prose",
-            "source": "account-data"
-          },
-          {
-            "type": "prose",
-            "source": "payments"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/terms/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "prose",
-            "source": "your-rights"
-          },
-          {
-            "type": "prose",
-            "source": "plans-and-files"
-          },
-          {
-            "type": "prose",
-            "source": "acceptable-use"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/refund/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "prose",
-            "source": "cancel"
-          },
-          {
-            "type": "prose",
-            "source": "review"
-          },
-          {
-            "type": "prose",
-            "source": "after-you-cancel"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/contact/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "cards",
-            "source": "what-to-write",
-            "emphasis": "lead"
-          },
-          {
-            "type": "form",
-            "capability": "contact-note",
-            "children": [
-              {
-                "type": "textarea",
-                "label": "Message",
-                "name": "note",
-                "required": true
-              },
-              {
-                "type": "input",
-                "label": "Reply address",
-                "name": "reply",
-                "required": true,
-                "inputType": "email"
-              }
-            ]
-          },
-          {
-            "type": "prose",
-            "source": "what-we-cannot-help"
-          },
-          {
-            "type": "prose",
-            "source": "a-reply"
+            "type": "actions",
+            "variant": "one trust line (secure checkout, cancel anytime, refund page",
+            "source": "faq"
           },
           {
             "type": "footer"
@@ -551,14 +567,22 @@
             "type": "nav"
           },
           {
-            "type": "cards",
-            "variant": "two plans, monthly first, price is what is charged today",
+            "type": "hero",
             "source": "plans",
             "emphasis": "lead"
           },
           {
+            "type": "cards",
+            "variant": "the plan summary cards restated compactly, one selected",
+            "source": "plans",
+            "span": 12,
+            "collapse": "stack"
+          },
+          {
             "type": "table",
+            "variant": "plan limits as the comparison table",
             "source": "limits",
+            "span": 12,
             "mobilePresentation": "cards"
           },
           {
@@ -570,83 +594,292 @@
           }
         ]
       }
+    },
+    "/account/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "what-you-see",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "source": "what-you-see",
+            "span": 7
+          },
+          {
+            "type": "cards",
+            "variant": "the changeable things (plan, saved setups, renewal) as short",
+            "source": "what-you-can-change",
+            "span": 5
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/login/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "what-sign-in-keeps",
+            "emphasis": "lead"
+          },
+          {
+            "type": "actions",
+            "variant": "one Google sign-in button and a quiet link back to the tool",
+            "source": "what-sign-in-keeps"
+          },
+          {
+            "type": "cards",
+            "variant": "what sign-in keeps, as short cards naming each kept thing (p",
+            "source": "what-sign-in-keeps",
+            "span": 6
+          },
+          {
+            "type": "prose",
+            "source": "without-an-account",
+            "span": 12
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "what-to-write",
+            "emphasis": "lead"
+          },
+          {
+            "type": "form",
+            "variant": "email and message fields with a status line stating whether",
+            "source": "what-to-write",
+            "capability": "contact-message",
+            "children": [
+              {
+                "type": "input",
+                "label": "Your email",
+                "name": "email",
+                "required": true,
+                "inputType": "email"
+              },
+              {
+                "type": "textarea",
+                "label": "What happened, and what you expected",
+                "name": "message",
+                "required": true
+              }
+            ]
+          },
+          {
+            "type": "prose",
+            "source": "what-we-cannot-help",
+            "span": 12
+          },
+          {
+            "type": "prose",
+            "source": "a-reply",
+            "span": 12
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "your-song",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "source": "your-song",
+            "span": 12
+          },
+          {
+            "type": "prose",
+            "source": "account-data",
+            "span": 12
+          },
+          {
+            "type": "prose",
+            "source": "payments",
+            "span": 12
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "your-rights",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "source": "your-rights",
+            "span": 12
+          },
+          {
+            "type": "prose",
+            "source": "plans-and-files",
+            "span": 12
+          },
+          {
+            "type": "prose",
+            "source": "acceptable-use",
+            "span": 12
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "cancel",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "source": "cancel",
+            "span": 12
+          },
+          {
+            "type": "prose",
+            "source": "review",
+            "span": 12
+          },
+          {
+            "type": "prose",
+            "source": "after-you-cancel",
+            "span": 12
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
     }
   },
   "capabilities": [
     {
-      "id": "contact-note",
-      "title": "Contact note",
-      "summary": "Keeps the visitor's message in the browser so the form can confirm it was written.",
+      "id": "contact-message",
+      "title": "Contact form",
+      "summary": "Composes the visitor's message (email, body) and hands it to the site's contact endpoint; the status line states whether it was sent.",
       "operation": "text-transform",
       "params": {
         "pipeline": [
-          "trim"
-        ]
+          "trim",
+          "collapse-whitespace"
+        ],
+        "sourceInput": "message"
       },
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "Trimmed in the browser. The hosted form is what the owner reads.",
+      "privacyNote": "The message goes to the site owner only.",
       "inputs": [
         {
-          "id": "note",
+          "id": "email",
           "kind": "text",
-          "label": "Message",
+          "label": "Your email",
           "required": true
         },
         {
-          "id": "reply",
+          "id": "message",
           "kind": "text",
-          "label": "Reply address",
+          "label": "What happened, and what you expected",
           "required": true
         }
       ],
       "outputs": [
         {
           "kind": "text",
-          "label": "Message kept"
+          "label": "Sent confirmation"
         }
       ],
       "states": {
-        "idle": "Write a message.",
-        "working": "Keeping the message.",
-        "success": "Message kept for the owner.",
-        "error": "Add both the message and a reply address.",
-        "empty": "Nothing written yet."
+        "idle": "Empty fields with labels",
+        "working": "Sending…",
+        "success": "A status line saying the message was sent",
+        "error": "A status line saying it did not send, with the fields kept",
+        "empty": "No status line before sending"
       },
       "validation": [
         {
-          "id": "both",
-          "rule": "note and reply required",
-          "message": "Add both the message and a reply address."
+          "id": "has-email",
+          "rule": "a reply address is required",
+          "message": "Add your email so a reply can reach you."
         }
       ],
       "limits": {
-        "maxInputBytes": 8000,
-        "notes": "A short message only."
+        "maxInputBytes": 100000,
+        "notes": "Submission goes through the site's own contact endpoint; the browser-side transform only prepares the body."
       },
       "telemetry": [
-        "task-start"
+        "contact-message-run"
       ]
     }
   ],
   "toolSpecs": [
     {
-      "id": "nightcore-maker",
-      "title": "Nightcore Maker",
+      "id": "nightcore-render",
+      "title": "Nightcore render",
       "jtbd": "Turn one song the visitor already has into a faster, higher-pitched nightcore preview and a downloadable whole-song file, with speed and pitch rising together unless the visitor separates them.",
       "inputs": [
         {
-          "id": "song",
+          "id": "source",
           "kind": "file",
-          "label": "Your song",
-          "required": true,
-          "typical": {
-            "kind": "song",
-            "profile": "a complete 3-5 min MP3 or WAV with vocals, 4-10 MB"
-          }
+          "label": "Choose a song",
+          "required": true
         },
         {
-          "id": "preset",
+          "id": "ratio",
           "kind": "select",
           "label": "Starting point",
           "required": true,
@@ -664,25 +897,80 @@
               "label": "Extreme 1.40×"
             }
           ]
-        },
-        {
-          "id": "semitone-offset",
-          "kind": "number",
-          "label": "Pitch apart from speed",
-          "placeholder": "0"
         }
       ],
       "output": {
-        "label": "Nightcore preview and file",
-        "description": "A player, a line reading old duration, new duration and semitone shift, and a WAV or 320 kbps mp3 download of the whole rendered song. Default rate 1.25 shortens duration by dividing by 1.25. Semitone"
+        "label": "Nightcore preview and whole-song download",
+        "description": "A playable preview with new length and semitone shift, then WAV or 320 kbps MP3 of the whole song, no watermark, no account."
       },
       "acceptance": [
         {
-          "id": "classic-short",
-          "given": {
-            "preset": "1.25",
-            "semitone-offset": "0"
-          },
+          "id": "classic-math",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "2:24"
+            },
+            {
+              "kind": "contains",
+              "value": "3.9"
+            },
+            {
+              "kind": "non-empty"
+            }
+          ],
+          "files": {
+            "source": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
+          }
+        },
+        {
+          "id": "honest-download",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "nightcore"
+            },
+            {
+              "kind": "non-empty"
+            }
+          ],
+          "files": {
+            "source": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
+          }
+        },
+        {
+          "id": "failed-read",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "could not be read"
+            },
+            {
+              "kind": "non-empty"
+            }
+          ],
+          "files": {
+            "source": {
+              "name": "not-a-song.mp3",
+              "mimeType": "audio/mpeg",
+              "base64": "dGhpcyBpcyBub3QgYXVkaW8="
+            }
+          }
+        },
+        {
+          "id": "separated-pitch",
+          "given": {},
           "expect": [
             {
               "kind": "contains",
@@ -690,38 +978,24 @@
             },
             {
               "kind": "contains",
-              "value": "3.9"
+              "value": "+2"
+            },
+            {
+              "kind": "non-empty"
             }
           ],
           "files": {
-            "song": {
+            "source": {
               "name": "shipsite-test-music.wav",
               "mimeType": "audio/wav",
               "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
             }
-          },
-          "expectedState": "success"
-        },
-        {
-          "id": "unreadable",
-          "given": {
-            "preset": "1.25"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "could not be read"
-            }
-          ],
-          "files": {
-            "song": null
-          },
-          "expectedState": "error"
+          }
         }
       ],
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "The file is decoded and rendered in the browser. It is not uploaded."
+      "privacyNote": "No upload happens; the page says so in the drop zone and shows no upload toast."
     }
   ],
   "runtimeRequirements": {
@@ -732,10 +1006,16 @@
     "toolPromises": [
       "Turn one song the visitor already has into a faster, higher-pitched nightcore preview and a downloadable whole-song file, with speed and pitch rising together unless the visitor separates them."
     ],
-    "requiresAuth": false,
+    "requiresAuth": true,
     "requiresBilling": false
   },
   "publicSalesAllowed": false,
+  "freeFirstLaunch": {
+    "reason": "live_keys_missing",
+    "deferred": [
+      "live_payment_keys"
+    ]
+  },
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -744,9 +1024,9 @@
   "assetPlan": [
     {
       "path": "/images/booth-hands.png",
-      "subject": "Hands on a laptop in a dark room",
+      "subject": "A hand on a laptop trackpad at a dark desk — the visitor mid-job, about to drop their song",
       "purpose": "",
-      "alt": "Hands on a laptop in a dark room",
+      "alt": "A hand rests on a laptop trackpad at a dark desk beside a mug",
       "source": "https://images.pexels.com/photos/2047910/pexels-photo-2047910.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
       "sourcePage": "https://www.pexels.com/photo/person-holding-apple-macbook-pro-2047910/",
       "license": "pexels-license",
@@ -759,14 +1039,14 @@
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null,
-      "treatment": "Wide crop under the steps, no frame",
-      "caption": "The song is already on the laptop."
+      "treatment": "Set as a narrow strip under the home lede, darkened into the page's warm-plum ground so it reads as the visitor's own desk rather than a stock hero; never above",
+      "shape": "wide rounded rectangle strip"
     },
     {
       "path": "/images/headphones-night.png",
-      "subject": "Headphones on a dark desk",
+      "subject": "Silver over-ear headphones and dark gear on a black surface at night",
       "purpose": "",
-      "alt": "Over-ear headphones on a dark desk",
+      "alt": "Silver over-ear headphones resting on a dark surface at night",
       "source": "https://images.pexels.com/photos/577768/pexels-photo-577768.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
       "sourcePage": "https://www.pexels.com/photo/silver-beats-by-dr-dre-studio-and-nikon-camera-lens-cover-577768/",
       "license": "pexels-license",
@@ -779,13 +1059,14 @@
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null,
-      "treatment": "Floated beside the answer column"
+      "treatment": "A dark figure beside the nightcore definition column, tones pulled toward the page ground so it sits as one of the page's own materials",
+      "shape": "tall rounded rectangle"
     },
     {
       "path": "/images/cable-hands.png",
-      "subject": "Hands holding an audio cable",
+      "subject": "A hand holding four colour-coded audio connectors with black cables",
       "purpose": "",
-      "alt": "Hands holding an audio cable",
+      "alt": "A hand holds four colour-coded audio connectors",
       "source": "https://images.pexels.com/photos/19962372/pexels-photo-19962372.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
       "sourcePage": "https://www.pexels.com/photo/man-hand-holding-wires-19962372/",
       "license": "pexels-license",
@@ -798,13 +1079,14 @@
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null,
-      "treatment": "Beside the steps, same radius as the tool card"
+      "treatment": "Set at the how-it-works column's left as a warm-toned figure; the connectors' warm golds echo the peach readout colour",
+      "shape": "tall rounded rectangle"
     },
     {
       "path": "/images/speaker-close.png",
-      "subject": "A speaker cone",
+      "subject": "Close-up of a copper woven speaker cone with a brushed-metal centre",
       "purpose": "",
-      "alt": "Close view of a speaker cone",
+      "alt": "Close-up of a copper-toned woven speaker cone",
       "source": "https://images.pexels.com/photos/373632/pexels-photo-373632.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
       "sourcePage": "https://www.pexels.com/photo/gold-and-gray-bullet-tweeter-speaker-373632/",
       "license": "pexels-license",
@@ -817,7 +1099,8 @@
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null,
-      "treatment": "Small figure at the end of the limits list"
+      "treatment": "A dark macro figure anchoring the boundaries column; its coppers sit with the peach readout family",
+      "shape": "tall rounded rectangle"
     },
     {
       "path": "/images/entities/songs-a-month.svg",
@@ -964,26 +1247,26 @@
       "fallbackQuery": null
     }
   ],
-  "recipeCss": ":root{--background:#0c1220;--surface:#162033;--text:#eef3f8;--accent:#ff5a1f;--secondary:#f3d7c4;--headingFont:Outfit,\\\"Segoe UI\\\",sans-serif;--font:Figtree,\\\"Segoe UI\\\",sans-serif;--space-related:8px;--space-group:16px;--space-section:40px}html,body{margin:0;background:var(--background);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.5}h1,h2,h3{font-family:var(--headingFont);font-weight:600;text-wrap:balance}p,li{text-wrap:pretty}.page{max-width:1200px;margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}.btn{min-height:48px;border-radius:10px;border:0;padding:0 18px;font:inherit;font-weight:600;background:var(--accent);color:#1a0c06}.btn:hover{background:#ff7a4a}.btn:active{background:#d84312}.btn:focus-visible{outline:3px solid var(--secondary);outline-offset:2px}.btn[aria-disabled=true]{background:#6b3a28;color:#e7c2b0}.drop{border:2px dashed #8aa0bd;border-radius:12px;min-height:76px}.drop.over{border-style:solid;border-color:var(--accent)}@media (prefers-reduced-motion:reduce){*{transition:none!important}}",
+  "recipeCss": ":root{--background:#171114;--surface:#241a20;--surface-2:#2e2128;--text:#f4ecf0;--muted:#cbb8c1;--accent:#ff4f8b;--on-accent:#2a0714;--readout:#d9a795;--line:#7d6270;--line-strong:#9a8290;--radius:14px;--radius-sm:9px;--space-1:8px;--space-2:16px;--space-3:24px;--space-4:40px;--space-5:64px;--measure:68ch;--max-width:1180px;font-size:17px}html,body{margin:0;background:var(--background);color:var(--text);font-family:'Hanken Grotesk','Segoe UI',sans-serif;line-height:1.55}h1,h2,h3,.display{font-family:'Unbounded','Hanken Grotesk',sans-serif;font-weight:600;letter-spacing:-0.015em;text-wrap:balance}p,li,figcaption{text-wrap:pretty}a{color:var(--text)}.btn-primary{background:var(--accent);color:var(--on-accent);border:0;border-radius:var(--radius-sm);min-height:48px;padding:0 var(--space-3);font:inherit;font-weight:700}.btn-primary:hover{background:#ff6fa0}.btn-primary:active{background:#e63873}.btn-primary[aria-disabled='true']{background:#5d2b3d;color:#e9b9ca;cursor:not-allowed}.btn-secondary{background:transparent;color:var(--text);border:2px solid var(--line);border-radius:var(--radius-sm);min-height:44px;padding:0 var(--space-3);font:inherit;font-weight:600}.btn-secondary:hover{border-color:var(--line-strong);background:var(--surface-2)}.btn-secondary:active{background:#3a2a33}.pill{border:2px solid var(--line);background:transparent;color:var(--text);border-radius:999px;min-height:44px;padding:0 var(--space-2);font:inherit;font-weight:600}.pill:hover{border-color:var(--line-strong);background:var(--surface-2)}.pill:active{background:#3a2a33}.pill[aria-pressed='true']{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.drop{border:2px dashed var(--line-strong);border-radius:var(--radius);padding:var(--space-3)}.drop:hover{background:var(--surface-2)}.drop.is-over{border-color:var(--accent);background:var(--surface-2)}.quiet-link{color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:24px}.quiet-link:hover{color:var(--text)}.readout{color:var(--readout);font-family:'Unbounded',sans-serif}input,select,textarea{background:var(--surface-2);border:2px solid var(--line);border-radius:var(--radius-sm);color:var(--text);font:inherit;min-height:44px;padding:0 var(--space-2)}input[type='checkbox']{appearance:none;min-height:0;width:20px;height:20px;border-radius:5px;border:2px solid var(--line);display:inline-grid;place-content:center;vertical-align:middle}input[type='checkbox']:checked{background:var(--accent);border-color:var(--accent)}input[type='checkbox']:checked::before{content:'';width:10px;height:10px;background:var(--on-accent);border-radius:2px}input[type='range']{accent-color:var(--accent);border:0;padding:0}:focus-visible{outline:3px solid var(--accent);outline-offset:2px} @media (max-width:900px){.stage{display:flex;flex-direction:column}.stage .hero-media,.stage .attrib{display:none}.stage .lede{order:2;font-size:16px}.stage .tool{order:1}.stage .plans-line{order:3}.tool .result{margin-top:var(--space-2)}.readiness{display:none!important}.btn-primary[aria-disabled='true']{min-height:44px}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
     "executableCapabilityIds": [
-      "contact-note",
-      "nightcore-maker"
+      "contact-message",
+      "nightcore-render"
     ],
-    "authE2E": false,
+    "authE2E": true,
     "billingE2E": false,
     "backendMode": "WORKER_REQUIRED"
   },
   "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap"
   ],
   "ogImage": "/images/booth-hands.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
     {
-      "title": "Make",
+      "title": "Product",
       "links": [
         {
           "label": "Nightcore Maker",
@@ -994,33 +1277,32 @@
           "href": "/pricing/"
         },
         {
-          "label": "Alternatives",
-          "href": "/nightcore-maker-alternatives/"
+          "label": "Checkout",
+          "href": "/checkout/"
         },
         {
-          "label": "What is nightcore",
-          "href": "/what-is-nightcore/"
+          "label": "Account",
+          "href": "/account/"
+        },
+        {
+          "label": "Log in",
+          "href": "/login/"
         }
       ]
     },
     {
-      "title": "Support",
+      "title": "Trust",
       "links": [
         {
-          "label": "Contact us",
+          "label": "Contact",
           "href": "/contact/"
-        }
-      ]
-    },
-    {
-      "title": "Legal",
-      "links": [
+        },
         {
-          "label": "Privacy policy",
+          "label": "Privacy",
           "href": "/privacy/"
         },
         {
-          "label": "Terms of use",
+          "label": "Terms",
           "href": "/terms/"
         },
         {
@@ -1030,21 +1312,5 @@
       ]
     }
   ],
-  "footerNote": "Nightcore Maker is an independent site run by its owner. It is not affiliated with YouTube, any record label, or the tools named for comparison.",
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in",
-      "payment_platform"
-    ]
-  },
-  "analyticsTags": {
-    "clarity": "zlje6oazo4",
-    "cloudflare": "84fa95b7562042a6b7356aec7e068fd3",
-    "plausible": {
-      "src": "https://plausible.shipsolo.io/js/script.js",
-      "domain": "nightcoremaker.app"
-    }
-  }
+  "footerNote": "Nightcore Maker is an independent site run by its owner and is not affiliated with YouTube, any record label, or the tools named for comparison. Plans are prepaid; refunds follow the refund page."
 }
