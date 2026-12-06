@@ -72,7 +72,7 @@ const en: UiStrings = {
   copyLink: "Copy a link back to this tool",
   copyLinkDone: "Link copied",
   exampleButton: "Try the example song",
-  exampleCredit: "Demo track: “Come Up For Air” — free to use and adapt",
+  exampleCredit: "Demo track: “Come Up For Air” by SackJo22 feat. Alex, Anchor Mejans, Snowflake and Magic Moon (ccMixter), CC BY 3.0",
   errTooBig: "This file is over the 100 MB a browser can hold. Trim it or use a smaller file.",
   errUnreadable: "This file could not be read — try an MP3 or WAV.",
   errExport: "The download failed. Your preview is still here.",

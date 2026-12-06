@@ -16,17 +16,17 @@ export default function LoginPage({ content, config }: PageProps) {
           <div className="lede"><RichText text={content.heroText ?? ""} /></div>
         </section>
 
-        <section className="sec" id="sign-in">
+        <section className="sec" id={keeps?.id ?? "sign-in"}>
           <div className="cols">
             <div className="login-panel">
               <AccountArea layout="list" />
               <p className="hint">
-                The button above starts Google sign-in. The button above opens Google's sign-in window; no password is stored here.
+                The button above opens Google's sign-in window; no password is stored here.
               </p>
             </div>
             {keeps ? (
               <div className="prose">
-                <h2 id={keeps.id}>{keeps.title}</h2>
+                <h2>{keeps.title}</h2>
                 <RichText text={keeps.body ?? ""} />
                 {(keeps.items ?? []).map((item) => (
                   <div key={item.title}>

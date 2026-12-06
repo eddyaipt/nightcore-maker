@@ -138,6 +138,13 @@ export type ToolSpec = {
 };
 
 export type SiteConfig = {
+  analyticsTags?: {
+    ga4?: string;
+    clarity?: string;
+    gtm?: string;
+    cloudflare?: string;
+    plausible?: { src?: string; domain?: string };
+  };
   title: string;
   description: string;
   brandName: string;

@@ -36,7 +36,7 @@ export default function CheckoutPage({ content, config }: PageProps) {
         {limits?.table ? (
           <section className="sec" id={limits.id}>
             <div className="prose">
-              <h2 id={limits.id}>{limits.title}</h2>
+              <h2>{limits.title}</h2>
               <RichText text={limits.body ?? ""} />
             </div>
             <div className="table-box">

@@ -1,6 +1,6 @@
 {
-  "title": "Nightcore Maker log in",
-  "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. The tool on the home page does not require an account.",
+  "title": "Nightcore Maker log in — paid plans coming soon",
+  "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. Paid plans are coming soon; the home tool needs no account.",
   "h1": "Log in",
   "heroText": "Sign in to keep a paid plan and your saved setups on later visits.",
   "ctas": [
@@ -51,8 +51,8 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Nightcore Maker log in",
-    "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. The tool on the home page does not require an account.",
+    "name": "Nightcore Maker log in — paid plans coming soon",
+    "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. Paid plans are coming soon; the home tool needs no account.",
     "url": "https://site.example/login/"
   }
 }

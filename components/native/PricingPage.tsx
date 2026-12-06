@@ -22,7 +22,7 @@ export default function PricingPage({ content, config }: PageProps) {
         {plans ? (
           <section className="sec" id="plans">
             <div className="prose">
-              <h2 id={plans.id}>{plans.title}</h2>
+              <h2>{plans.title}</h2>
               <RichText text={plans.body ?? ""} />
             </div>
             <div className="plans">
@@ -53,7 +53,7 @@ export default function PricingPage({ content, config }: PageProps) {
         {comparison?.table ? (
           <section className="sec" id="comparison">
             <div className="prose">
-              <h2 id={comparison.id}>{comparison.title}</h2>
+              <h2>{comparison.title}</h2>
               <RichText text={comparison.body ?? ""} />
             </div>
             <div className="table-box">
@@ -90,9 +90,9 @@ export default function PricingPage({ content, config }: PageProps) {
         ) : null}
 
         {faqSection ? (
-          <section className="sec" id="checkout-faq">
+          <section className="sec" id={faqSection.id}>
             <div className="prose">
-              <h2 id={faqSection.id}>{faqSection.title}</h2>
+              <h2>{faqSection.title}</h2>
               <RichText text={faqSection.body ?? ""} />
             </div>
             <FaqList faq={(content.faq ?? []) as CopyFaq[]} />

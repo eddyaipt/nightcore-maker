@@ -30,17 +30,17 @@ export default function HomePage({ content, config }: PageProps) {
         {getBack ? (
           <section className="sec" id={getBack.id}>
             <div className="prose">
-              <h2 id={getBack.id}>{getBack.title}</h2>
+              <h2>{getBack.title}</h2>
               {getBack.body ? <RichText text={getBack.body} /> : null}
             </div>
           </section>
         ) : null}
 
         {answer ? (
-          <section className="sec">
+          <section className="sec" id={answer.id}>
             <div className="cols">
               <div className="prose">
-                <h2 id={answer.id}>{answer.title}</h2>
+                <h2>{answer.title}</h2>
                 {answer.body ? <RichText text={answer.body} /> : null}
               </div>
               <div className="cards">
@@ -65,7 +65,7 @@ export default function HomePage({ content, config }: PageProps) {
               />
               <div>
                 <div className="prose">
-                  <h2 id={howItWorks.id}>{howItWorks.title}</h2>
+                  <h2>{howItWorks.title}</h2>
                   {howItWorks.body ? <RichText text={howItWorks.body} /> : null}
                 </div>
                 <ol className="steps">
@@ -93,7 +93,7 @@ export default function HomePage({ content, config }: PageProps) {
               />
               <div>
                 <div className="prose">
-                  <h2 id={limits.id}>{limits.title}</h2>
+                  <h2>{limits.title}</h2>
                   {limits.body ? <RichText text={limits.body} /> : null}
                 </div>
                 <div className="cards">

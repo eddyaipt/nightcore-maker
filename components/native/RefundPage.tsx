@@ -17,7 +17,7 @@ export default function RefundPage({ content, config }: PageProps) {
         <div className="reading">
           {sections.map((section) => (
             <section className="sec" id={section.id} key={section.id}>
-              <h2 id={section.id}>{section.title}</h2>
+              <h2>{section.title}</h2>
               {section.body ? (
                 <div className="prose">
                   <RichText text={section.body} />

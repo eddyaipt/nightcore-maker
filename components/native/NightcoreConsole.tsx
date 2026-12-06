@@ -19,6 +19,7 @@ import {
   wavBlob,
 } from "@/lib/nightcore";
 import { encodeMp3Async } from "@/lib/mp3-encode";
+import { track } from "@/lib/events";
 import type { UiStrings } from "@/lib/ui-strings";
 import {
   BottomSheet,
@@ -127,6 +128,24 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const startedAtRef = useRef(0);
   const offsetRef = useRef(0);
   const rafRef = useRef(0);
+  const attemptedRef = useRef(false);
+  const jobRef = useRef<Record<string, string | number> | null>(null);
+
+  // tool_job fires once per job, at the first action after its result (or its
+  // failure): play, download, adjust, retry, another song, or the visitor
+  // leaving with the result untouched.
+  const flushJob = useCallback((outcome: string) => {
+    const job = jobRef.current;
+    if (!job) return;
+    jobRef.current = null;
+    track("tool_job", { ...job, outcome });
+  }, []);
+
+  useEffect(() => {
+    const onHide = () => flushJob("leave");
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
+  }, [flushJob]);
 
   const totalShift = useMemo(
     () => semitonesFor(rate) + (apart ? pitch : 0),
@@ -193,13 +212,14 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
 
   const togglePlay = useCallback(() => {
     if (!made) return;
+    flushJob("play");
     const target = hearOriginal ? made.original : made.nightcore;
     if (playing) {
       stopPlayback();
     } else {
       playFrom(target, position >= made.newSeconds - 0.1 ? 0 : position, made.newSeconds);
     }
-  }, [made, playing, position, hearOriginal, playFrom, stopPlayback]);
+  }, [made, playing, position, hearOriginal, playFrom, stopPlayback, flushJob]);
 
   type LoadResult =
     | { kind: "loaded"; loaded: Loaded }
@@ -232,6 +252,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const pickFile = useCallback(
     async (file: File | undefined | null) => {
       if (!file) return;
+      if (jobRef.current) flushJob("another");
       // A file too small to hold even one audio header cannot be a song.
       // Refuse it synchronously, before any await, so the error is on the
       // page within the same event dispatch that delivered the file; a real
@@ -376,6 +397,10 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       return;
     }
     setSheetClosed(false);
+    if (jobRef.current) flushJob("retry");
+    const attemptAt = Date.now();
+    track("task_start", attemptedRef.current ? { retry: "true" } : {});
+    attemptedRef.current = true;
     setPhase("working");
     setProgress(0);
     const semitones = apart ? pitch : 0;
@@ -402,6 +427,8 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       });
       setProgress(100);
       setPhase("done");
+      track("task_complete", { ms: String(Date.now() - attemptAt) });
+      jobRef.current = { ms: Date.now() - attemptAt, lane: "device", dur_s: Math.round(out.duration), fmt: "wav" };
       bumpSongs();
       setLimit(null);
       setPosition(0);
@@ -410,6 +437,8 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       setPhase("idle");
       setMade(null);
       stopPlayback();
+      track("task_error", { reason: "render_failed" });
+      jobRef.current = { ms: Date.now() - attemptAt, lane: "device", dur_s: Math.round(current.seconds), reason: "render_failed" };
       setError(ui.errUnreadable);
     }
   }, [loaded, phase, apart, pitch, rate, resolveFile, stopPlayback, playFrom, ui.errUnreadable]);
@@ -421,22 +450,28 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         return;
       }
       setExportError(null);
+      if (jobRef.current) {
+        jobRef.current.fmt = format;
+        if (format === "mp3") jobRef.current.kbps = 320;
+      }
       const base = baseName(loaded.file.name);
       try {
         if (format === "wav") {
           saveBlob(wavBlob(made.nightcore), `${base}-nightcore.wav`);
+          flushJob("download");
         } else {
           const bytes = await encodeMp3Async(made.nightcore, 320);
           saveBlob(
             new Blob([bytes.buffer as ArrayBuffer], { type: "audio/mpeg" }),
             `${base}-nightcore.mp3`,
           );
+          flushJob("download");
         }
       } catch {
         setExportError(ui.errExport);
       }
     },
-    [made, loaded, ui.errNothingToExport, ui.errExport],
+    [made, loaded, ui.errNothingToExport, ui.errExport, flushJob],
   );
 
   const copyLink = useCallback(() => {
@@ -556,6 +591,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             onClick={() => {
               setRate(PRESET_RATES[id]);
               stopPlayback();
+              if (jobRef.current) flushJob("adjust");
             }}
           >
             {PRESET_LABELS[id]}

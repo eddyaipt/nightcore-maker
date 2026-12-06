@@ -23,7 +23,7 @@ export default function ContactPage({ content, config }: PageProps) {
         {whatToWrite ? (
           <section className="sec" id={whatToWrite.id}>
             <div className="prose">
-              <h2 id={whatToWrite.id}>{whatToWrite.title}</h2>
+              <h2>{whatToWrite.title}</h2>
               <RichText text={whatToWrite.body ?? ""} />
             </div>
             <div className="cards cards-2">

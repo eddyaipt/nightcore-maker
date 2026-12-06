@@ -66,7 +66,7 @@ h1{font-size:clamp(30px,3.4vw,44px);line-height:1.1;margin:var(--s2) 0 var(--s2)
 .pill{flex:1;min-height:44px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--text);font:inherit;font-weight:600;cursor:pointer;padding:0 var(--s1)}
 .pill:hover{border-color:var(--text)}
 .pill:active{background:#382a31}
-.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pill[aria-pressed="true"]{background:var(--surface-2);border-color:var(--text);color:var(--text);text-decoration:underline;text-underline-offset:3px}
 .pitch-row{display:flex;align-items:center;gap:var(--s2);color:var(--muted);font-size:15px}
 .pitch-row output{color:var(--readout);font-weight:600;min-width:52px}
 .pitch-row[hidden]{display:none}
@@ -151,7 +151,7 @@ dl.faq dd{margin:0;color:var(--muted)}
 .updated{color:#9b8894;font-size:14px;margin:var(--s2) 0 0}
 
 /* Contact form */
-.contact-form{display:flex;flex-direction:column;gap:var(--s2);max-width:560px;background:var(--surface);border-radius:var(--radius);padding:var(--s3)}
+.contact-form{display:flex;flex-direction:column;gap:var(--s2);max-width:560px;background:var(--surface);border-radius:var(--radius);padding:var(--s3);margin-left:calc(var(--s3) * -1)}
 .contact-form label{font-weight:600;font-size:15px}
 .contact-form input,.contact-form textarea{background:var(--surface-2);border:2px solid var(--line);border-radius:var(--radius-sm);color:var(--text);font:inherit;padding:12px;min-height:44px}
 .contact-form input:hover,.contact-form textarea:hover{border-color:#6e5260}
@@ -192,6 +192,7 @@ footer{border-top:1px solid var(--line);padding:var(--s4) 0;color:var(--muted);f
 .table-box td{color:var(--muted)}
 .cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2)}
 .account-panel,.login-panel,.checkout-panel{background:var(--surface);border-radius:var(--radius);padding:var(--s3);display:flex;flex-direction:column;gap:var(--s2);max-width:640px}
+.login-panel{margin-left:calc(var(--s3) * -1)}
 .field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
 .field input,.field select{background:var(--surface-2);border:2px solid var(--line);border-radius:var(--radius-sm);color:var(--text);font:inherit;padding:12px;min-height:44px}
 .field input:hover,.field select:hover{border-color:#6e5260}
