@@ -11,11 +11,10 @@ import { siteConfig } from "@/lib/site-config";
  * vendor's script to <head>, and on a preview or a dev build it returns at
  * once, so QA's preview never reports a visit to the owner's accounts.
  *
- * A production build already carries Clarity, Cloudflare Web Analytics and
- * Plausible in the document itself (scripts/inject-analytics-tags.mjs,
+ * A production build already carries GA4, Clarity, Cloudflare Web Analytics
+ * and Plausible in the document itself (scripts/inject-analytics-tags.mjs,
  * postbuild), so this effect leaves alone any vendor whose loader is already in
- * <head> — loading it a second time would count every visit twice. GA4 is the
- * one that lives here: its bootstrap is ordinary code, never script text.
+ * <head> — loading it a second time would count every visit twice.
  *
  * The vendor bootstrap is ordinary code, never script text: no string here is
  * evaluated, and the only addresses it names are the four vendors' loaders.
@@ -54,7 +53,10 @@ export function AnalyticsTags() {
         (element) => element.getAttribute("src") === src,
       );
 
-    if (tags.ga4) {
+    const ga4Src = tags.ga4
+      ? GA4_LOADER + encodeURIComponent(tags.ga4)
+      : "";
+    if (tags.ga4 && !loaded(ga4Src)) {
       const dataLayer: unknown[] = w.dataLayer ?? (w.dataLayer = []);
       // The vendor's own bootstrap, written as ordinary code: queue every
       // call until gtag.js arrives and reads the queue. `arguments` is what

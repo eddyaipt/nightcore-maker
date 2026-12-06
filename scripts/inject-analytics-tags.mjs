@@ -10,12 +10,12 @@
 // NEXT_PUBLIC_BUILD_ENV=production compile the rest of the site uses, so QA's
 // preview never reports a visit to the owner's accounts.
 //
-// Only vendors whose loader is a plain external script are written here.
-// GA4 needs a bootstrap of its own (window.dataLayer, gtag("js"),
-// gtag("config")), and that is ordinary code in
-// components/site/AnalyticsTags.tsx — never script text — which loads it on
-// the production build only and skips any vendor already in <head>, so nothing
-// is loaded or counted twice.
+// GA4 is written here too: its loader plus the vendor's own bootstrap
+// (window.dataLayer, gtag("js"), gtag("config")) as one inline script, so the
+// document carries the measurement without waiting for hydration.
+// components/site/AnalyticsTags.tsx still owns the same loader as a run-time
+// fallback on the production build, and skips any vendor already in <head>,
+// so nothing is loaded or counted twice.
 //
 // Every address this file writes is one of the vendors' own loaders or the
 // Plausible loader named in the config; the ids and the Plausible origin are
@@ -39,13 +39,27 @@ function escapeAttribute(value) {
 
 /**
  * The script tags for one site config's analyticsTags, each one only when its
- * key is there. Deterministic order: Clarity, Cloudflare, Plausible.
- * @param {{ clarity?: string, cloudflare?: string, plausible?: { src?: string, domain?: string } | null } | null | undefined} tags
+ * key is there. Deterministic order: GA4, Clarity, Cloudflare, Plausible.
+ * @param {{ ga4?: string, clarity?: string, cloudflare?: string, plausible?: { src?: string, domain?: string } | null } | null | undefined} tags
  * @returns {{ src: string, markup: string }[]}
  */
 export function analyticsScriptTags(tags) {
   const out = [];
   if (!tags) return out;
+
+  if (typeof tags.ga4 === "string" && tags.ga4) {
+    // The id goes into the vendor's own bootstrap, so nothing that could break
+    // out of a script or attribute survives it.
+    const ga4Id = tags.ga4.replaceAll(/["'<>\\]/g, "");
+    const src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`;
+    const bootstrap =
+      `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}` +
+      `gtag("js",new Date());gtag("config","${ga4Id}");`;
+    out.push({
+      src,
+      markup: `<script>${bootstrap}</script>\n    <script async src="${escapeAttribute(src)}"></script>`,
+    });
+  }
 
   if (typeof tags.clarity === "string" && tags.clarity) {
     const src = CLARITY_LOADER + encodeURIComponent(tags.clarity);
