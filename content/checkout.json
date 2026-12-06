@@ -1,6 +1,6 @@
 {
-  "title": "Nightcore Maker checkout — plans coming soon",
-  "description": "Nightcore Maker plans are coming soon. Compare what Free and Plus will include, then pay for the monthly or yearly period you choose when checkout opens.",
+  "title": "Nightcore Maker checkout — Plus monthly or yearly",
+  "description": "Pay for Nightcore Maker Plus at hosted checkout: the monthly or yearly period you choose.",
   "h1": "Checkout",
   "heroText": "These plans are for people who make nightcore often enough to want a paid plan. The working tool stays on [Make a nightcore from your song](/).",
   "ctas": [],
@@ -96,8 +96,8 @@
     "@graph": [
       {
         "@type": "WebPage",
-        "name": "Nightcore Maker checkout — plans coming soon",
-        "description": "Nightcore Maker plans are coming soon. Compare what Free and Plus will include, then pay for the monthly or yearly period you choose when checkout opens.",
+        "name": "Nightcore Maker checkout — Plus monthly or yearly",
+        "description": "Pay for Nightcore Maker Plus at hosted checkout: the monthly or yearly period you choose.",
         "url": "https://site.example/checkout/"
       },
       {

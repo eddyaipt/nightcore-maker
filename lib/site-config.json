@@ -216,8 +216,8 @@
     {
       "path": "/checkout/",
       "contentKey": "checkout",
-      "title": "Nightcore Maker checkout — plans coming soon",
-      "description": "Nightcore Maker plans are coming soon. Pick the monthly or yearly Plus period you want when checkout opens; the working tool stays free.",
+      "title": "Nightcore Maker checkout — Plus monthly or yearly",
+      "description": "Pay for Nightcore Maker Plus at hosted checkout: the monthly or yearly period you choose; the working tool stays free.",
       "index": false,
       "canonical": "/checkout/",
       "navLabel": "Checkout",

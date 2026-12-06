@@ -90,7 +90,9 @@ export function CheckoutPage() {
             ) : (
               <p className="checkout__note">{ui.comingSoon}</p>
             )}
-            <p className="checkout__note">{ui.checkoutUnavailable}</p>
+            {salesOpen ? null : (
+              <p className="checkout__note">{ui.checkoutUnavailable}</p>
+            )}
           </div>
         </div>
       </main>

@@ -2,7 +2,7 @@
 export type Billing = "monthly" | "yearly";
 
 export type Tier = {
-  id: "plus" | "studio";
+  id: "plus" | "studio"; // "studio" is not sold any more; kept for legacy reads
   name: string;
   popular: boolean;
   monthly: number;
@@ -23,17 +23,11 @@ export const TIERS: Tier[] = [
     monthlyPlanId: "plus",
     yearlyPlanId: "plus-annual",
   },
-  {
-    id: "studio",
-    name: "Studio",
-    popular: false,
-    monthly: 12.99,
-    yearly: 129,
-    save: 17,
-    monthlyPlanId: "studio",
-    yearlyPlanId: "studio-annual",
-  },
 ];
+// The owner opened Plus only (2026-12): Studio waits until there is volume,
+// so it is not listed or sold. PLAN_LIMITS.studio stays below for a legacy
+// buyer's entitlement mapping.
+
 
 /**
  * The per-tier limits the pricing contract sets (pricing.md, tiers[].limits):

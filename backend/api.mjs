@@ -57,30 +57,9 @@ const PLANS = [
       "WAV and 320 kbps MP3, no watermark",
     ],
   },
-  {
-    id: "studio",
-    name: "Studio",
-    amount_usd: 12.99,
-    period: "month",
-    entitlements: [
-      "Everything in Plus",
-      "20 songs in one batch",
-      "100 saved setups",
-      "Light treble lift at export",
-    ],
-  },
-  {
-    id: "studio-annual",
-    name: "Studio, yearly",
-    amount_usd: 129,
-    period: "year",
-    entitlements: [
-      "Everything in Plus",
-      "20 songs in one batch",
-      "100 saved setups",
-      "Light treble lift at export",
-    ],
-  },
+  // Studio is not on sale: the owner opened Plus only (2026-12) until there
+  // is volume. TIER_LIMITS.studio and tierOf still resolve a legacy "studio"
+  // plan id to its entitlements, so an existing subscriber keeps what they paid for.
 ];
 
 /* The pricing contract's own numbers, per tier, exactly as lib/plans.ts holds them. */
@@ -734,8 +713,9 @@ async function stripeCreate(env, plan, session, request) {
   return data?.url || null;
 }
 
-/* What is on sale, per the approved pricing contract: Plus and Studio,
-   each monthly and yearly, in the owner's Waffo store. */
+/* What is on sale: Plus only — the owner opened Plus monthly and yearly
+   (2026-12), each in the owner's Waffo store; Studio waits until there is
+   volume. */
 const PRODUCT_BY_PLAN = {
   plus: "PROD_6zPoXEUFXLEmP92JNTeP65",
   "plus-annual": "PROD_6S6XEnR2lyPBVdoL7xFVgz",
