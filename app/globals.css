@@ -232,3 +232,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,output:focus-visible,[t
 }
 .splitnote { margin-top: -0.4rem; }
 .outname { margin-top: 0.6rem; word-break: break-word; }
+
+.credit-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--ink-dim, #b9a7b1);
+  font-weight: 400;
+}

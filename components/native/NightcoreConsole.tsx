@@ -103,6 +103,10 @@ function baseName(fileName: string): string {
 export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  /* True while the loaded file is the demo track, so its licence credit
+     (CC BY 3.0 asks for attribution) shows on the page, not only in a data
+     attribute. */
+  const [isExample, setIsExample] = useState(false);
   const [made, setMade] = useState<Made | null>(null);
   const [rate, setRate] = useState<number>(PRESET_RATES.classic);
   const [apart, setApart] = useState(false);
@@ -299,7 +303,9 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   useEffect(() => {
     const el = fileInputRef.current;
     if (!el) return;
-    const handler = () => void pickFile(el.files?.[0]);
+    const handler = () => {
+      void pickFile(el.files?.[0]);
+    };
     el.addEventListener("change", handler);
     el.addEventListener("input", handler);
     return () => {
@@ -575,6 +581,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           <span>
             {ui.fileAdded} · {formatClock(loaded.seconds)}
           </span>
+          {isExample ? <span className="credit-note">{ui.exampleCredit}</span> : null}
         </div>
       ) : null}
 
