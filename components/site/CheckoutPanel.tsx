@@ -14,7 +14,7 @@ export function CheckoutPanel({ labels }: { labels?: Partial<Record<"heading" | 
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("plan");
     if (wanted) setSelected(wanted);
-    fetch("/api/pay/plans")
+    fetch("/api/pay/plan")
       .then((response) => response.json())
       .then((body: { plans?: PlanInfo[] }) => {
         const list = body.plans ?? [];

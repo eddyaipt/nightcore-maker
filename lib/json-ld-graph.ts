@@ -19,6 +19,11 @@ type JsonLdNode = Record<string, unknown>;
 /** Types a page describes once: a second one is the same entity said twice. */
 const ONE_PER_PAGE = new Set(["Organization", "WebSite", "BreadcrumbList", "FAQPage"]);
 
+/** Markdown links in copy read fine on the page; in structured-data text they print raw. `[text](/url/)` becomes `text (/url/)`. */
+export function mdLinksToText(value: string): string {
+  return value.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "$1 ($2)");
+}
+
 function typesOf(node: JsonLdNode): string[] {
   const raw = node["@type"];
   return (Array.isArray(raw) ? raw : [raw]).filter((type): type is string => typeof type === "string");
