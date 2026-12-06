@@ -14,7 +14,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Each plan below shows the amount charged for one month. Buying starts on the [pricing page](/pricing/): you sign in with Google first, then Waffo's hosted checkout opens.",
+      "body": "Each plan below shows the amount charged for one month.",
       "items": [
         {
           "title": "Plus",

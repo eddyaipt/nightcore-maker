@@ -21,7 +21,7 @@ export default function CheckoutPage({ content, config }: PageProps) {
           <div className="prose">
             <h2 id={`${plans.id}-h`}>{plans.title}</h2>
             <p>
-              {plans.body} Compare them on the <a href="/pricing/">pricing</a> page.
+              {plans.body} Buying starts on the <a href="/pricing/">pricing page</a>: you sign in with Google first, then Waffo's hosted checkout opens.
             </p>
             <ul>
               {plans.items?.map((item) => (
