@@ -19,7 +19,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Monthly opens first. Yearly shows a lower monthly figure, with the yearly bill beside it.",
+      "body": "Plus and Studio are coming soon — checkout opens when payments go live, and nothing can be bought today. The browser path stays free.",
       "items": [
         {
           "title": "Free",
@@ -80,8 +80,8 @@
     },
     {
       "id": "faq",
-      "title": "Checkout",
-      "body": "Secure checkout. Cancel anytime."
+      "title": "Plans",
+      "body": "Checkout for Plus and Studio opens when payments go live."
     }
   ],
   "faq": [
@@ -95,7 +95,7 @@
     },
     {
       "question": "How do refunds work?",
-      "answer": "Plans are prepaid for a month or a year. Refunds follow the hosted checkout rules on the [refund page](/refund/). Include the plan name and the charge date."
+      "answer": "Plans are prepaid for a month. Refunds follow the hosted checkout rules on the [refund page](/refund/). Include the plan name and the charge date."
     },
     {
       "question": "Does Nightcore Maker see my card number?",
@@ -119,7 +119,7 @@
             "name": "When am I charged?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "You pay at checkout for the month or the year shown. The page opens on monthly. A yearly plan bills once for that year."
+              "text": "You pay at checkout for one month of the plan you chose. The next charge falls on the same calendar point the following month."
             }
           },
           {
@@ -135,7 +135,7 @@
             "name": "How do refunds work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Plans are prepaid for a month or a year. Refunds follow the hosted checkout rules on the refund page. Include the plan name and the charge date."
+              "text": "Plans are prepaid for a month. Refunds follow the hosted checkout rules on the refund page. Include the plan name and the charge date."
             }
           },
           {

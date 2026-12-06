@@ -29,25 +29,17 @@ export default function PricingPage({ content, config }: PageProps) {
               {items.map((item) => {
                 const isPlus = item.title === "Plus";
                 const isStudio = item.title === "Studio";
-                const href = isPlus
-                  ? "/api/pay/checkout?plan=plus"
-                  : isStudio
-                    ? "/api/pay/checkout?plan=studio"
-                    : "#tool";
+                const paid = isPlus || isStudio;
                 return (
                   <div className={`plan${isPlus ? " plan-featured" : ""}`} key={`${item.title}-${item.body?.slice(0, 24)}`}>
                     {isPlus ? <p className="plan-flag">Most popular</p> : null}
                     <h3>{item.title}</h3>
                     <RichText text={item.body ?? ""} />
-                    <a
-                      className="btn-primary plan-btn"
-                      href={href}
-                      {...(isPlus || isStudio
-                        ? { "data-shipsite-checkout": true, "data-product": isPlus ? "plus" : "studio" }
-                        : {})}
-                    >
-                      {isStudio ? "Get Studio" : isPlus ? "Get Plus" : "Make a nightcore"}
-                    </a>
+                    {paid ? (
+                      <p className="plan-soon" data-soon="true">Coming soon — nothing to buy today</p>
+                    ) : (
+                      <a className="btn-primary plan-btn" href="#tool">Make a nightcore</a>
+                    )}
                   </div>
                 );
               })}

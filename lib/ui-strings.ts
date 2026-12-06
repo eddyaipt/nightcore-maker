@@ -31,7 +31,8 @@ export interface UiStrings {
   downloadMp3: string;
   copyLink: string;
   copyLinkDone: string;
-  demoDisabled: string;
+  exampleButton: string;
+  exampleCredit: string;
   errTooBig: string;
   errUnreadable: string;
   errExport: string;
@@ -41,7 +42,7 @@ export interface UiStrings {
 
 const en: UiStrings = {
   dropTitle: "Drop your song here",
-  dropSub: "MP3 or WAV. It stays on this device.",
+  dropSub: "MP3 or WAV, up to 100 MB. It stays on this device.",
   chooseFile: "Choose file",
   startingPoint: "Starting point",
   setPitchApart: "Set pitch apart from speed",
@@ -70,7 +71,8 @@ const en: UiStrings = {
   downloadMp3: "Download MP3",
   copyLink: "Copy a link back to this tool",
   copyLinkDone: "Link copied",
-  demoDisabled: "Demo song coming soon",
+  exampleButton: "Try the example song",
+  exampleCredit: "Demo track: “Come Up For Air” — free to use and adapt",
   errTooBig: "This file is over the 100 MB a browser can hold. Trim it or use a smaller file.",
   errUnreadable: "This file could not be read — try an MP3 or WAV.",
   errExport: "The download failed. Your preview is still here.",

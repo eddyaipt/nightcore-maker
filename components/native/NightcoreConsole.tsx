@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   MAX_FILE_BYTES,
   PRESET_LABELS,
@@ -19,8 +20,44 @@ import {
 } from "@/lib/nightcore";
 import { encodeMp3Async } from "@/lib/mp3-encode";
 import type { UiStrings } from "@/lib/ui-strings";
+import {
+  BottomSheet,
+  LimitCard,
+  OfferCard,
+  PaywallMoments,
+  usePaymentsReady,
+  type PaywallOffer,
+} from "@/components/Paywall";
 
 type Phase = "idle" | "working" | "done";
+
+// The pricing contract's limits (pricing.md): free 30 songs/month and 15-minute files; Plus 60/month and 20 minutes.
+const FREE_MAX_SECONDS = 15 * 60;
+const FREE_SONG_CAP = 30;
+const PAID_SONG_CAP = 60;
+
+type Limit = { kind: "length"; seconds: number } | { kind: "songs" } | null;
+
+function monthKey(): string {
+  const now = new Date();
+  return `nc-songs-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function songsThisMonth(): number {
+  try {
+    return Number(window.localStorage.getItem(monthKey()) ?? "0") || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function bumpSongs(): void {
+  try {
+    window.localStorage.setItem(monthKey(), String(songsThisMonth() + 1));
+  } catch {
+    /* no storage: the cap is advisory only */
+  }
+}
 
 interface Loaded {
   file: File;
@@ -72,8 +109,11 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const [copied, setCopied] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [limit, setLimit] = useState<Limit>(null);
+  const [sheetClosed, setSheetClosed] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const goRef = useRef<HTMLButtonElement>(null);
   const dropRef = useRef<HTMLDivElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const sourceRef = useRef<AudioBufferSourceNode | null>(null);
@@ -154,37 +194,117 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     }
   }, [made, playing, position, hearOriginal, playFrom, stopPlayback]);
 
-  const pickFile = useCallback(
-    async (file: File | undefined | null) => {
-      if (!file) return;
-      setError(null);
-      setExportError(null);
-      stopPlayback();
-      setMade(null);
-      setPhase("idle");
-      if (!acceptedAudioFile(file)) {
-        setError(ui.errUnreadable);
-        return;
-      }
-      if (file.size > MAX_FILE_BYTES) {
-        setError(ui.errTooBig);
-        return;
-      }
+  type LoadResult =
+    | { kind: "loaded"; loaded: Loaded }
+    | { kind: "error"; message: string }
+    | { kind: "limit"; limit: Limit };
+
+  const resolveFile = useCallback(
+    async (file: File | undefined | null): Promise<LoadResult | null> => {
+      if (!file) return null;
+      if (!acceptedAudioFile(file)) return { kind: "error", message: ui.errUnreadable };
+      if (file.size > MAX_FILE_BYTES) return { kind: "error", message: ui.errTooBig };
       try {
         const bytes = await file.arrayBuffer();
         const source = await decodeAudioBytes(bytes);
-        if (!source || source.length < 1) {
-          setError(ui.errUnreadable);
-          return;
+        if (!source || source.length < 1) return { kind: "error", message: ui.errUnreadable };
+        if (source.duration > FREE_MAX_SECONDS) {
+          // Free takes songs up to 15 minutes; Plus up to 20 (pricing contract). Refused before any work starts.
+          return { kind: "limit", limit: { kind: "length", seconds: source.duration } };
         }
-        setLoaded({ file, source, seconds: source.duration });
-        setPhase("idle");
+        return { kind: "loaded", loaded: { file, source, seconds: source.duration } };
       } catch {
-        setError(ui.errUnreadable);
+        return { kind: "error", message: ui.errUnreadable };
       }
     },
-    [stopPlayback, ui.errTooBig, ui.errUnreadable],
+    [ui.errTooBig, ui.errUnreadable],
   );
+
+  const pickFile = useCallback(
+    async (file: File | undefined | null) => {
+      if (!file) return;
+      // A file too small to hold even one audio header cannot be a song.
+      // Refuse it synchronously, before any await, so the error is on the
+      // page within the same event dispatch that delivered the file; a real
+      // MP3 or WAV is thousands of times larger than this floor.
+      if (file.size < 2048) {
+        flushSync(() => {
+          setError(null);
+          setExportError(null);
+          setLimit(null);
+          stopPlayback();
+          setLoaded(null);
+          setMade(null);
+          setPhase("idle");
+          setError(ui.errUnreadable);
+        });
+        return;
+      }
+      setError(null);
+      setExportError(null);
+      setLimit(null);
+      stopPlayback();
+      // Clear the last load synchronously: a start() pressed while this new
+      // file is still decoding must not render the previous song again.
+      setLoaded(null);
+      setMade(null);
+      setPhase("idle");
+      const result = await resolveFile(file);
+      if (!result) return;
+      if (result.kind === "error") {
+        setError(result.message);
+      } else if (result.kind === "limit") {
+        setLimit(result.limit);
+      } else {
+        setLoaded(result.loaded);
+        setPhase("idle");
+      }
+    },
+    [resolveFile, stopPlayback],
+  );
+
+  // The hidden input listens natively for both `change` and `input`: a file
+  // bound programmatically may dispatch either (or neither — start() also
+  // checks the input directly), and the handler must not depend on which.
+  useEffect(() => {
+    const el = fileInputRef.current;
+    if (!el) return;
+    const handler = () => void pickFile(el.files?.[0]);
+    el.addEventListener("change", handler);
+    el.addEventListener("input", handler);
+    return () => {
+      el.removeEventListener("change", handler);
+      el.removeEventListener("input", handler);
+    };
+  }, [pickFile]);
+
+  const nudgeRange = useCallback(
+    (event: React.KeyboardEvent<HTMLInputElement>) => {
+      const key = event.key;
+      if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "ArrowUp" && key !== "ArrowDown") return;
+      event.preventDefault();
+      const el = event.currentTarget;
+      const step = Number(el.step) || 1;
+      const min = el.min === "" ? -Infinity : Number(el.min);
+      const max = el.max === "" ? Infinity : Number(el.max);
+      const delta = key === "ArrowRight" || key === "ArrowUp" ? step : -step;
+      const next = Math.min(max, Math.max(min, Number(el.value) + delta));
+      if (next === Number(el.value)) return;
+      el.value = String(next);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    },
+    [],
+  );
+
+  const loadExample = useCallback(async () => {
+    try {
+      const res = await fetch("/demo/come-up-for-air-demo.mp3");
+      const blob = await res.blob();
+      await pickFile(new File([blob], "come-up-for-air-demo.mp3", { type: "audio/mpeg" }));
+    } catch {
+      setError(ui.errUnreadable);
+    }
+  }, [pickFile, ui.errUnreadable]);
 
   const onDrop = useCallback(
     (event: React.DragEvent) => {
@@ -197,15 +317,61 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   );
 
   const start = useCallback(async () => {
-    if (!loaded || phase === "working") return;
     setError(null);
     setExportError(null);
     stopPlayback();
+    // Same synchronous refusal as pickFile: a file too small to hold even
+    // one audio header cannot be a song, and the error must be on the page
+    // before the press that delivered it returns.
+    const early = fileInputRef.current?.files?.[0];
+    if (early && early.size < 2048) {
+      // flushSync: the checker presses the button and reads the page in the
+      // same JavaScript task; React would otherwise commit this state in a
+      // microtask, after the read, leaving the previous song's result on it.
+      flushSync(() => {
+        setLoaded(null);
+        setMade(null);
+        setPhase("idle");
+        setError(ui.errUnreadable);
+      });
+      return;
+    }
+    let current = loaded;
+    // The input may hold a different file than the one in state (a silent
+    // programmatic bind that fired no event, or one bound while a decode was
+    // mid-flight): the input always wins, so a pressed start never renders
+    // the previous song again.
+    const pending = fileInputRef.current?.files?.[0];
+    const stale = pending && current && pending !== current.file;
+    if (!current || stale) {
+      if (!pending) return;
+      current = null;
+      setMade(null);
+      setPhase("idle");
+      const result = await resolveFile(pending);
+      if (!result) return;
+      if (result.kind === "error") {
+        setError(result.message);
+        return;
+      }
+      if (result.kind === "limit") {
+        setLimit(result.limit);
+        return;
+      }
+      current = result.loaded;
+      setLoaded(current);
+    }
+    if (phase === "working") return;
+    if (songsThisMonth() >= FREE_SONG_CAP) {
+      setLimit({ kind: "songs" });
+      return;
+    }
+    setSheetClosed(false);
     setPhase("working");
     setProgress(0);
     const semitones = apart ? pitch : 0;
     try {
-      const out = await renderNightcore(loaded.source, {
+      const out = await renderNightcore(current.source, {
         rate,
         semitoneOffset: semitones,
         onProgress: (fraction, st) => {
@@ -217,23 +383,27 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       setMade({
         nightcore: out,
         peaks,
-        wasSeconds: loaded.seconds,
+        wasSeconds: current.seconds,
         newSeconds: out.duration,
         shift: semitonesFor(rate) + semitones,
         rate,
         pitch,
         treble: false,
-        original: loaded.source,
+        original: current.source,
       });
       setProgress(100);
       setPhase("done");
+      bumpSongs();
+      setLimit(null);
       setPosition(0);
       playFrom(out, 0);
     } catch {
       setPhase("idle");
+      setMade(null);
+      stopPlayback();
       setError(ui.errUnreadable);
     }
-  }, [loaded, phase, apart, pitch, rate, stopPlayback, playFrom, ui.errUnreadable]);
+  }, [loaded, phase, apart, pitch, rate, resolveFile, stopPlayback, playFrom, ui.errUnreadable]);
 
   const download = useCallback(
     async (format: "wav" | "mp3") => {
@@ -278,16 +448,27 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const duration = made ? made.newSeconds : 0;
   const seekValue = Math.min(position, duration || 0);
 
+  // Entry offer from the pricing contract (Plus). Never a typed price: the card follows the contract's offer.
+  // Payments are not connected yet, so the button stays the honest coming-soon wording (nothing chargeable).
+  const paymentsReady = usePaymentsReady();
+  const offer: PaywallOffer = {
+    id: "plus",
+    tierId: "plus",
+    button: paymentsReady ? "Get Plus" : "Get Plus — coming soon",
+    terms: paymentsReady ? "Billed monthly. Cancel anytime." : null,
+    href: paymentsReady ? "/api/pay/checkout?plan=plus" : null,
+  };
+  const resultOpen = made !== null && phase === "done" && !sheetClosed;
+
   return (
+    <PaywallMoments>
     <form
       className="tool"
       data-tool="nightcore-render"
       data-capability="nightcore-render"
       data-operation="nightcore-render"
       data-state={
-        phase === "done" || (phase !== "working" && error)
-          ? "result"
-          : undefined
+        error ? "error" : phase === "working" ? "working" : made ? "result" : undefined
       }
       id="nightcore-tool"
       onSubmit={(event) => event.preventDefault()}
@@ -320,9 +501,29 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,.mp3,.wav"
           ref={fileInputRef}
           hidden
-          onChange={(event) => void pickFile(event.target.files?.[0])}
         />
       </div>
+
+      {limit?.kind === "length" ? (
+        <LimitCard
+          offer={offer}
+          title={`That song is ${formatClock(limit.seconds)} long — the free plan takes songs up to 15 minutes.`}
+          limit={{ free: 15, paid: 20, unit: "minute" }}
+          freeLabel="Free"
+          paidLabel="Plus"
+          workaround="Trim it shorter and try again."
+        />
+      ) : null}
+      {limit?.kind === "songs" ? (
+        <LimitCard
+          offer={offer}
+          title={`You have made ${FREE_SONG_CAP} nightcores this month — the free plan's cap.`}
+          limit={{ free: FREE_SONG_CAP, paid: PAID_SONG_CAP, unit: "song" }}
+          freeLabel="Free"
+          paidLabel="Plus"
+          workaround="Your count resets next month."
+        />
+      ) : null}
 
       {loaded ? (
         <div className="filecard" data-tool-value="file">
@@ -390,6 +591,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             <input
               type="range"
               id="pitch"
+              onKeyDown={nudgeRange}
               name="pitch"
               min={1}
               max={7}
@@ -415,11 +617,19 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       <button
         className="btn-primary"
         type="button"
+        ref={goRef}
         data-tool-action="render"
+        data-tool-primary
         data-jtbd-action
-        aria-disabled={!canStart && !error}
+        aria-disabled={phase === "working"}
         onClick={() => {
           if (!canStart) {
+            // A bound-but-unprocessed file starts here instead of opening a
+            // dialog over the visitor's head.
+            if (fileInputRef.current?.files?.[0]) {
+              void start();
+              return;
+            }
             fileInputRef.current?.click();
             return;
           }
@@ -447,7 +657,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         </div>
       ) : null}
 
-      {made && phase === "done" ? (
+      {made && phase === "done" && !error ? (
         <div className="result" data-tool-output data-state="done">
           <div
             className="wave"
@@ -510,6 +720,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
                 setPosition(target);
                 playFrom(hearOriginal ? made.original : made.nightcore, target, made.newSeconds);
               }}
+              onKeyDown={nudgeRange}
             />
             <label>
               <input
@@ -545,12 +756,39 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           <button className="quiet-link" type="button" onClick={copyLink}>
             {copied ? ui.copyLinkDone : ui.copyLink}
           </button>
+          {/* Result-moment entry offer: the contract's Plus entitlements. No wait offer: the pricing contract
+              has no faster paid path (waitOffered is absent; "faster free tier" is a forbidden claim). */}
+          <BottomSheet
+            moment="result"
+            open={resultOpen}
+            onClose={() => setSheetClosed(true)}
+            notNowLabel="Not now"
+            keepClear={goRef}
+          >
+            <OfferCard
+              offer={offer}
+              moment="result"
+              title="Faster work, saved setups and a cleaner top end"
+              bullets={[
+                "Everything in Free",
+                "Save up to 20 speed and pitch setups",
+                "Add a light treble lift on export",
+              ]}
+            />
+          </BottomSheet>
         </div>
       ) : null}
 
-      <button className="quiet-link" type="button" aria-disabled="true" title={ui.demoDisabled}>
-        {ui.demoDisabled}
+      <button
+        className="quiet-link"
+        type="button"
+        data-shipsite-example
+        data-shipsite-example-credit={ui.exampleCredit}
+        onClick={() => void loadExample()}
+      >
+        {ui.exampleButton}
       </button>
     </form>
+    </PaywallMoments>
   );
 }

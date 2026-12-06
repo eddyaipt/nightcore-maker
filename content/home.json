@@ -93,7 +93,7 @@
     },
     {
       "question": "Where does the song go?",
-      "answer": "It stays in the browser on your device. Nightcore Maker does not upload the file or keep a copy of it."
+      "answer": "It stays in the browser on your device — nothing is sent anywhere."
     },
     {
       "question": "What if I close the tab before the download?",
@@ -140,7 +140,7 @@
             "name": "Where does the song go?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "It stays in the browser on your device. Nightcore Maker does not upload the file or keep a copy of it."
+              "text": "It stays in the browser on your device — nothing is sent anywhere."
             }
           },
           {

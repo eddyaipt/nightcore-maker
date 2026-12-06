@@ -1,9 +1,8 @@
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { CopySectionBlock, FaqList, RichText } from "@/components/site/Sections";
-import { CheckoutPanel } from "@/components/site/CheckoutPanel";
 import type { PageProps } from "./types";
 
-/** /checkout/ — pick Plus or Studio, then hosted checkout; the tool stays free beside this page. */
+/** /checkout/ — plans are not open for purchase yet; an honest notice, no checkout control. */
 export default function CheckoutPage({ content, config }: PageProps) {
   const brand = config.brandName;
   const [plans, limits, trust] = content.sections;
@@ -18,8 +17,15 @@ export default function CheckoutPage({ content, config }: PageProps) {
           </p>
         </section>
 
-        <section className="sec">
-          <CheckoutPanel />
+        <section className="sec" id={plans.id}>
+          <div className="prose">
+            <h2 id={`${plans.id}-h`}>Plans open soon</h2>
+            <p>
+              Plus and Studio are not open for purchase yet — nothing can be bought on this site
+              today. Compare them on the <a href="/pricing/">pricing</a> page. The whole tool keeps
+              working free, in the browser, without a plan.
+            </p>
+          </div>
         </section>
 
         {limits?.table ? (
