@@ -172,7 +172,7 @@
       "compositionIdOrTemplateFamily": "route:/refunds/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "261d5540e779fdfd715abb6bc4d1c80a90ddfe766ae314fd46711691dff75ff9",
+      "designIrHash": "4862d81a3cc79cd612d99e188ad4d74cd9b9a71025a1306dcaf76c583f2796ea",
       "requiredStates": [
         "ready"
       ],
@@ -180,7 +180,7 @@
         "navigate_document",
         "return_to_product"
       ],
-      "copyContractRef": "copy:2a91dd2f3cff1e136572a45663de9cf431d4648bac0be395b0e09dbaeec8892f",
+      "copyContractRef": "copy:4862d81a3cc79cd612d99e188ad4d74cd9b9a71025a1306dcaf76c583f2796ea",
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-11-29"
