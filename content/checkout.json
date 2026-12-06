@@ -3,35 +3,38 @@
   "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio, then pay for the monthly or yearly period you choose.",
   "h1": "Checkout",
   "heroText": "These plans are for people who make nightcore often enough to want a paid plan. The working tool stays on [Make a nightcore from your song](/).",
-  "ctas": [],
+  "ctas": [
+    {
+      "label": "Pay for Plus",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Pay for Studio",
+      "href": "/",
+      "primary": false
+    }
+  ],
   "sections": [
     {
       "id": "plans",
       "title": "Plans",
-      "body": "The toggle opens on monthly. Each card shows the amount charged today.",
+      "body": "Each card shows the amount charged today for one month.",
       "items": [
         {
           "title": "Plus",
-          "body": "$6.99 a month. For someone who makes nightcore through the month."
-        },
-        {
-          "title": "Plus yearly",
-          "body": "$5.75 a month, save 17.7%, billed $69 yearly."
+          "body": "$2.99 for one month. For someone who makes nightcore through the month, with saved setups and a light treble lift."
         },
         {
           "title": "Studio",
-          "body": "$12.99 a month. For someone who prepares many songs in one sitting."
-        },
-        {
-          "title": "Studio yearly",
-          "body": "$10.75 a month, save 17.2%, billed $129 yearly."
+          "body": "$4.99 for one month. For someone who prepares many songs in one sitting, with a batch of up to 20."
         }
       ]
     },
     {
       "id": "limits",
       "title": "What differs",
-      "body": "These rows are the limits that differ. A yearly view uses the column of its monthly plan.",
+      "body": "These rows are the limits that differ between the two paid plans.",
       "table": {
         "caption": "Plus and Studio limits",
         "columns": [
@@ -42,33 +45,11 @@
         "rows": [
           {
             "cells": [
-              "Songs per month",
-              "60",
-              "200"
-            ],
-            "status": "working",
-            "recordKey": "songs-per-month",
-            "observedAt": "2026-11-29"
-          },
-          {
-            "cells": [
               "Songs per batch",
               "1",
               "20"
             ],
-            "status": "working",
-            "recordKey": "songs-per-batch",
-            "observedAt": "2026-11-29"
-          },
-          {
-            "cells": [
-              "Max file minutes",
-              "20",
-              "30"
-            ],
-            "status": "working",
-            "recordKey": "max-file-minutes",
-            "observedAt": "2026-11-29"
+            "recordKey": "songs-per-batch"
           },
           {
             "cells": [
@@ -76,32 +57,29 @@
               "20",
               "100"
             ],
-            "status": "working",
-            "recordKey": "saved-setups",
-            "observedAt": "2026-11-29"
+            "recordKey": "saved-setups"
           }
-        ],
-        "lastCheckedAt": "2026-11-29"
+        ]
       }
     },
     {
       "id": "trust",
       "title": "Before you pay",
-      "body": "Secure checkout. Cancel anytime."
+      "body": "Checkout is hosted by Stripe. Card details never reach this site. A renewal is stopped on request through the [contact form](/contact/), and the month already paid still runs to its end."
     }
   ],
   "faq": [
     {
       "question": "When will I be charged again?",
-      "answer": "The first charge happens when you confirm a plan. Later charges fall on the same calendar point each month or each year, matching the period you chose."
+      "answer": "The first charge happens when you confirm a plan. Later charges fall on the same calendar point each month."
     },
     {
       "question": "How do I cancel a plan?",
-      "answer": "Ask on the [contact page](/contact/) and renewal ends there, before the next charge. The period already paid for runs to its end."
+      "answer": "Write through the [contact form](/contact/) and name the plan. The renewal is stopped before the next charge, and the month already paid for runs to its end."
     },
     {
       "question": "Can I get a refund?",
-      "answer": "A wrong charge, or a paid download that did not arrive, can be reviewed. Use the [contact page](/contact/) and include the plan name, the charge date, and what you expected. Where the law requires money back, that right still stands. Details are on the [refunds](/refunds/) page."
+      "answer": "A wrong charge, or a paid download that did not arrive, can be reviewed. Use the [contact page](/contact/) and include the plan name, the charge date, and what you expected. Where the law requires money back, that right still stands. Details are on the [refunds](/refund/) page."
     }
   ],
   "schema": {
@@ -129,7 +107,7 @@
             "name": "How do I cancel a plan?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Ask on the contact page and renewal ends there, before the next charge. The period already paid for runs to its end."
+              "text": "Open your account and end renewal there, before the next charge. The period already paid for runs to its end."
             }
           },
           {

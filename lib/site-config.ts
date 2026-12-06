@@ -187,7 +187,7 @@ export type SiteConfig = {
     authE2E: boolean;
     billingE2E: boolean;
     /** WORKER_REQUIRED sites run the generated backend Worker and exchange the
-     *  platform session against their own account route; absent/STATIC_ONLY
+     *  platform session against their own /api/auth/session; absent/STATIC_ONLY
      *  sites keep every runtime action (login, checkout) on the platform. */
     backendMode?: "STATIC_ONLY" | "WORKER_REQUIRED";
   };
@@ -197,19 +197,8 @@ export type SiteConfig = {
   assetPlan?: AssetPlanEntry[];
   footerGroups?: { title: string; links: { label: string; href: string }[] }[];
   footerNote?: string | null;
-  /** Free-plan credit link, present only on the Free plan. */
-  freePlanCredit?: { text: string; href: string } | null;
   /** The site's own domain mailbox (hello@domain), set at build once it is live; null before launch. */
   contactEmail?: string | null;
-  /** The owner's analytics ids, which Shipsite keeps current from their
-   * settings, so a new id needs no code change. The layout loads each vendor's
-   * tag from here on the production build only; a preview loads none of them. */
-  analyticsTags?: {
-    ga4?: string | null;
-    clarity?: string | null;
-    cloudflare?: string | null;
-    plausible?: { src?: string | null; domain?: string | null } | null;
-  } | null;
 };
 
 export const siteConfig = rawSiteConfig as unknown as SiteConfig;

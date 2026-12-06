@@ -4,8 +4,8 @@
   "description": "Upload a song you already have, hear a faster and higher nightcore in the browser, and download the whole file. No account for the first song.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#0c1220",
-  "theme_color": "#0c1220",
+  "background_color": "#171114",
+  "theme_color": "#171114",
   "icons": [
     {
       "src": "/favicon.svg",

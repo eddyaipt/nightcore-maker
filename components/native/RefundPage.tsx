@@ -1,12 +1,48 @@
-import refund from "@/content/refund.json";
+import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { CopySectionBlock, FaqList, RichInline, RichText, type CopyFaq, type CopySection } from "@/components/site/Sections";
+import type { PageProps } from "./types";
 
-import type { NativeRouteProps } from "./registry";
-import { LegalPage } from "./LegalPage";
-
-/** One refund page, one route: /refund/ is the address the footer, the body
- *  links and this component render. The old plural slug is not a second route
- *  over this copy (the registry may claim a content key once); the Worker
- *  moves /refunds/ to /refund/ with a permanent redirect instead. */
-export function RefundPage({ route }: Partial<NativeRouteProps>) {
-  return <LegalPage doc={refund} currentPath={route?.path ?? "/refund/"} />;
+/** /refund/ — what happens when a charge needs undoing, and how to ask. Reading page. */
+export default function RefundPage({ content, config }: PageProps) {
+  const brand = config.brandName;
+  const sections = (content.sections ?? []) as CopySection[];
+  return (
+    <div className="wrap">
+      <SiteHeader config={config} />
+      <main id="main">
+        <section className="page-head">
+          <h1>{content.h1}</h1>
+          <div className="lede"><RichText text={content.heroText ?? ""} /></div>
+        </section>
+        <div className="reading">
+          {sections.map((section) => (
+            <section className="sec" id={section.id} key={section.id}>
+              <h2 id={section.id}>{section.title}</h2>
+              {section.body ? (
+                <div className="prose">
+                  <RichText text={section.body} />
+                </div>
+              ) : null}
+              {section.items?.length ? (
+                <ul className="points">
+                  {section.items.map((item) => (
+                    <li key={item.title ?? item.body}>
+                      <strong>{item.title}</strong>
+                      {item.body ? <span> <RichInline text={item.body} /></span> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
+          ))}
+        </div>
+        {content.faq?.length ? <FaqList faq={content.faq as CopyFaq[]} /> : null}
+        <section className="closing">
+          <p className="lede">A charge that needs looking at starts with one message.</p>
+          <a className="btn-primary cta" href="/contact/">Open the contact form</a>
+        </section>
+      </main>
+      <SiteFooter config={config} />
+    </div>
+  );
 }

@@ -1,76 +1,124 @@
-import { DeviceChain, LengthMath } from "./HomeFigures";
-import { NightcoreTool } from "./NightcoreTool";
-import { PageSections, type Section } from "./PageSections";
-import { RichText } from "./RichText";
-import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
-import { chromeConfig } from "@/lib/chrome-config";
-import home from "@/content/home.json";
+import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { CopySectionBlock, FaqList, RichText, type CopySection, type CopyFaq, type CopyLink } from "@/components/site/Sections";
+import NightcoreConsole from "./NightcoreConsole";
 import { uiStringsFor } from "@/lib/ui-strings";
+import type { PageProps } from "./types";
 
-type FaqItem = { question: string; answer: string };
-
-export function HomePage() {
-  const ui = uiStringsFor("en");
-  const sentences = String(home.heroText ?? "").split(/(?<=[.!?])\s+/).filter(Boolean);
-  const lede = sentences.slice(0, 2).join(" ");
-  const note = sentences.slice(2).join(" ");
-  const sections = (home.sections ?? []) as unknown as Section[];
-  const faq = ((home as { faq?: FaqItem[] }).faq ?? []) as FaqItem[];
-
+export default function HomePage({ content, config }: PageProps) {
+  const brand = config.brandName;
+  const language = config.language ?? "en";
+  const [getBack, answer, howItWorks, limits] = content.sections;
   return (
-    <>
-      <SiteHeader config={chromeConfig} currentPath="/" />
+    <div className="wrap">
+      <SiteHeader config={config} />
       <main id="main">
-        <div className="shell hero">
-          <div className="hero__copy">
-            <h1>{home.h1}</h1>
-            <p className="hero__lede">
-              <RichText text={lede} />
-            </p>
-          </div>
-          <figure className="hero__photo">
-            <img
-              src="/images/derived/booth-hands.w960.webp"
-              srcSet="/images/derived/booth-hands.w480.webp 480w, /images/derived/booth-hands.w960.webp 960w, /images/derived/booth-hands.w1440.webp 1440w"
-              sizes="(max-width: 960px) 90vw, 420px"
-              width={960}
-              height={640}
-              alt="A hand resting on a laptop's trackpad in a dark room, the screen showing a photo of the Eiffel Tower."
-            />
-          </figure>
-          <div className="hero__tool">
-            <NightcoreTool ui={ui} />
-            {note ? (
-              <p className="hero__note">
-                <RichText text={note} />
-              </p>
-            ) : null}
-          </div>
-        </div>
+        <section className="stage">
+          <div className="intro">
+            <h1>{content.h1}</h1>
+            <p className="lede">{content.heroText ?? "Turn a song on your device into nightcore: hear the preview, then download the whole sped-up version."}</p>
 
-        <div className="shell page-body">
-          <PageSections
-            sections={sections}
-            extras={{ answer: <LengthMath />, "how-it-works": <DeviceChain /> }}
-          />
-          {faq.length > 0 ? (
-            <section className="section" id="questions">
-              <h2 className="section__title">{ui.questions}</h2>
-              <div className="faq">
-                {faq.map((item) => (
-                  <details className="faq__item" key={item.question}>
-                    <summary>{item.question}</summary>
-                    <p className="prose">
-                      <RichText text={item.answer} />
-                    </p>
-                  </details>
+            <img
+              className="hero-media"
+              src="/images/booth-hands.png"
+              alt="A hand rests on a laptop trackpad at a dark desk beside a mug"
+            />
+            <p className="attrib">Photo: Junior Teixeira via Pexels</p>
+          </div>
+          <NightcoreConsole ui={uiStringsFor(language)} />
+        </section>
+
+        {getBack ? (
+          <section className="sec" id={getBack.id}>
+            <div className="prose">
+              <h2 id={getBack.id}>{getBack.title}</h2>
+              {getBack.body ? <RichText text={getBack.body} /> : null}
+            </div>
+          </section>
+        ) : null}
+
+        {answer ? (
+          <section className="sec">
+            <div className="cols">
+              <div className="prose">
+                <h2 id={answer.id}>{answer.title}</h2>
+                {answer.body ? <RichText text={answer.body} /> : null}
+              </div>
+              <div className="cards">
+                {(answer.items ?? []).map((item) => (
+                  <div className="card" key={item.title}>
+                    <h3>{item.title}</h3>
+                    <RichText text={item.body ?? ""} />
+                  </div>
                 ))}
               </div>
-            </section>
-          ) : null}
-        </div>
+            </div>
+          </section>
+        ) : null}
+
+        {howItWorks ? (
+          <section className="sec" id="how-it-works">
+            <div className="cols">
+              <img
+                src="/images/cable-hands.png"
+                alt="A hand holds four colour-coded audio connectors"
+                style={{ width: "100%", borderRadius: "var(--radius)", filter: "brightness(.85)" }}
+              />
+              <div>
+                <div className="prose">
+                  <h2 id={howItWorks.id}>{howItWorks.title}</h2>
+                  {howItWorks.body ? <RichText text={howItWorks.body} /> : null}
+                </div>
+                <ol className="steps">
+                  {(howItWorks.steps ?? []).map((step) => (
+                    <li key={step.title}>
+                      <div>
+                        <h3>{step.title}</h3>
+                        <RichText text={step.body} />
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        {limits ? (
+          <section className="sec" id="limits">
+            <div className="cols">
+              <img
+                src="/images/speaker-close.png"
+                alt="Close-up of a copper-toned woven speaker cone"
+                style={{ width: "100%", borderRadius: "var(--radius)", filter: "brightness(.85)" }}
+              />
+              <div>
+                <div className="prose">
+                  <h2 id={limits.id}>{limits.title}</h2>
+                  {limits.body ? <RichText text={limits.body} /> : null}
+                </div>
+                <div className="cards">
+                  {(limits.items ?? []).map((item) => (
+                    <div className="card" key={item.title}>
+                      <h3>{item.title}</h3>
+                      <RichText text={item.body ?? ""} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        <section className="sec">
+          <FaqList faq={content.faq ?? []} />
+        </section>
+
+        <section className="closing">
+          <p className="lede">A song on your device is all this takes.</p>
+          <a className="btn-primary cta" href="#nightcore-tool">{content.ctas?.[0]?.label ?? "Make my nightcore"}</a>
+        </section>
       </main>
-      <SiteFooter config={chromeConfig} />
-    </>
+      <SiteFooter config={config} />
+    </div>
   );
 }

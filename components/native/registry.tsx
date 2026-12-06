@@ -4,15 +4,16 @@ import type { Route, SiteConfig } from "../../lib/site-config";
 
 import type { PageContent } from "../../lib/content";
 
-import { HomePage } from "./HomePage";
-import { CheckoutPage } from "./CheckoutPage";
-import { ContactPage } from "./ContactPage";
-import { PricingPage } from "./PricingPage";
-import { AlternativesPage } from "./AlternativesPage";
-import { WhatIsNightcorePage } from "./WhatIsNightcorePage";
-import { PrivacyPage } from "./PrivacyPage";
-import { RefundPage } from "./RefundPage";
-import { TermsPage } from "./TermsPage";
+import HomePage from "./HomePage";
+import AccountPage from "./AccountPage";
+import CheckoutPage from "./CheckoutPage";
+import ContactPage from "./ContactPage";
+import LoginPage from "./LoginPage";
+import PricingPage from "./PricingPage";
+import PrivacyPage from "./PrivacyPage";
+import RefundPage from "./RefundPage";
+import RefundsPage from "./RefundsPage";
+import TermsPage from "./TermsPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -26,13 +27,16 @@ export type NativeRouteProps = {
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
+  "/account/": AccountPage,
   "/checkout/": CheckoutPage,
   "/contact/": ContactPage,
+  "/login/": LoginPage,
   "/pricing/": PricingPage,
-  "/nightcore-maker-alternatives/": AlternativesPage,
-  "/what-is-nightcore/": WhatIsNightcorePage,
   "/privacy/": PrivacyPage,
   "/refund/": RefundPage,
+  // The search contract's trust alias: same document, self-canonical
+  // (lib/site-config.json lists /refunds/ as a required route).
+  "/refunds/": RefundsPage,
   "/terms/": TermsPage,
 };
 

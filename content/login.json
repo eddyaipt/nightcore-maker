@@ -1,0 +1,58 @@
+{
+  "title": "Nightcore Maker log in",
+  "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. The tool on the home page does not require an account.",
+  "h1": "Log in",
+  "heroText": "Sign in to keep a paid plan and your saved setups on later visits.",
+  "ctas": [
+    {
+      "label": "Sign in with Google",
+      "href": "/account/",
+      "primary": true,
+      "action": "google_login"
+    },
+    {
+      "label": "Make a nightcore from your song",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-sign-in-keeps",
+      "title": "What sign-in keeps",
+      "body": "The button on this page uses Google. Nightcore Maker receives the address Google shares for that sign-in.",
+      "items": [
+        {
+          "title": "An existing plan",
+          "body": "A plan you already pay for is available after sign-in. What each plan includes is on [pricing](/pricing/)."
+        },
+        {
+          "title": "Saved setups",
+          "body": "Setups you saved on a previous visit are listed once you are signed in."
+        }
+      ]
+    },
+    {
+      "id": "without-an-account",
+      "title": "Without an account",
+      "body": "You can [make a nightcore from your song](/) without an account. Signing in is what ties a paid plan to you.",
+      "items": [
+        {
+          "title": "What is stored",
+          "body": "What a sign-in stores is on the [privacy](/privacy/) page."
+        },
+        {
+          "title": "A new plan",
+          "body": "New plans start at [checkout](/checkout/)."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Nightcore Maker log in",
+    "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. The tool on the home page does not require an account.",
+    "url": "https://site.example/login/"
+  }
+}
