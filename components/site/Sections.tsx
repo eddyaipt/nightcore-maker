@@ -54,7 +54,7 @@ function inlineLinks(text: string): ReactNode[] {
 export function CopySectionBlock({ section }: { section: CopySection }): ReactNode {
   return (
     <section className="sec" id={section.id}>
-      <h2 id={section.id}>{section.title}</h2>
+      <h2>{section.title}</h2>
       {section.body ? (
         <div className="prose">
           <RichText text={section.body} />

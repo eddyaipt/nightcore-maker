@@ -93,7 +93,7 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
           </div>
         ))}
       </div>
-      <p className="fnote">{config.footerNote ?? ""} Content last updated <time dateTime="2026-12-08">8 December 2026</time>.</p>
+      <p className="fnote">{config.footerNote ?? ""} Content last updated <time dateTime="2026-12-08">8 December 2026</time>. <a href="https://shipsite.ai" rel="noopener">Made with ShipSite.ai</a></p>
     </footer>
   );
 }

@@ -1,6 +1,6 @@
 {
   "title": "Nightcore Maker refunds",
-  "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
+  "description": "Plans are prepaid monthly. What ending a plan does, and how a wrong charge or a failed paid download is reviewed.",
   "h1": "Refunds",
   "heroText": "This page says what ending a plan does, and when a charge can be reviewed.",
   "ctas": [
@@ -69,7 +69,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Nightcore Maker refunds",
-    "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
+    "description": "Plans are prepaid monthly. What ending a plan does, and how a wrong charge or a failed paid download is reviewed.",
     "url": "https://site.example/refund/"
   }
 }

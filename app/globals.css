@@ -18,7 +18,7 @@ img{max-width:100%}
 .skip:focus{transform:none}
 
 /* Header */
-.site-header{display:flex;align-items:center;min-height:64px;gap:var(--s3)}
+.site-header{display:flex;align-items:center;min-height:64px;gap:var(--s3);position:sticky;top:0;z-index:20;background:var(--bg,#101014);border-bottom:1px solid var(--line,rgba(128,128,128,.25));padding:0 var(--s3)}
 .brand{display:flex;align-items:center;gap:10px;font-family:'Unbounded',sans-serif;font-weight:600;font-size:16px;text-decoration:none}
 .mark{width:28px;height:28px}
 nav.links{display:flex;gap:var(--s2)}

@@ -1,5 +1,5 @@
 {
-  "title": "Nightcore Maker checkout",
+  "title": "Nightcore Maker checkout — plans open soon",
   "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio, paid monthly — plans open soon; nothing can be bought on the site today.",
   "h1": "Checkout",
   "heroText": "These plans are for people who make nightcore often enough to want a paid plan. Plans are not open for purchase yet. The working tool stays on [Make a nightcore from your song](/).",
@@ -14,7 +14,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Plans are not open for purchase yet. Each plan below shows the amount charged for one month.",
+      "body": "Each plan below shows the amount charged for one month.",
       "items": [
         {
           "title": "Plus",
@@ -66,7 +66,7 @@
   "faq": [
     {
       "question": "When will I be charged again?",
-      "answer": "You cannot be charged today — plans are not open for purchase yet. When they open, the first charge happens when you confirm a plan, and later charges fall on the same calendar point each month."
+      "answer": "Nothing can be charged today. When plans open, the first charge happens when you confirm a plan, and later charges fall on the same calendar point each month."
     },
     {
       "question": "How do I cancel a plan?",
