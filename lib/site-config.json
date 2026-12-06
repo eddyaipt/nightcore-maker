@@ -167,7 +167,7 @@
       "navLabel": "Refunds",
       "role": "legal",
       "routeArchetype": "legal",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/refund/",
       "coverageMode": "inherited_template",
