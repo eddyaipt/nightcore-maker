@@ -78,7 +78,7 @@
     {
       "id": "faq",
       "title": "Checkout",
-      "body": "Card payment is not connected yet, so nothing is charged today. The paid plans above show what they will include; when checkout opens, each plan links straight to it."
+      "body": "When checkout opens, each paid plan above links straight to it, and this page says so first. Until then the maker on the home page does the whole job, free."
     }
   ],
   "faq": [

@@ -116,7 +116,7 @@ export function PricingPage() {
           ) : null}
 
           <p className="pricing__trust">
-            The paid plans are not chargeable yet. Questions about a plan go through the{" "}
+            Questions about a plan go through the{" "}
             <Link prefetch={false} href="/contact/">
               contact page
             </Link>

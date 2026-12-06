@@ -95,12 +95,6 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
                     <div className="plan__copy">
                       <RichText text={stripPriceClause(copy.body ?? "")} />
                     </div>
-                    {/* Nothing is chargeable while the site launches free-first
-                        (lib/launch-state): the card names its price and says so,
-                        and carries no checkout action. */}
-                    <p className="plan__note">
-                      Paid plans are coming soon — nothing is chargeable today.
-                    </p>
                   </div>
                 );
               })}
@@ -108,6 +102,12 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
           );
         })}
       </div>
+      {/* Nothing is chargeable while the site launches free-first (lib/launch-state):
+          the notice is stated once, under the grid, so every card carries no
+          checkout action and the page does not repeat the fact per view. */}
+      <p className="pricing__notice">
+        Paid plans are coming soon — nothing is chargeable today.
+      </p>
     </div>
   );
 }
