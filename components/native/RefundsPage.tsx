@@ -3,9 +3,8 @@ import { CopySectionBlock, FaqList, RichInline, RichText, type CopyFaq, type Cop
 import type { PageProps } from "./types";
 
 /**
- * /refunds/ — the search contract's trust alias of /refund/ (noindex,
- * self-canonical). Same questions, answered for the visitor who arrived on
- * this address; the plan's legal page /refund/ stays the indexed one.
+ * /refunds/ — the search contract's trust page (indexable, self-canonical).
+ * Same questions as /refund/, answered for the visitor who arrived here.
  */
 export default function RefundsPage({ content, config }: PageProps) {
   const sections = (content.sections ?? []) as CopySection[];

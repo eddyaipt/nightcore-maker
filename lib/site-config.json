@@ -284,12 +284,12 @@
       "contentKey": "refunds",
       "title": "Nightcore Maker refunds",
       "description": "Cancel a Nightcore Maker plan from your account. What cancellation does, and how a wrong charge or a failed paid download is reviewed.",
-      "index": false,
+      "index": true,
       "canonical": "/refunds/",
       "navLabel": "Refunds",
       "role": "legal",
       "routeArchetype": "legal",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/refunds/",
       "coverageMode": "inherited_template",
@@ -1335,7 +1335,7 @@
         },
         {
           "label": "Refunds",
-          "href": "/refund/"
+          "href": "/refunds/"
         }
       ]
     }

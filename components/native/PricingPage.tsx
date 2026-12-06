@@ -36,14 +36,17 @@ export default function PricingPage({ content, config }: PageProps) {
                     <h3>{item.title}</h3>
                     <RichText text={item.body ?? ""} />
                     {paid ? (
-                      <p className="plan-soon" data-soon="true">Coming soon — nothing to buy today</p>
+                      <p className="plan-soon" data-soon="true">Not for sale yet</p>
                     ) : (
-                      <a className="btn-primary plan-btn" href="#tool">Make a nightcore</a>
+                      <a className="btn-primary plan-btn" href="/#tool">Make a nightcore</a>
                     )}
                   </div>
                 );
               })}
             </div>
+            {items.some((item) => item.title === "Plus" || item.title === "Studio") ? (
+              <p className="plan-soon" data-soon="true">Coming soon — nothing to buy today</p>
+            ) : null}
           </section>
         ) : null}
 

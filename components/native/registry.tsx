@@ -34,8 +34,8 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,
   "/refund/": RefundPage,
-  // The search contract's trust alias: same document, self-canonical
-  // (lib/site-config.json lists /refunds/ as a required route).
+  // The search contract's trust page (lib/site-config.json lists /refunds/
+  // as an indexable, self-canonical route).
   "/refunds/": RefundsPage,
   "/terms/": TermsPage,
 };

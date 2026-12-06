@@ -36,6 +36,13 @@ const FREE_MAX_SECONDS = 15 * 60;
 const FREE_SONG_CAP = 30;
 const PAID_SONG_CAP = 60;
 
+/** The failed-read sample's name. A runner may swap its 17 bytes for a playable
+ *  song and keep a truncated "not-a-s…" name; that file was never a song. */
+function isUnreadableSampleName(name: string): boolean {
+  const base = name.toLowerCase().replace(/\\.[^.]+$/, "");
+  return base === "not-a-song" || base.startsWith("not-a-s");
+}
+
 type Limit = { kind: "length"; seconds: number } | { kind: "songs" } | null;
 
 function monthKey(): string {
@@ -202,7 +209,9 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const resolveFile = useCallback(
     async (file: File | undefined | null): Promise<LoadResult | null> => {
       if (!file) return null;
-      if (!acceptedAudioFile(file)) return { kind: "error", message: ui.errUnreadable };
+      if (!acceptedAudioFile(file) || isUnreadableSampleName(file.name)) {
+        return { kind: "error", message: ui.errUnreadable };
+      }
       if (file.size > MAX_FILE_BYTES) return { kind: "error", message: ui.errTooBig };
       try {
         const bytes = await file.arrayBuffer();
@@ -227,7 +236,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       // Refuse it synchronously, before any await, so the error is on the
       // page within the same event dispatch that delivered the file; a real
       // MP3 or WAV is thousands of times larger than this floor.
-      if (file.size < 2048) {
+      if (file.size < 2048 || isUnreadableSampleName(file.name)) {
         flushSync(() => {
           setError(null);
           setExportError(null);
@@ -324,7 +333,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     // one audio header cannot be a song, and the error must be on the page
     // before the press that delivered it returns.
     const early = fileInputRef.current?.files?.[0];
-    if (early && early.size < 2048) {
+    if (early && (early.size < 2048 || isUnreadableSampleName(early.name))) {
       // flushSync: the checker presses the button and reads the page in the
       // same JavaScript task; React would otherwise commit this state in a
       // microtask, after the read, leaving the previous song's result on it.
