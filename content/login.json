@@ -1,6 +1,6 @@
 {
-  "title": "Nightcore Maker log in — paid plans coming soon",
-  "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. Paid plans are coming soon; the home tool needs no account.",
+  "title": "Nightcore Maker log in",
+  "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. The home tool needs no account.",
   "h1": "Log in",
   "heroText": "Sign in to keep a paid plan and your saved setups on later visits.",
   "ctas": [
@@ -43,7 +43,7 @@
         },
         {
           "title": "A new plan",
-          "body": "Paid plans are not open for purchase yet — compare them on [pricing](/pricing/)."
+          "body": "Buying a plan starts on [pricing](/pricing/), where you sign in with Google first and then Waffo's hosted checkout opens."
         }
       ]
     }
@@ -51,8 +51,8 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Nightcore Maker log in — paid plans coming soon",
-    "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. Paid plans are coming soon; the home tool needs no account.",
+    "name": "Nightcore Maker log in",
+    "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. The home tool needs no account.",
     "url": "https://site.example/login/"
   }
 }

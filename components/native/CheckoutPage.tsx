@@ -2,7 +2,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { CopySectionBlock, FaqList, RichText } from "@/components/site/Sections";
 import type { PageProps } from "./types";
 
-/** /checkout/ — plans are not open for purchase yet; an honest notice, no checkout control. */
+/** /checkout/ — what a plan charges and how it is stopped; buying starts on /pricing/. */
 export default function CheckoutPage({ content, config }: PageProps) {
   const brand = config.brandName;
   const [plans, limits, trust] = content.sections;
@@ -26,7 +26,7 @@ export default function CheckoutPage({ content, config }: PageProps) {
             <ul>
               {plans.items?.map((item) => (
                 <li key={item.title}>
-                  <strong>{item.title}</strong> — <RichText text={item.body ?? ""} /> Coming soon.
+                  <strong>{item.title}</strong> — <RichText text={item.body ?? ""} />
                 </li>
               ))}
             </ul>

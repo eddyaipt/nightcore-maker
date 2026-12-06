@@ -40,11 +40,11 @@
     {
       "id": "payments",
       "title": "Payments",
-      "body": "Card checkout is handled by Stripe. Nightcore Maker does not store the card number.",
+      "body": "Card checkout is handled by Waffo. Nightcore Maker does not store the card number.",
       "items": [
         {
           "title": "Payment cookie",
-          "body": "When plans open, Stripe may set a cookie at checkout to complete the payment."
+          "body": "Waffo may set a cookie at checkout to complete the payment."
         },
         {
           "title": "A charge to review",

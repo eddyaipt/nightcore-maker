@@ -17,6 +17,7 @@ const JSON_HEADERS = {
 
 const SESSION_COOKIE = "nc_session";
 const OAUTH_STATE_COOKIE = "nc_oauth_state";
+const OAUTH_NEXT_COOKIE = "nc_oauth_next";
 const SESSION_DAYS = 30;
 
 /** Every plan the pricing page sells, with what each one gives. */
@@ -451,14 +452,13 @@ async function handleGoogleStart(request, env) {
   authorize.searchParams.set("scope", "openid email profile");
   authorize.searchParams.set("state", state);
   authorize.searchParams.set("prompt", "select_account");
-  const cookie = [
-    `${OAUTH_STATE_COOKIE}=${state}`,
-    "Path=/",
-    "HttpOnly",
-    "Secure",
-    "SameSite=Lax",
-    "Max-Age=600",
-  ].join("; ");
+  /* Where to go after signing in: only a same-origin path, so a link cannot
+     send the visitor elsewhere. */
+  const rawNext = String(new URL(request.url).searchParams.get("next") || "");
+  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "";
+  const cookies = [`${OAUTH_STATE_COOKIE}=${state}`];
+  if (next) cookies.push(`${OAUTH_NEXT_COOKIE}=${encodeURIComponent(next)}`);
+  const cookie = [...cookies, "Path=/", "HttpOnly", "Secure", "SameSite=Lax", "Max-Age=600"].join("; ");
   return redirect(authorize.toString(), 302, { "set-cookie": cookie });
 }
 
@@ -531,7 +531,9 @@ async function handleGoogleCallback(request, env) {
     .bind(token, account.id, now, isoIn(SESSION_DAYS * 86400_000))
     .run();
 
-  return redirect("/", 303, {
+  const rawNext = decodeURIComponent(cookieValue(request, OAUTH_NEXT_COOKIE) || "");
+  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
+  return redirect(next, 303, {
     "set-cookie": sessionCookie(token, SESSION_DAYS * 86400),
   });
 }
@@ -784,9 +786,17 @@ async function handleCheckout(request, env) {
   if (!paymentsConfigured(env)) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
   let session = await currentSession(request, env);
   let issuedCookie = "";
+  if (!session && googleConfigured(env)) {
+    /* The owner asked for sign-in first: a visitor who is not signed in goes
+       through Google and comes straight back to this checkout. */
+    return redirect(
+      `/api/auth/google/start?next=${encodeURIComponent("/api/pay/checkout?plan=" + encodeURIComponent(plan))}`,
+      302,
+    );
+  }
   if (!session) {
-    /* Buying never sends the visitor through a sign-in screen: a guest account
-       is made here, and its cookie returns with them from the payment. */
+    /* No sign-in keys on this Worker: a guest account is made here instead, so
+       buying never dead-ends, and its cookie returns with them from the payment. */
     const guest = await guestAccount(env);
     if (!guest) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
     session = { account_id: guest.accountId, email: "" };
