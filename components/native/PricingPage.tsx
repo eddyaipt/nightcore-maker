@@ -116,15 +116,15 @@ export function PricingPage() {
           ) : null}
 
           <p className="pricing__trust">
-            Card payment through the site&apos;s checkout. Cancel any time by writing through the{" "}
+            The paid plans are not chargeable yet. Questions about a plan go through the{" "}
             <Link prefetch={false} href="/contact/">
               contact page
             </Link>
-            {"; a refund"} request goes through the{" "}
+            {"; the"}{" "}
             <Link prefetch={false} href="/refund/">
               refund page
-            </Link>
-            .
+            </Link>{" "}
+            explains how refunds will work when checkout opens.
           </p>
         </div>
       </main>

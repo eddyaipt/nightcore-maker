@@ -1,6 +1,6 @@
 {
   "title": "Nightcore Maker pricing",
-  "description": "Nightcore Maker pricing: the browser path is free with WAV and MP3 exports, and Plus keeps 20 saved speed and pitch setups.",
+  "description": "Nightcore Maker pricing: the browser path is free with WAV and MP3 exports, Plus keeps 20 saved speed and pitch setups, and Studio is $12.99/month.",
   "h1": "Nightcore Maker pricing",
   "heroText": "Plans for people who remake songs and want the same ratios back.",
   "ctas": [],
@@ -8,33 +8,43 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Monthly opens first. Yearly shows a lower monthly figure, with the yearly bill beside it.",
+      "body": "Monthly opens first. Yearly shows a lower monthly figure, with the yearly bill beside it. The plans are Free, Plus, and Studio.",
       "items": [
         {
           "title": "Free",
-          "body": "$0. Every song you bring, as nightcore, in this browser: WAV and 320 kbps MP3, no watermark. [Make a nightcore](/)."
+          "body": "Free — $0. Every song you bring, as nightcore, in this browser: WAV and 320 kbps MP3, no watermark. [Make a nightcore](/)."
         },
         {
           "title": "Plus",
-          "body": "Most popular. Keeps your ratios: 20 saved setups, so a song comes back exactly as you left it, and the light treble lift."
+          "body": "Plus — $6.99/month, or $69/year (billed yearly). Most popular. Keeps your ratios: 20 saved setups, so a song comes back exactly as you left it, and the light treble lift."
+        },
+        {
+          "title": "Studio",
+          "body": "Studio — $12.99/month. Everything Plus keeps, and more of it: 100 saved setups, twenty songs in one batch, and the full treble lift."
+        },
+        {
+          "title": "Studio yearly",
+          "body": "Studio — $129/year (billed yearly). The same Studio ratios, paid once for the year."
         }
       ]
     },
     {
       "id": "comparison",
       "title": "What changes",
-      "body": "Nightcore Maker pricing: two plans, and the differences are the rows below. New to nightcore itself? [What is nightcore](/what-is-nightcore/) explains it before you pick a plan.",
+      "body": "Nightcore Maker pricing: three plans, and the differences are the rows below. New to nightcore itself? [What is nightcore](/what-is-nightcore/) explains it before you pick a plan.",
       "table": {
         "caption": "Plan limits",
         "columns": [
           "Limit",
           "Free",
-          "Plus"
+          "Plus",
+          "Studio"
         ],
         "rows": [
           {
             "cells": [
               "Songs in one session",
+              "As many as you like",
               "As many as you like",
               "As many as you like"
             ],
@@ -45,7 +55,8 @@
             "cells": [
               "Saved setups",
               "0",
-              "20"
+              "20",
+              "100"
             ],
             "recordKey": "saved-setups",
             "observedAt": "2026-11-29T13:28:10.202Z"
@@ -54,6 +65,7 @@
             "cells": [
               "Treble lift",
               "No",
+              "Yes",
               "Yes"
             ],
             "recordKey": "treble-lift",
@@ -66,7 +78,7 @@
     {
       "id": "faq",
       "title": "Checkout",
-      "body": "Secure checkout. Cancel anytime."
+      "body": "Card payment is not connected yet, so nothing is charged today. The paid plans above show what they will include; when checkout opens, each plan links straight to it."
     }
   ],
   "faq": [

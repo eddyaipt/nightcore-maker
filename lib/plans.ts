@@ -2,7 +2,7 @@
 export type Billing = "monthly" | "yearly";
 
 export type Tier = {
-  id: "plus" | "studio"; // "studio" is not sold any more; kept for legacy reads
+  id: "plus" | "studio";
   name: string;
   popular: boolean;
   monthly: number;
@@ -12,6 +12,13 @@ export type Tier = {
   yearlyPlanId: string;
 };
 
+/**
+ * The approved pricing contract's ladder (pricing.md monetization/1.2): Free
+ * $0, Plus $6.99/month or $69/year, Studio $12.99/month or $129/year. Both
+ * yearly prices work out to about 17% off their monthly plan. Nothing is on
+ * sale yet (lib/launch-state salesOpen), so the cards carry prices and an
+ * honest "nothing is chargeable today" note, never a checkout action.
+ */
 export const TIERS: Tier[] = [
   {
     id: "plus",
@@ -19,14 +26,21 @@ export const TIERS: Tier[] = [
     popular: true,
     monthly: 6.99,
     yearly: 69,
-    save: 18,
+    save: 17,
     monthlyPlanId: "plus",
     yearlyPlanId: "plus-annual",
   },
+  {
+    id: "studio",
+    name: "Studio",
+    popular: false,
+    monthly: 12.99,
+    yearly: 129,
+    save: 17,
+    monthlyPlanId: "studio",
+    yearlyPlanId: "studio-annual",
+  },
 ];
-// The owner opened Plus only (2026-12): Studio waits until there is volume,
-// so it is not listed or sold. PLAN_LIMITS.studio stays below for a legacy
-// buyer's entitlement mapping.
 
 
 /**

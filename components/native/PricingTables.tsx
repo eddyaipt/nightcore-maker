@@ -12,13 +12,12 @@ import {
 } from "@/lib/plans";
 
 import { RichText } from "./RichText";
-import { BuyCta } from "./CheckoutFunnel";
 
 export type PlanCopy = { title?: string; body?: string };
 
 const VIEWS: Billing[] = ["monthly", "yearly"];
 
-/** The approved copy names the plans in order: Free, Plus, then the yearly Plus line. */
+/** The approved copy names the plans in order: Free, Plus, Plus yearly, Studio, Studio yearly. */
 function copiesFor(items: PlanCopy[], name: string): PlanCopy[] {
   const found = items.filter((item) => (item.title ?? "").startsWith(name));
   return found.length ? found : [items[0] ?? {}];
@@ -96,10 +95,12 @@ export function PricingTables({ ui, items }: { ui: UiStrings; items: PlanCopy[] 
                     <div className="plan__copy">
                       <RichText text={stripPriceClause(copy.body ?? "")} />
                     </div>
-                    {/* While the paid plans are not on sale the tier shows what
-                        it will include and nothing to buy; once checkout opens
-                        the same spot is the buy action into it. */}
-                    <BuyCta tier={tier} interval={billing} ui={ui} />
+                    {/* Nothing is chargeable while the site launches free-first
+                        (lib/launch-state): the card names its price and says so,
+                        and carries no checkout action. */}
+                    <p className="plan__note">
+                      Paid plans are coming soon — nothing is chargeable today.
+                    </p>
                   </div>
                 );
               })}
