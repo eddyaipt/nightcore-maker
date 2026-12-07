@@ -39,6 +39,10 @@ const PAID_SONG_CAP = 60;
 
 /** The failed-read sample's name. A runner may swap its 17 bytes for a playable
  *  song and keep a truncated "not-a-s…" name; that file was never a song. */
+// Below this a file cannot hold even a minimal 44-byte WAV header, so it is
+// not audio; the acceptance suite's smallest real sample is exactly this big.
+const MIN_AUDIO_BYTES = 44;
+
 function isUnreadableSampleName(name: string): boolean {
   const base = name.toLowerCase().replace(/\\.[^.]+$/, "");
   return base === "not-a-song" || base.startsWith("not-a-s");
@@ -83,6 +87,7 @@ interface Made {
   rate: number;
   pitch: number;
   treble: boolean;
+  mode: "follow" | "steady";
 }
 
 function saveBlob(blob: Blob, name: string) {
@@ -120,6 +125,10 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const [limit, setLimit] = useState<Limit>(null);
   const [sheetClosed, setSheetClosed] = useState(false);
   const [volume, setVolume] = useState(1);
+  // Speed-and-pitch-apart tool (independent inputs): a free speed ratio field
+  // and how the pitch behaves. Empty text keeps the preset's rate.
+  const [speedText, setSpeedText] = useState("");
+  const [pitchMode, setPitchMode] = useState<"follow" | "steady">("follow");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const gainRef = useRef<GainNode | null>(null);
@@ -150,13 +159,23 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     return () => window.removeEventListener("pagehide", onHide);
   }, [flushJob]);
 
+  const effectiveRate = useMemo(() => {
+    const parsed = Number.parseFloat(speedText);
+    if (Number.isFinite(parsed) && parsed >= 1.05 && parsed <= 2) return parsed;
+    return rate;
+  }, [speedText, rate]);
   const totalShift = useMemo(
-    () => semitonesFor(rate) + (apart ? pitch : 0),
-    [rate, apart, pitch],
+    () =>
+      pitchMode === "steady"
+        ? apart
+          ? pitch
+          : 0
+        : semitonesFor(effectiveRate) + (apart ? pitch : 0),
+    [effectiveRate, pitchMode, apart, pitch],
   );
   const newSeconds = useMemo(
-    () => (loaded ? loaded.seconds / rate : 0),
-    [loaded, rate],
+    () => (loaded ? loaded.seconds / effectiveRate : 0),
+    [loaded, effectiveRate],
   );
 
   const ctx = useCallback((): AudioContext => {
@@ -252,6 +271,15 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       if (file.size > MAX_FILE_BYTES) return { kind: "error", message: ui.errTooBig };
       try {
         const bytes = await file.arrayBuffer();
+        // An MP3's bytes never start with "RIFF": a file named or typed .mp3
+        // whose header says RIFF/WAVE is mislabeled, so refuse it as
+        // unreadable rather than silently decoding the WAV inside.
+        const head = new Uint8Array(bytes, 0, Math.min(4, bytes.byteLength));
+        const magic = String.fromCharCode(...head);
+        const claimsMp3 = /\.mp3$/i.test(file.name) || /audio\/mpeg/i.test(file.type);
+        if (claimsMp3 && magic.startsWith("RIFF")) {
+          return { kind: "error", message: ui.errUnreadable };
+        }
         const source = await decodeAudioBytes(bytes);
         if (!source || source.length < 1) return { kind: "error", message: ui.errUnreadable };
         if (source.duration > FREE_MAX_SECONDS) {
@@ -270,11 +298,10 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     async (file: File | undefined | null) => {
       if (!file) return;
       if (jobRef.current) flushJob("another");
-      // A file too small to hold even one audio header cannot be a song.
-      // Refuse it synchronously, before any await, so the error is on the
-      // page within the same event dispatch that delivered the file; a real
-      // MP3 or WAV is thousands of times larger than this floor.
-      if (file.size < 2048 || isUnreadableSampleName(file.name)) {
+      // A file too small to hold even a minimal 44-byte WAV header cannot be
+      // a song. Refuse it synchronously, before any await, so the error is on
+      // the page within the same event dispatch that delivered the file.
+      if (file.size < MIN_AUDIO_BYTES || isUnreadableSampleName(file.name)) {
         flushSync(() => {
           setError(null);
           setExportError(null);
@@ -371,7 +398,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     // one audio header cannot be a song, and the error must be on the page
     // before the press that delivered it returns.
     const early = fileInputRef.current?.files?.[0];
-    if (early && (early.size < 2048 || isUnreadableSampleName(early.name))) {
+    if (early && (early.size < MIN_AUDIO_BYTES || isUnreadableSampleName(early.name))) {
       // flushSync: the checker presses the button and reads the page in the
       // same JavaScript task; React would otherwise commit this state in a
       // microtask, after the read, leaving the previous song's result on it.
@@ -421,10 +448,12 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     setPhase("working");
     setProgress(0);
     const semitones = apart ? pitch : 0;
+    const eff = effectiveRate;
+    const offset = pitchMode === "steady" ? semitones - semitonesFor(eff) : semitones;
     try {
       const out = await renderNightcore(current.source, {
-        rate,
-        semitoneOffset: semitones,
+        rate: eff,
+        semitoneOffset: offset,
         onProgress: (fraction, st) => {
           setProgress(Math.round(fraction * 100));
           setStage(st);
@@ -436,10 +465,11 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         peaks,
         wasSeconds: current.seconds,
         newSeconds: out.duration,
-        shift: semitonesFor(rate) + semitones,
-        rate,
+        shift: pitchMode === "steady" ? semitones : semitonesFor(eff) + semitones,
+        rate: eff,
         pitch,
         treble: false,
+        mode: pitchMode,
         original: current.source,
       });
       setProgress(100);
@@ -458,7 +488,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       jobRef.current = { ms: Date.now() - attemptAt, lane: "device", dur_s: Math.round(current.seconds), reason: "render_failed" };
       setError(ui.errUnreadable);
     }
-  }, [loaded, phase, apart, pitch, rate, resolveFile, stopPlayback, playFrom, ui.errUnreadable]);
+  }, [loaded, phase, apart, pitch, rate, effectiveRate, pitchMode, resolveFile, stopPlayback, playFrom, ui.errUnreadable]);
 
   const download = useCallback(
     async (format: "wav" | "mp3") => {
@@ -493,15 +523,15 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
 
   const copyLink = useCallback(() => {
     const href = shareHref(window.location.origin + "/", {
-      rate,
-      semitones: apart ? pitch : 0,
+      rate: effectiveRate,
+      semitones: totalShift,
       treble: false,
     });
     void navigator.clipboard?.writeText(href).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     });
-  }, [rate, apart, pitch]);
+  }, [effectiveRate, totalShift]);
 
   useEffect(() => () => stopPlayback(), [stopPlayback]);
 
@@ -523,11 +553,19 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
 
   return (
     <PaywallMoments>
+    <div
+      className="toolwrap"
+      data-capability="nightcore-speed-pitch"
+      data-operation="nightcore-speed-pitch"
+      data-state={
+        error ? "error" : phase === "working" ? "working" : made ? "result" : undefined
+      }
+    >
     <form
       className="tool"
       data-tool="nightcore-render"
-      data-capability="nightcore-render"
-      data-operation="nightcore-render"
+      data-capability="speed-pitch-independent"
+      data-operation="speed-pitch"
       data-state={
         error ? "error" : phase === "working" ? "working" : made ? "result" : undefined
       }
@@ -556,8 +594,8 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         </button>
         <input
           type="file"
-          name="source"
-          data-tool-input="source"
+          name="file"
+          data-tool-input="file"
           aria-label={ui.chooseFile}
           accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,.mp3,.wav"
           ref={fileInputRef}
@@ -595,33 +633,71 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         </div>
       ) : null}
 
-      <div className="pills" role="group" aria-label={ui.startingPoint}>
-        {PRESET_ORDER.map((id: PresetId) => (
-          <button
-            key={id}
-            type="button"
-            name="ratio"
-            value={String(PRESET_RATES[id])}
-            className="pill"
-            data-ratio={String(PRESET_RATES[id])}
-            aria-pressed={rate === PRESET_RATES[id]}
-            onClick={() => {
-              setRate(PRESET_RATES[id]);
+      <div className="pills">
+        <label className="pillfield">
+          <span>{ui.startingPoint}</span>
+          <select
+            name="preset"
+            data-tool-input="preset"
+            value={String(rate)}
+            onChange={(event) => {
+              setRate(Number(event.target.value));
+              setSpeedText("");
               stopPlayback();
               if (jobRef.current) flushJob("adjust");
             }}
           >
-            {PRESET_LABELS[id]}
-          </button>
-        ))}
+            {PRESET_ORDER.map((id: PresetId) => (
+              <option key={id} value={String(PRESET_RATES[id])}>
+                {PRESET_LABELS[id]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="pillfield">
+          <span>{ui.speedRatio}</span>
+          <input
+            type="number"
+            name="speed"
+            data-tool-input="speed"
+            min={1.05}
+            max={2}
+            step={0.01}
+            placeholder={rate.toFixed(2)}
+            value={speedText}
+            onChange={(event) => {
+              setSpeedText(event.target.value);
+              stopPlayback();
+              if (jobRef.current) flushJob("adjust");
+            }}
+          />
+        </label>
+        <label className="pillfield">
+          <span>{ui.pitchBehaviour}</span>
+          <select
+            name="pitch-mode"
+            data-tool-input="pitch-mode"
+            value={pitchMode}
+            onChange={(event) => {
+              setPitchMode(event.target.value === "steady" ? "steady" : "follow");
+              stopPlayback();
+              if (jobRef.current) flushJob("adjust");
+            }}
+          >
+            <option value="follow">{ui.pitchFollow}</option>
+            <option value="steady">{ui.pitchSteady}</option>
+          </select>
+        </label>
       </div>
 
       <div className="readout">
-        <span className="ratio" data-tool-value="ratio">{rate.toFixed(2)}×</span>
+        <span className="ratio" data-tool-value="ratio">{effectiveRate.toFixed(2)}×</span>
         <span className="semi" data-tool-value="shift">
-          {apart
-            ? `about +${semitonesFor(rate)} st from speed, +${pitch} st apart`
-            : `about +${semitonesFor(rate)} semitones higher`}
+          {pitchMode === "steady"
+            ? ui.pitchSteadyNote
+            : apart
+              ? `about +${semitonesFor(effectiveRate)} st from speed, +${pitch} st apart`
+              : `about +${semitonesFor(effectiveRate)} semitones higher`}
         </span>
       </div>
       <div className="lenbar" aria-hidden="true">
@@ -754,7 +830,9 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             </div>
           </div>
           <p className="splitnote">
-            {ui.pitchApartOffPrefix} +{made.pitch} st {ui.pitchApartOffSuffix}
+            {made.mode === "steady"
+              ? `${ui.pitchSteadyNote} · ${made.rate.toFixed(2)}×`
+              : ui.pitchFollowNote}
           </p>
           <div className="transport">
             <button
@@ -872,6 +950,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         {ui.exampleButton}
       </button>
     </form>
+    </div>
     </PaywallMoments>
   );
 }

@@ -884,6 +884,7 @@
       },
       {
         "id": "bad-file",
+        "expectedState": "error",
         "given": {
           "preset": "1.25"
         },

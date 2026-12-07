@@ -29,6 +29,12 @@ export interface UiStrings {
   volumeLabel: string;
   volumeUp: string;
   volumeDown: string;
+  speedRatio: string;
+  pitchBehaviour: string;
+  pitchFollow: string;
+  pitchSteady: string;
+  pitchFollowNote: string;
+  pitchSteadyNote: string;
   abOriginal: string;
   downloadWav: string;
   downloadMp3: string;
@@ -72,6 +78,12 @@ const en: UiStrings = {
   volumeLabel: "Volume",
   volumeUp: "Volume up",
   volumeDown: "Volume down",
+  speedRatio: "Exact speed (1.05–2.0×)",
+  pitchBehaviour: "Pitch behaviour",
+  pitchFollow: "Rises with speed",
+  pitchSteady: "Holds steady",
+  pitchFollowNote: "Pitch rises with speed",
+  pitchSteadyNote: "Pitch held steady",
   abOriginal: "A/B original",
   downloadWav: "Download WAV",
   downloadMp3: "Download MP3",
