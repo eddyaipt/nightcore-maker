@@ -768,6 +768,26 @@ const PLAN_BY_PRODUCT = {
   PROD_4pioeyaCk6tiC2rI4aiI7n: "studio-annual",
 };
 
+/* The live-environment product ids come from the PAYMENT_CATALOG secret
+   ({"plus": "...", "studio": "..."}), so production charges with its own ids
+   while the preview keeps the test ones above. */
+function productCatalog(env) {
+  try {
+    const parsed = JSON.parse(env?.PAYMENT_CATALOG || "");
+    if (parsed && typeof parsed === "object" && parsed.plus && parsed.studio) return parsed;
+  } catch {}
+  return PRODUCT_BY_PLAN;
+}
+
+function planCatalog(env) {
+  const catalog = productCatalog(env);
+  return {
+    ...PLAN_BY_PRODUCT,
+    [catalog.plus]: "plus",
+    [catalog.studio]: "studio",
+  };
+}
+
 /**
  * A buyer with no account yet: checkout makes one, so paying never waits on a
  * sign-in screen. It holds no email and no name, and a later Google sign-in in
@@ -813,7 +833,7 @@ async function handleCheckout(request, env) {
   const plan = String(url.searchParams.get("plan") || "");
   const sid = visitIdFrom(request, url);
   if (!planById(plan) || plan === "free") return redirect("/pricing/?state=unknown_plan");
-  if (!PRODUCT_BY_PLAN[plan]) return redirect("/pricing/?state=not_open");
+  if (!productCatalog(env)[plan]) return redirect("/pricing/?state=not_open");
   if (!paymentsConfigured(env)) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
   let session = await currentSession(request, env);
   if (!session) {
@@ -830,7 +850,7 @@ async function handleCheckout(request, env) {
   const externalId = plan + "|" + accountId + "|" + randomHex(4);
   try {
     const created = await createCheckoutSession(credentials, {
-      productId: PRODUCT_BY_PLAN[plan],
+      productId: productCatalog(env)[plan],
       externalId,
       successUrl: origin + "/api/pay/return?plan=" + encodeURIComponent(plan) + "&state=success",
       cancelUrl: origin + "/checkout/?plan=" + encodeURIComponent(plan) + "&state=cancelled",
@@ -927,7 +947,7 @@ async function handleWebhook(request, env) {
   const accountId = String(parts[1] || data?.metadata?.account_id || "");
   const planFromExternal = String(parts[0] || "");
   const productId = String(data?.productId || data?.product?.id || "");
-  const plan = planById(planFromExternal) && planFromExternal !== "free" ? planFromExternal : PLAN_BY_PRODUCT[productId] || "";
+  const plan = planById(planFromExternal) && planFromExternal !== "free" ? planFromExternal : planCatalog(env)[productId] || "";
   const cancelled = /refund|cancel|expire|fail|chargeback/.test(type) ||
     ["refunded", "canceled", "cancelled", "expired", "failed", "refund"].includes(status);
   const paid = /paid|succeed|complete|active|renew|payment/.test(type) ||
