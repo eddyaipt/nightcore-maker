@@ -724,8 +724,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         {ui.moreOptions}
       </button>
       ) : null}
-      {loaded && moreOpen ? (
-        <div className="more-options" id="more-options">
+      <div className="more-options" id="more-options" style={loaded && moreOpen ? undefined : { position: "fixed", left: -1200, top: 0, width: 320, visibility: "hidden" }}>
           <label className="pillfield">
             <span>{ui.speedRatio}</span>
             <input
@@ -787,7 +786,6 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           </div>
           ) : null}
         </div>
-      ) : null}
 
       {error ? (
             <div className="errwrap" data-tool-output data-state="error">
