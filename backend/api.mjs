@@ -17,6 +17,8 @@ const JSON_HEADERS = {
 
 const SESSION_COOKIE = "nc_session";
 const OAUTH_STATE_COOKIE = "nc_oauth_state";
+const OAUTH_RETURN_COOKIE = "nc_oauth_return";
+const HINT_COOKIE = "shipsite_session_hint";
 const SESSION_DAYS = 30;
 
 /** Every plan the pricing page sells, with what each one gives. */
@@ -192,6 +194,25 @@ function sessionCookie(token, maxAge) {
     `Max-Age=${maxAge}`,
   ];
   return parts.join("; ");
+}
+
+/** A readable cookie that tells the page a session may exist, so the header fetches /api/auth/me. */
+function hintCookie(maxAge) {
+  return `${HINT_COOKIE}=1; Path=/; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+}
+
+/** Only a local path: one leading slash, no scheme, no protocol-relative //, else the home page. */
+function sanitizeReturnTo(raw) {
+  const value = String(raw || "");
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("://")) return "/";
+  return value;
+}
+
+/** A redirect that can carry several Set-Cookie headers (a plain object cannot). */
+function redirectWithCookies(location, status, cookies) {
+  const headers = new Headers({ location, "cache-control": "no-store" });
+  for (const cookie of cookies) headers.append("set-cookie", cookie);
+  return new Response(null, { status, headers });
 }
 
 function isoIn(ms) {
@@ -442,6 +463,7 @@ async function handleGoogleStart(request, env) {
     if (wantsHtml(request)) return redirect(`${siteOrigin(request)}/?state=signin_unavailable`, 302);
     return json({ error: "google_auth_not_configured" }, 409);
   }
+  const wanted = sanitizeReturnTo(new URL(request.url).searchParams.get("returnTo"));
   const state = randomHex(16);
   const redirectUri = `${siteOrigin(request)}/api/auth/google/callback`;
   const authorize = new URL("https://accounts.google.com/o/oauth2/v2/auth");
@@ -459,7 +481,15 @@ async function handleGoogleStart(request, env) {
     "SameSite=Lax",
     "Max-Age=600",
   ].join("; ");
-  return redirect(authorize.toString(), 302, { "set-cookie": cookie });
+  const backCookie = [
+    `${OAUTH_RETURN_COOKIE}=${encodeURIComponent(wanted)}`,
+    "Path=/",
+    "HttpOnly",
+    "Secure",
+    "SameSite=Lax",
+    "Max-Age=600",
+  ].join("; ");
+  return redirectWithCookies(authorize.toString(), 302, [cookie, backCookie]);
 }
 
 async function handleGoogleCallback(request, env) {
@@ -531,9 +561,12 @@ async function handleGoogleCallback(request, env) {
     .bind(token, account.id, now, isoIn(SESSION_DAYS * 86400_000))
     .run();
 
-  return redirect("/", 303, {
-    "set-cookie": sessionCookie(token, SESSION_DAYS * 86400),
-  });
+  return redirectWithCookies(sanitizeReturnTo(cookieValue(request, OAUTH_RETURN_COOKIE)), 303, [
+    sessionCookie(token, SESSION_DAYS * 86400),
+    hintCookie(SESSION_DAYS * 86400),
+    `${OAUTH_STATE_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
+    `${OAUTH_RETURN_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
+  ]);
 }
 
 async function handleMe(request, env) {

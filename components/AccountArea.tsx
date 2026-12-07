@@ -47,7 +47,8 @@ export function accountOf(body: unknown): { user: AccountUser; plan: string; sub
   const outer = body && typeof body === "object" ? body as Record<string, unknown> : null;
   const data = outer && outer.data && typeof outer.data === "object" ? outer.data as Record<string, unknown> : outer;
   if (!data || data.signedIn === false || data.authenticated === false) return null;
-  const raw = data.user && typeof data.user === "object" ? data.user as Record<string, unknown> : null;
+  const raw = (data.user && typeof data.user === "object" ? data.user as Record<string, unknown> : null)
+    ?? (data.account && typeof data.account === "object" ? data.account as Record<string, unknown> : null);
   const email = String(raw?.email ?? data.email ?? "").trim();
   if (!email && !raw?.name) return null;
   const plan = String(data.plan ?? raw?.plan ?? "free").trim() || "free";
@@ -61,14 +62,14 @@ export function accountOf(body: unknown): { user: AccountUser; plan: string; sub
 async function readAccount(): Promise<void> {
   const readiness = fetch("/api/auth/config", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" })
     .then((response) => response.ok ? response.json() : null).then((body) => Boolean(body?.sign_in_ready)).catch(() => false);
-  if (hasSessionHint()) {
-    try {
-      const response = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
-      const signedIn = response.ok ? accountOf(await response.json().catch(() => null)) : null;
-      if (signedIn) { publish({ status: "signed-in", ...signedIn }); return; }
-      if (response.status === 401) clearSessionHint();
-    } catch { /* read as signed out */ }
-  }
+  // Always ask /api/auth/me on mount: the session is server-side (cookie), and a signed-out visit only costs a 401.
+  // This is what keeps the header in step after Google sign-in returns to any page (owner, 2026-12-07).
+  try {
+    const response = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
+    const signedIn = response.ok ? accountOf(await response.json().catch(() => null)) : null;
+    if (signedIn) { publish({ status: "signed-in", ...signedIn }); return; }
+    if (response.status === 401) clearSessionHint();
+  } catch { /* read as signed out */ }
   publish({ status: "signed-out", signInReady: await readiness });
 }
 

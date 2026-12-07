@@ -1280,13 +1280,13 @@
     }
   ],
   "footerNote": "Nightcore Maker is an independent site run by its owner and is not affiliated with YouTube, any record label, or the tools named for comparison. Plans are prepaid; refunds follow the refund page.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "live_keys_missing",
     "deferred": [
       "live_payment_keys"
     ]
   },
-  "attribution": false,
   "analyticsTags": {
     "ga4": "G-KZ068KESX4",
     "clarity": "zlje6oazo4",
