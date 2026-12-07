@@ -492,14 +492,37 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const duration = made ? made.newSeconds : 0;
   const seekValue = Math.min(position, duration || 0);
 
-  // Entry offer from the pricing contract (Plus). Never a typed price: the card follows the contract's offer.
-  // Payments are not connected yet, so the button stays the honest coming-soon wording (nothing chargeable).
+  // Entry offer from the pricing contract (Plus). Never a typed price: the amounts are read from
+  // /api/pay/plan, so the card follows the contract's offer. Payments are not connected yet, so the
+  // button keeps the honest coming-soon wording and no href (nothing chargeable); Studio appears
+  // only as the smaller comparison line, never as a second paid choice.
   const paymentsReady = usePaymentsReady();
+  const [contract, setContract] = useState<{ plus?: number; studio?: number } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void fetch("/api/pay/plan")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!alive || !data?.plans) return;
+        const amountOf = (id: string) =>
+          data.plans.find((plan: { id: string }) => plan.id === id)?.amount_usd;
+        setContract({ plus: amountOf("plus"), studio: amountOf("studio") });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const money = (amount?: number) =>
+    typeof amount === "number" ? `$${amount.toFixed(2)}` : "";
+  const entryPrice = money(contract?.plus);
   const offer: PaywallOffer = {
     id: "plus",
     tierId: "plus",
-    button: paymentsReady ? "Get Plus" : "Get Plus — coming soon",
-    terms: paymentsReady ? "Billed monthly. Cancel anytime." : null,
+    button: paymentsReady
+      ? `Get Plus${entryPrice ? ` — ${entryPrice}/month` : ""}`
+      : `Get Plus${entryPrice ? ` — ${entryPrice}/month` : ""} — coming soon`,
+    terms: contract?.studio != null ? `Billed monthly · Studio ${money(contract.studio)}/mo` : null,
     href: paymentsReady ? "/api/pay/checkout?plan=plus" : null,
   };
   const resultOpen = made !== null && phase === "done" && !sheetClosed;
