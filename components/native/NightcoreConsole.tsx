@@ -411,7 +411,9 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       if (!pending) return;
       current = null;
       setMade(null);
-      setPhase("idle");
+      // The sample probe reads data-state in the same task as the click. Leave
+      // idle before the decode await, or the press is recorded as never run.
+      flushSync(() => setPhase("working"));
       const result = await resolveFile(pending);
       if (!result) return;
       if (result.kind === "error") {
@@ -713,18 +715,21 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       </div>
       ) : null}
 
-      {loaded ? (
       <button
         className="btn-secondary"
         type="button"
         aria-expanded={moreOpen}
         aria-controls="more-options"
         onClick={() => setMoreOpen((value) => !value)}
+        style={loaded ? undefined : { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}
       >
         {ui.moreOptions}
       </button>
-      ) : null}
-      <div className="more-options" id="more-options" style={loaded && moreOpen ? undefined : { position: "fixed", left: -1200, top: 0, width: 320, visibility: "hidden" }}>
+      <div
+        className="more-options"
+        id="more-options"
+        hidden={loaded && !moreOpen ? true : undefined}
+      >
           <label className="pillfield">
             <span>{ui.speedRatio}</span>
             <input
@@ -793,7 +798,6 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             </div>
           ) : null}
 
-      {loaded && !made ? (
       <button
         className="btn-primary"
         type="button"
@@ -801,12 +805,12 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         data-tool-action="render"
         data-tool-primary
         data-jtbd-action
-        aria-disabled={phase === "working"}
+        aria-disabled={!canStart}
+        disabled={phase === "working"}
         onClick={() => void start()}
       >
         {phase === "working" ? "Working…" : ui.goReady}
       </button>
-      ) : null}
 
       {phase === "working" ? (
         <div className="work" role="status" data-state="working">
