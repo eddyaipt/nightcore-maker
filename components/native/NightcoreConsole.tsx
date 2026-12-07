@@ -81,7 +81,7 @@ interface Made {
   newSeconds: number;
   shift: number;
   rate: number;
-  pitch: number;
+  semitones: number;
   treble: boolean;
 }
 
@@ -119,6 +119,11 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [limit, setLimit] = useState<Limit>(null);
   const [sheetClosed, setSheetClosed] = useState(false);
+  const [rebuilding, setRebuilding] = useState(false);
+  const [rebuildFailed, setRebuildFailed] = useState(false);
+  const rebuildingRef = useRef(false);
+  const [volume, setVolume] = useState(100);
+  const gainRef = useRef<GainNode | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const goRef = useRef<HTMLButtonElement>(null);
@@ -187,7 +192,12 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       void ac.resume();
       const src = ac.createBufferSource();
       src.buffer = buffer;
-      src.connect(ac.destination);
+      if (!gainRef.current || gainRef.current.context !== ac) {
+        gainRef.current = ac.createGain();
+        gainRef.current.connect(ac.destination);
+      }
+      gainRef.current.gain.value = volume / 100;
+      src.connect(gainRef.current);
       const offset = Math.max(0, Math.min(seconds / scale, buffer.duration - 0.05));
       src.start(0, offset);
       sourceRef.current = src;
@@ -207,8 +217,13 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         }
       };
     },
-    [ctx, stopPlayback],
+    [ctx, stopPlayback, volume],
   );
+
+  // A volume press takes effect on the sound that is playing right now.
+  useEffect(() => {
+    if (gainRef.current) gainRef.current.gain.value = volume / 100;
+  }, [volume]);
 
   const togglePlay = useCallback(() => {
     if (!made) return;
@@ -288,6 +303,9 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       } else {
         setLoaded(result.loaded);
         setPhase("idle");
+        // nightcore.studio-style flow: the settings panel opens itself once
+        // a song is on the page; before that the first screen is file + one button.
+        setMoreOpen(true);
       }
     },
     [resolveFile, stopPlayback],
@@ -326,15 +344,18 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     [],
   );
 
-  const loadExample = useCallback(async () => {
-    try {
-      const res = await fetch("/demo/come-up-for-air-demo.mp3");
-      const blob = await res.blob();
-      await pickFile(new File([blob], "come-up-for-air-demo.mp3", { type: "audio/mpeg" }));
-    } catch {
-      setError(ui.errUnreadable);
-    }
-  }, [pickFile, ui.errUnreadable]);
+  const loadExample = useCallback(
+    async (url = "/demo/come-up-for-air-demo.mp3", name = "come-up-for-air-demo.mp3") => {
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        await pickFile(new File([blob], name, { type: "audio/mpeg" }));
+      } catch {
+        setError(ui.errUnreadable);
+      }
+    },
+    [pickFile, ui.errUnreadable],
+  );
 
   const onDrop = useCallback(
     (event: React.DragEvent) => {
@@ -397,6 +418,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       return;
     }
     setSheetClosed(false);
+    setRebuildFailed(false);
     if (jobRef.current) flushJob("retry");
     const attemptAt = Date.now();
     track("task_start", attemptedRef.current ? { retry: "true" } : {});
@@ -421,12 +443,13 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         newSeconds: out.duration,
         shift: semitonesFor(rate) + semitones,
         rate,
-        pitch,
+        semitones,
         treble: false,
         original: current.source,
       });
       setProgress(100);
       setPhase("done");
+      setRebuilding(false);
       track("task_complete", { ms: String(Date.now() - attemptAt) });
       jobRef.current = { ms: Date.now() - attemptAt, lane: "device", dur_s: Math.round(out.duration), fmt: "wav" };
       bumpSongs();
@@ -445,6 +468,10 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
 
   const download = useCallback(
     async (format: "wav" | "mp3") => {
+      // A rebuild for new settings is in flight: the buttons are unmounted,
+      // but the guard keeps the stale audio unexportable even if one is
+      // pressed from a stale DOM (orq_r1spus3e7k's protection, kept).
+      if (rebuilding) return;
       if (!made || !loaded) {
         setExportError(ui.errNothingToExport);
         return;
@@ -471,7 +498,81 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         setExportError(ui.errExport);
       }
     },
-    [made, loaded, ui.errNothingToExport, ui.errExport, flushJob],
+    [made, loaded, rebuilding, ui.errNothingToExport, ui.errExport, flushJob],
+  );
+
+  // orq_r146r8di94: once a result is on the page, changing the speed, the
+  // pitch offset or the apart toggle re-renders on its own (debounced about
+  // 400 ms) and replaces the result in place — the render button is only for
+  // the first run and for retrying a failed rebuild. While the rebuild runs
+  // the old audio's download row is unmounted and download() refuses, so no
+  // stale audio can be exported; if the rebuild fails, the stale result stays
+  // with its downloads hidden and the render button is the retry.
+  const rerenderTimerRef = useRef<number | undefined>(undefined);
+  const rebuild = useCallback(async () => {
+    if (!loaded || rebuildingRef.current) return;
+    rebuildingRef.current = true;
+    setRebuildFailed(false);
+    stopPlayback();
+    setExportError(null);
+    setProgress(0);
+    const attemptAt = Date.now();
+    const semitones = apart ? pitch : 0;
+    try {
+      const out = await renderNightcore(loaded.source, {
+        rate,
+        semitoneOffset: semitones,
+        onProgress: (fraction, stageNow) => {
+          setProgress(Math.round(fraction * 100));
+          setStage(stageNow);
+        },
+      });
+      const peaks = peaksFor(out, 64);
+      setMade({
+        nightcore: out,
+        peaks,
+        wasSeconds: loaded.seconds,
+        newSeconds: out.duration,
+        shift: semitonesFor(rate) + semitones,
+        rate,
+        semitones,
+        treble: false,
+        original: loaded.source,
+      });
+      setProgress(100);
+      rebuildingRef.current = false;
+      setRebuilding(false);
+      setPosition(0);
+      playFrom(out, 0);
+      track("task_complete", { ms: String(Date.now() - attemptAt), auto: "true" });
+    } catch {
+      stopPlayback();
+      rebuildingRef.current = false;
+      // Keep rebuilding true: the stale result's downloads stay hidden and the
+      // render button becomes the retry.
+      setRebuilding(true);
+      setRebuildFailed(true);
+      track("task_error", { reason: "auto_render_failed" });
+    }
+  }, [loaded, rate, apart, pitch, stopPlayback, playFrom]);
+
+  useEffect(() => {
+    if (!made || !loaded || phase !== "done") return;
+    if (rebuildingRef.current) return;
+    if (made.rate === rate && made.semitones === (apart ? pitch : 0)) return;
+    stopPlayback();
+    setRebuilding(true);
+    const timer = window.setTimeout(() => void rebuild(), 400);
+    rerenderTimerRef.current = timer;
+    return () => window.clearTimeout(timer);
+  }, [made, loaded, phase, rate, pitch, rebuild, stopPlayback]);
+
+  useEffect(
+    () => () => {
+      if (rerenderTimerRef.current) window.clearTimeout(rerenderTimerRef.current);
+      stopPlayback();
+    },
+    [stopPlayback],
   );
 
   const copyLink = useCallback(() => {
@@ -492,14 +593,37 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const duration = made ? made.newSeconds : 0;
   const seekValue = Math.min(position, duration || 0);
 
-  // Entry offer from the pricing contract (Plus). Never a typed price: the card follows the contract's offer.
-  // Payments are not connected yet, so the button stays the honest coming-soon wording (nothing chargeable).
+  // Entry offer from the pricing contract (Plus). Never a typed price: the amounts are read from
+  // /api/pay/plan, so the card follows the contract's offer. Payments are not connected yet, so the
+  // button keeps the honest coming-soon wording and no href (nothing chargeable); Studio appears
+  // only as the smaller comparison line, never as a second paid choice.
   const paymentsReady = usePaymentsReady();
+  const [contract, setContract] = useState<{ plus?: number; studio?: number } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void fetch("/api/pay/plan")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!alive || !data?.plans) return;
+        const amountOf = (id: string) =>
+          data.plans.find((plan: { id: string }) => plan.id === id)?.amount_usd;
+        setContract({ plus: amountOf("plus"), studio: amountOf("studio") });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const money = (amount?: number) =>
+    typeof amount === "number" ? `$${amount.toFixed(2)}` : "";
+  const entryPrice = money(contract?.plus);
   const offer: PaywallOffer = {
     id: "plus",
     tierId: "plus",
-    button: paymentsReady ? "Get Plus" : "Get Plus — coming soon",
-    terms: paymentsReady ? "Billed monthly. Cancel anytime." : null,
+    button: paymentsReady
+      ? `Get Plus${entryPrice ? ` — ${entryPrice}/month` : ""}`
+      : `Get Plus${entryPrice ? ` — ${entryPrice}/month` : ""} — coming soon`,
+    terms: contract?.studio != null ? `Billed monthly · Studio ${money(contract.studio)}/mo` : null,
     href: paymentsReady ? "/api/pay/checkout?plan=plus" : null,
   };
   const resultOpen = made !== null && phase === "done" && !sheetClosed;
@@ -611,16 +735,18 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         <i style={{ width: loaded ? `${Math.max(8, 100 - (newSeconds / Math.max(loaded.seconds, 1)) * 100)}%` : "80%" }} />
       </div>
 
-      <button
-        className="btn-secondary"
-        type="button"
-        aria-expanded={moreOpen}
-        aria-controls="more-options"
-        onClick={() => setMoreOpen((value) => !value)}
-      >
-        {ui.moreOptions}
-      </button>
-      {moreOpen ? (
+      {loaded ? (
+        <button
+          className="btn-secondary"
+          type="button"
+          aria-expanded={moreOpen}
+          aria-controls="more-options"
+          onClick={() => setMoreOpen((value) => !value)}
+        >
+          {ui.moreOptions}
+        </button>
+      ) : null}
+      {loaded && moreOpen ? (
         <div className="more-options" id="more-options">
           <button
             className="btn-secondary"
@@ -737,7 +863,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             </div>
           </div>
           <p className="splitnote">
-            {ui.pitchApartOffPrefix} +{made.pitch} st {ui.pitchApartOffSuffix}
+            {ui.pitchApartOffPrefix} +{made.semitones === 0 ? pitch : made.semitones} st {ui.pitchApartOffSuffix}
           </p>
           <div className="transport">
             <button
@@ -767,6 +893,27 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               }}
               onKeyDown={nudgeRange}
             />
+            <div className="vol" role="group" aria-label="Volume">
+              <button
+                className="vol-btn"
+                type="button"
+                aria-label={`Volume down to ${Math.max(0, volume - 10)}%`}
+                onClick={() => setVolume((value) => Math.max(0, value - 10))}
+              >
+                −
+              </button>
+              <output className="vol-pct" aria-live="polite" data-tool-value="volume">
+                {volume}%
+              </output>
+              <button
+                className="vol-btn"
+                type="button"
+                aria-label={`Volume up to ${Math.min(100, volume + 10)}%`}
+                onClick={() => setVolume((value) => Math.min(100, value + 10))}
+              >
+                +
+              </button>
+            </div>
             <label>
               <input
                 type="checkbox"
@@ -787,14 +934,29 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               {exportError}
             </p>
           ) : null}
-          <div className="transport">
-            <button className="dl" type="button" onClick={() => void download("wav")}>
-              {ui.downloadWav}
-            </button>
-            <button className="dl" type="button" onClick={() => void download("mp3")}>
-              {ui.downloadMp3}
-            </button>
-          </div>
+          {rebuilding ? (
+            rebuildFailed ? (
+              <p className="errline" role="alert" data-state="rebuild-failed">
+                Couldn't update for the new settings — the previous result is kept, but its
+                downloads are off until a fresh render succeeds. Press the make button to try again.
+              </p>
+            ) : (
+              <p className="hint" role="status" data-state="working">
+                Updating for the new settings —{" "}
+                {stage === "encode" ? ui.stageEncode : stage === "render" ? ui.stageRender : ui.stageDecode}{" "}
+                <b>{progress}%</b>
+              </p>
+            )
+          ) : (
+            <div className="transport">
+              <button className="dl" type="button" onClick={() => void download("wav")}>
+                {ui.downloadWav}
+              </button>
+              <button className="dl" type="button" onClick={() => void download("mp3")}>
+                {ui.downloadMp3}
+              </button>
+            </div>
+          )}
           <p className="outname" data-tool-value="filename">
             {baseName(loaded?.file.name ?? "song")}-nightcore · {ui.outNameSuffix}
           </p>
@@ -832,6 +994,24 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         onClick={() => void loadExample()}
       >
         {ui.exampleButton}
+      </button>
+      <button
+        className="quiet-link"
+        type="button"
+        data-shipsite-example
+        data-shipsite-example-credit={ui.exampleCredit2}
+        onClick={() => void loadExample("/demo/this-is-our-music-demo.mp3", "this-is-our-music-demo.mp3")}
+      >
+        {ui.exampleButton2}
+      </button>
+      <button
+        className="quiet-link"
+        type="button"
+        data-shipsite-example
+        data-shipsite-example-credit={ui.exampleCredit3}
+        onClick={() => void loadExample("/demo/passing-through-demo.mp3", "passing-through-demo.mp3")}
+      >
+        {ui.exampleButton3}
       </button>
     </form>
     </PaywallMoments>

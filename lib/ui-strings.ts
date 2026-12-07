@@ -33,6 +33,10 @@ export interface UiStrings {
   copyLinkDone: string;
   exampleButton: string;
   exampleCredit: string;
+  exampleButton2: string;
+  exampleCredit2: string;
+  exampleButton3: string;
+  exampleCredit3: string;
   errTooBig: string;
   errUnreadable: string;
   errExport: string;
@@ -73,6 +77,10 @@ const en: UiStrings = {
   copyLinkDone: "Link copied",
   exampleButton: "Try the example song",
   exampleCredit: "Demo track: “Come Up For Air” by SackJo22 feat. Alex, Anchor Mejans, Snowflake and Magic Moon (ccMixter), CC BY 3.0",
+  exampleButton2: "Try “This Is Our Music”",
+  exampleCredit2: "Demo track: “This Is Our Music - Instrumental” by gabriel_shelligton (ccMixter), CC BY 3.0",
+  exampleButton3: "Try “Passing Through”",
+  exampleCredit3: "Demo track: “Passing Through” by BOCrew (ccMixter), CC BY 3.0",
   errTooBig: "This file is over the 100 MB a browser can hold. Trim it or use a smaller file.",
   errUnreadable: "This file could not be read — try an MP3 or WAV.",
   errExport: "The download failed. Your preview is still here.",

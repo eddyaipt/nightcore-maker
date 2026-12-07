@@ -5,13 +5,13 @@
   "heroText": "Pick the plan that fits how you remake songs.",
   "ctas": [
     {
-      "label": "Get Plus",
-      "href": "/",
+      "label": "Get Plus — coming soon",
+      "href": "/checkout/",
       "primary": true
     },
     {
-      "label": "Get Studio",
-      "href": "/",
+      "label": "Get Studio — coming soon",
+      "href": "/checkout/",
       "primary": false
     }
   ],
@@ -91,7 +91,7 @@
     },
     {
       "question": "How do I stop the next renewal?",
-      "answer": "Stop the renewal and the next charge does not run. The time you already paid still runs out on its own. Write through the [contact form](/contact/) and name the plan."
+      "answer": "End the next renewal from Manage or cancel your plan on this pricing page — it opens the site's billing portal. The time you already paid still runs out on its own. A question about a charge also goes through the [contact form](/contact/)."
     },
     {
       "question": "How do refunds work?",
@@ -127,7 +127,7 @@
             "name": "How do I stop the next renewal?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Stop the renewal and the next charge does not run. The time you already paid still runs out on its own. Write through the contact form and name the plan."
+              "text": "End the next renewal from Manage or cancel your plan on the pricing page — it opens the site's billing portal. The time you already paid still runs out on its own. A question about a charge also goes through the contact form."
             }
           },
           {
