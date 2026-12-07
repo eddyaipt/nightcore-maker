@@ -119,8 +119,11 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [limit, setLimit] = useState<Limit>(null);
   const [sheetClosed, setSheetClosed] = useState(false);
+  const [volume, setVolume] = useState(1);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const gainRef = useRef<GainNode | null>(null);
+  const volumeRef = useRef(1);
   const goRef = useRef<HTMLButtonElement>(null);
   const dropRef = useRef<HTMLDivElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -187,7 +190,12 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       void ac.resume();
       const src = ac.createBufferSource();
       src.buffer = buffer;
-      src.connect(ac.destination);
+      if (!gainRef.current) {
+        gainRef.current = ac.createGain();
+        gainRef.current.connect(ac.destination);
+      }
+      gainRef.current.gain.value = volumeRef.current;
+      src.connect(gainRef.current);
       const offset = Math.max(0, Math.min(seconds / scale, buffer.duration - 0.05));
       src.start(0, offset);
       sourceRef.current = src;
@@ -220,6 +228,15 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       playFrom(target, position >= made.newSeconds - 0.1 ? 0 : position, made.newSeconds);
     }
   }, [made, playing, position, hearOriginal, playFrom, stopPlayback, flushJob]);
+
+  // Volume applies the moment it is moved (owner rule P25): the live gain
+  // node is set directly, so a playing preview changes without a restart.
+  const changeVolume = useCallback((delta: number) => {
+    const next = Math.round(Math.max(0, Math.min(1, volumeRef.current + delta)) * 10) / 10;
+    volumeRef.current = next;
+    setVolume(next);
+    if (gainRef.current) gainRef.current.gain.value = next;
+  }, []);
 
   type LoadResult =
     | { kind: "loaded"; loaded: Loaded }
@@ -781,6 +798,27 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               />{" "}
               {ui.abOriginal}
             </label>
+            <div className="volgrp" role="group" aria-label={ui.volumeLabel}>
+              <button
+                className="vol"
+                type="button"
+                aria-label={ui.volumeDown}
+                onClick={() => changeVolume(-0.1)}
+              >
+                −
+              </button>
+              <span className="volread" aria-live="polite">
+                {Math.round(volume * 100)}%
+              </span>
+              <button
+                className="vol"
+                type="button"
+                aria-label={ui.volumeUp}
+                onClick={() => changeVolume(0.1)}
+              >
+                +
+              </button>
+            </div>
           </div>
           {exportError ? (
             <p className="errline" role="alert">

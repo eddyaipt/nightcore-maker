@@ -195,11 +195,31 @@ export async function renderNightcore(
   options.onProgress?.(0.7, "render");
   if (Math.abs(semitones) < 0.05) {
     options.onProgress?.(1, "encode");
-    return rendered;
+    return limitPeak(rendered);
   }
-  const stretched = timeStretch(rendered, Math.pow(2, semitones / 12));
+  const stretched = limitPeak(timeStretch(rendered, Math.pow(2, semitones / 12)));
   options.onProgress?.(1, "encode");
   return stretched;
+}
+
+/** Scale the render down when it peaks above the ceiling, so nothing hard-clips. */
+function limitPeak(buffer: AudioBuffer, ceiling = 0.98): AudioBuffer {
+  let peak = 0;
+  for (let ch = 0; ch < buffer.numberOfChannels; ch += 1) {
+    const data = buffer.getChannelData(ch);
+    for (let i = 0; i < data.length; i += 1) {
+      const v = Math.abs(data[i]);
+      if (v > peak) peak = v;
+    }
+  }
+  if (peak > ceiling) {
+    const gain = ceiling / peak;
+    for (let ch = 0; ch < buffer.numberOfChannels; ch += 1) {
+      const data = buffer.getChannelData(ch);
+      for (let i = 0; i < data.length; i += 1) data[i] *= gain;
+    }
+  }
+  return buffer;
 }
 
 export function wavBlob(buffer: AudioBuffer): Blob {

@@ -37,6 +37,7 @@ export function SiteHeader({
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header className="site-header">
+        <div className="header-row">
         <a className="brand" href="/">
         {config.brandLogo ? (
           <img className="brand-logo" src={config.brandLogo} alt="" />
@@ -71,6 +72,7 @@ export function SiteHeader({
         ))}
         <AccountArea layout="list" />
       </div>
+      </div>
     </header>
     </>
   );
@@ -93,7 +95,7 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
           </div>
         ))}
       </div>
-      <p className="fnote">{config.footerNote ?? ""} Content last updated <time dateTime="2026-12-08">8 December 2026</time>. <a href="https://shipsite.ai" rel="noopener">Made with ShipSite.ai</a></p>
+      <p className="fnote">{config.footerNote ?? ""} Content last updated <time dateTime="2026-12-08">8 December 2026</time></p>
     </footer>
   );
 }

@@ -26,6 +26,9 @@ export interface UiStrings {
   play: string;
   pause: string;
   seek: string;
+  volumeLabel: string;
+  volumeUp: string;
+  volumeDown: string;
   abOriginal: string;
   downloadWav: string;
   downloadMp3: string;
@@ -66,6 +69,9 @@ const en: UiStrings = {
   play: "Play",
   pause: "Pause",
   seek: "Seek",
+  volumeLabel: "Volume",
+  volumeUp: "Volume up",
+  volumeDown: "Volume down",
   abOriginal: "A/B original",
   downloadWav: "Download WAV",
   downloadMp3: "Download MP3",
