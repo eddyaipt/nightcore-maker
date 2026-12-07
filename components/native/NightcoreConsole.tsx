@@ -860,7 +860,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             </div>
           </div>
           <p className="splitnote">
-            {ui.pitchApartOffPrefix} +{made.semitones} st {ui.pitchApartOffSuffix}
+            {ui.pitchApartOffPrefix} +{made.semitones === 0 ? pitch : made.semitones} st {ui.pitchApartOffSuffix}
           </p>
           <div className="transport">
             <button
