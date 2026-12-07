@@ -344,15 +344,18 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     [],
   );
 
-  const loadExample = useCallback(async () => {
-    try {
-      const res = await fetch("/demo/come-up-for-air-demo.mp3");
-      const blob = await res.blob();
-      await pickFile(new File([blob], "come-up-for-air-demo.mp3", { type: "audio/mpeg" }));
-    } catch {
-      setError(ui.errUnreadable);
-    }
-  }, [pickFile, ui.errUnreadable]);
+  const loadExample = useCallback(
+    async (url = "/demo/come-up-for-air-demo.mp3", name = "come-up-for-air-demo.mp3") => {
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        await pickFile(new File([blob], name, { type: "audio/mpeg" }));
+      } catch {
+        setError(ui.errUnreadable);
+      }
+    },
+    [pickFile, ui.errUnreadable],
+  );
 
   const onDrop = useCallback(
     (event: React.DragEvent) => {
@@ -991,6 +994,24 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         onClick={() => void loadExample()}
       >
         {ui.exampleButton}
+      </button>
+      <button
+        className="quiet-link"
+        type="button"
+        data-shipsite-example
+        data-shipsite-example-credit={ui.exampleCredit2}
+        onClick={() => void loadExample("/demo/this-is-our-music-demo.mp3", "this-is-our-music-demo.mp3")}
+      >
+        {ui.exampleButton2}
+      </button>
+      <button
+        className="quiet-link"
+        type="button"
+        data-shipsite-example
+        data-shipsite-example-credit={ui.exampleCredit3}
+        onClick={() => void loadExample("/demo/passing-through-demo.mp3", "passing-through-demo.mp3")}
+      >
+        {ui.exampleButton3}
       </button>
     </form>
     </PaywallMoments>
