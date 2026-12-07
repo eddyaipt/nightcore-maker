@@ -1,1 +1,8 @@
-{}
+{
+  "/images/headphones-night.png": {
+    "src": "/images/derived/share/headphones-night.3d8479e1.1200x630.jpg",
+    "width": 1200,
+    "height": 630,
+    "sha": "3d8479e1d726af1d42b7cab2406bca721fddb4cd5d3ada7bf2272138695354ce"
+  }
+}

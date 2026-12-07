@@ -1,35 +1,45 @@
 {
-  "title": "Privacy Policy – Nightcore Maker",
-  "description": "How Nightcore Maker handles your audio: files are processed in your browser and never uploaded. What we store, and how to ask for deletion.",
-  "h1": "Privacy policy",
-  "heroText": "",
+  "title": "Privacy Policy — Nightcore Maker",
+  "description": "Privacy Policy for Nightcore Maker: data practices, commitments, and how to reach the operator.",
+  "h1": "Privacy Policy",
+  "heroText": "This page states the privacy policy for Nightcore Maker. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "audio-files",
-      "title": "Your audio files",
-      "body": "Your audio never leaves your device. Nightcore Maker adjusts speed and pitch inside your browser, so there is no upload, no server copy of your song, and nothing for us to store or leak."
+      "id": "hosted-checkout-processor",
+      "title": "Hosted Checkout Processor",
+      "body": "Who processes this data: first party handles none, account, email, usage, log; hosted checkout provider, named when checkout is connected handles payment-reference. No other party receives it."
     },
     {
-      "id": "account-data",
-      "title": "Account data",
-      "body": "If you sign in with Google, we keep your Google account email and the speed-and-pitch setups you save. Deleting your account deletes both."
+      "id": "retention-until-account-deletion",
+      "title": "Retention Until Account Deletion",
+      "body": "How long each kind of data is kept: none: not retained by the site; cleared when the visitor closes or clears the tab; account: until the visitor deletes the account or emails a deletion request; email: until account deletion; payment-reference: until subscription ends plus the shortest period the processor records require; usage: until the visitor clears site data, or until account deletion if synced after sign-in; log: no personal retention period. When that period ends, the data is deleted."
     },
     {
-      "id": "payments",
-      "title": "Payments",
-      "body": "Paid plans are billed through Stripe. We never see or store your card number; Stripe handles the payment and shares only your subscription status with us."
+      "id": "know-delete-correct-opt-out-contact",
+      "title": "Know Delete Correct Opt-Out Contact",
+      "body": "You may ask what data relates to you, request corrections, or request deletion. Use the contact options available on this site; the operator responds within a reasonable time."
     },
     {
-      "id": "deletion",
-      "title": "Deletion requests",
-      "body": "Ask us to delete your account and saved setups through the form on the contact page. We act on deletion requests within 30 days."
+      "id": "data-categories",
+      "title": "Data Categories",
+      "body": "This site processes the following categories of data: none (source: browser; purpose: Pitch and speed change of a file the visitor already has; bytes stay on device; retention: not retained by the site; cleared when the visitor closes or clears the tab; processor: first party; legal basis: not_applicable); account (source: form; purpose: Remember ratios and paid-tier effect toggles; retention: until the visitor deletes the account or emails a deletion request; processor: first party; legal basis: contract); email (source: auth; purpose: Sign-in and billing notices; retention: until account deletion; processor: first party; legal basis: contract); payment-reference (source: processor; purpose: Subscription status only; card numbers stay at hosted checkout; retention: until subscription ends plus the shortest period the processor records require; processor: hosted checkout provider, named when checkout is connected; legal basis: contract); usage (source: browser; purpose: Saved speed, pitch and effect settings; retention: until the visitor clears site data, or until account deletion if synced after sign-in; processor: first party; legal basis: contract); log (source: server; purpose: Aggregate page and completion counts with no device identifier and no cookie; retention: no personal retention period; processor: first party; legal basis: legitimate interest). No personal data beyond what is listed here is collected. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+    },
+    {
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Privacy Policy – Nightcore Maker",
-    "url": "https://nightcoremaker.app/privacy/"
+    "name": "Privacy Policy",
+    "dateModified": "2026-12-07"
   }
 }

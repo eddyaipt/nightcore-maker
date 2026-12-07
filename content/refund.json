@@ -1,30 +1,30 @@
 {
-  "title": "Refund Policy – Nightcore Maker",
-  "description": "Nightcore Maker refunds: cancel your plan anytime, and how to request a refund for a charge you did not intend.",
-  "h1": "Refund policy",
-  "heroText": "",
+  "title": "Refund Policy — Nightcore Maker",
+  "description": "Refund Policy for Nightcore Maker: data practices, commitments, and how to reach the operator.",
+  "h1": "Refund Policy",
+  "heroText": "This page states the refund policy for Nightcore Maker. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "cancel-anytime",
-      "title": "Cancel anytime",
-      "body": "You can cancel your plan whenever you want. Cancelling stops all future charges, and your plan stays active until the end of the period you already paid for. No cancellation fee."
+      "id": "request-via-billing-page-or-contact-email",
+      "title": "Request Via Billing Page Or Contact Email",
+      "body": "You may ask what data relates to you, request corrections, or request deletion. Use the contact options available on this site; the operator responds within a reasonable time."
     },
     {
-      "id": "requesting-a-refund",
-      "title": "Requesting a refund",
-      "body": "If a charge was wrong, duplicate or unintended, write to us through the form on the contact page within 14 days of the charge. Include the email on the account, the amount and the date, and we will refund it to the original card."
+      "id": "refund",
+      "title": "Refund",
+      "body": "Payments are taken by a hosted payment provider; this site never sees or stores your card details. Prices and any tax that applies are shown at checkout. A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time from your account: no further charge is made, and what you paid for stays available until the end of the period already paid. Refunds: within 14 days of a charge, if you have not used the paid allowance that charge covers, ask through the site's contact options for a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion. Nothing here limits the rights you have under the consumer law of where you live."
     },
     {
-      "id": "what-is-not-refundable",
-      "title": "What is not refundable",
-      "body": "Periods you used as intended are not refundable after the 14 days above. If the tool failed for you, say what happened in the same message and we will look at it as a refund case."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Refund Policy – Nightcore Maker",
-    "url": "https://nightcoremaker.app/refund/"
+    "name": "Refund Policy",
+    "dateModified": "2026-12-07"
   }
 }
