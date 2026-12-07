@@ -1,4 +1,7 @@
+"use client";
+
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { usePaymentsReady } from "@/components/Paywall";
 import { FaqList, RichText, type CopyFaq } from "@/components/site/Sections";
 import type { PageProps } from "./types";
 
@@ -7,6 +10,7 @@ type PlanItem = { title?: string; body?: string };
 /** /pricing/ — plans side by side, the limits table, then the checkout questions. */
 export default function PricingPage({ content, config }: PageProps) {
   const brand = config.brandName;
+  const paymentsReady = usePaymentsReady();
   const [plans, comparison, faqSection] = content.sections;
   const items = (plans?.items ?? []) as PlanItem[];
   const table = comparison?.table;
@@ -36,14 +40,24 @@ export default function PricingPage({ content, config }: PageProps) {
                     <h3>{item.title}</h3>
                     <RichText text={item.body ?? ""} />
                     {paid ? (
-                      <a
-                        className="btn-primary plan-btn"
-                        href={isPlus ? "/api/pay/checkout?plan=plus" : "/api/pay/checkout?plan=studio"}
-                        data-shipsite-checkout
-                        data-product={isPlus ? "plus" : "studio"}
-                      >
-                        Get {item.title}
-                      </a>
+                      paymentsReady ? (
+                        <a
+                          className="btn-primary plan-btn"
+                          href={isPlus ? "/api/pay/checkout?plan=plus" : "/api/pay/checkout?plan=studio"}
+                          data-shipsite-checkout
+                          data-product={isPlus ? "plus" : "studio"}
+                        >
+                          Get {item.title}
+                        </a>
+                      ) : (
+                        <a
+                          className="btn-primary plan-btn"
+                          href="/checkout/"
+                          data-product={isPlus ? "plus" : "studio"}
+                        >
+                          Get {item.title} — coming soon
+                        </a>
+                      )
                     ) : (
                       <a className="btn-primary plan-btn" href="/#tool">Make a nightcore</a>
                     )}
