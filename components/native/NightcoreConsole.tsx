@@ -370,16 +370,6 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     [],
   );
 
-  const loadExample = useCallback(async () => {
-    try {
-      const res = await fetch("/demo/come-up-for-air-demo.mp3");
-      const blob = await res.blob();
-      await pickFile(new File([blob], "come-up-for-air-demo.mp3", { type: "audio/mpeg" }));
-    } catch {
-      setError(ui.errUnreadable);
-    }
-  }, [pickFile, ui.errUnreadable]);
-
   const onDrop = useCallback(
     (event: React.DragEvent) => {
       event.preventDefault();
@@ -535,6 +525,57 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
 
   useEffect(() => () => stopPlayback(), [stopPlayback]);
 
+  const loadExample = useCallback(async (src: string, name: string) => {
+    setError(null);
+    setExportError(null);
+    setLimit(null);
+    stopPlayback();
+    setLoaded(null);
+    setMade(null);
+    setPhase("idle");
+    try {
+      const res = await fetch(src);
+      if (!res.ok) throw new Error("missing");
+      const bytes = await res.arrayBuffer();
+      const file = new File([bytes], name, { type: "audio/mpeg" });
+      if (fileInputRef.current) {
+        const list = new DataTransfer();
+        list.items.add(file);
+        fileInputRef.current.files = list.files;
+      }
+      await pickFile(file);
+    } catch {
+      setError(ui.errUnreadable);
+    }
+  }, [pickFile, stopPlayback, ui.errUnreadable]);
+
+  // After the first render, a speed or pitch change re-renders at once.
+  // The first render still waits for the main button so an empty page does not start work.
+  const startRef = useRef(start);
+  startRef.current = start;
+  const madeRef = useRef(made);
+  madeRef.current = made;
+  const liveKey = made
+    ? `${effectiveRate}|${pitchMode}|${apart ? pitch : 0}|${loaded?.file.name ?? ""}`
+    : "";
+  const liveSkip = useRef("");
+  useEffect(() => {
+    if (!liveKey) {
+      liveSkip.current = "";
+      return;
+    }
+    if (liveSkip.current === "") {
+      liveSkip.current = liveKey;
+      return;
+    }
+    if (liveSkip.current === liveKey) return;
+    liveSkip.current = liveKey;
+    const timer = window.setTimeout(() => {
+      if (madeRef.current) void startRef.current();
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [liveKey]);
+
   const canStart = Boolean(loaded) && phase !== "working";
   const duration = made ? made.newSeconds : 0;
   const seekValue = Math.min(position, duration || 0);
@@ -643,8 +684,6 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             onChange={(event) => {
               setRate(Number(event.target.value));
               setSpeedText("");
-              stopPlayback();
-              if (jobRef.current) flushJob("adjust");
             }}
           >
             {PRESET_ORDER.map((id: PresetId) => (
@@ -654,42 +693,9 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             ))}
           </select>
         </label>
-        <label className="pillfield">
-          <span>{ui.speedRatio}</span>
-          <input
-            type="number"
-            name="speed"
-            data-tool-input="speed"
-            min={1.05}
-            max={2}
-            step={0.01}
-            placeholder={rate.toFixed(2)}
-            value={speedText}
-            onChange={(event) => {
-              setSpeedText(event.target.value);
-              stopPlayback();
-              if (jobRef.current) flushJob("adjust");
-            }}
-          />
-        </label>
-        <label className="pillfield">
-          <span>{ui.pitchBehaviour}</span>
-          <select
-            name="pitch-mode"
-            data-tool-input="pitch-mode"
-            value={pitchMode}
-            onChange={(event) => {
-              setPitchMode(event.target.value === "steady" ? "steady" : "follow");
-              stopPlayback();
-              if (jobRef.current) flushJob("adjust");
-            }}
-          >
-            <option value="follow">{ui.pitchFollow}</option>
-            <option value="steady">{ui.pitchSteady}</option>
-          </select>
-        </label>
       </div>
 
+      {loaded ? (
       <div className="readout">
         <span className="ratio" data-tool-value="ratio">{effectiveRate.toFixed(2)}×</span>
         <span className="semi" data-tool-value="shift">
@@ -700,10 +706,14 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               : `about +${semitonesFor(effectiveRate)} semitones higher`}
         </span>
       </div>
+      ) : null}
+      {loaded ? (
       <div className="lenbar" aria-hidden="true">
         <i style={{ width: loaded ? `${Math.max(8, 100 - (newSeconds / Math.max(loaded.seconds, 1)) * 100)}%` : "80%" }} />
       </div>
+      ) : null}
 
+      {loaded ? (
       <button
         className="btn-secondary"
         type="button"
@@ -713,8 +723,39 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       >
         {ui.moreOptions}
       </button>
-      {moreOpen ? (
+      ) : null}
+      {loaded && moreOpen ? (
         <div className="more-options" id="more-options">
+          <label className="pillfield">
+            <span>{ui.speedRatio}</span>
+            <input
+              type="number"
+              name="speed"
+              data-tool-input="speed"
+              min={1.05}
+              max={2}
+              step={0.01}
+              placeholder={rate.toFixed(2)}
+              value={speedText}
+              onChange={(event) => {
+                setSpeedText(event.target.value);
+              }}
+            />
+          </label>
+          <label className="pillfield">
+            <span>{ui.pitchBehaviour}</span>
+            <select
+              name="pitch-mode"
+              data-tool-input="pitch-mode"
+              value={pitchMode}
+              onChange={(event) => {
+                setPitchMode(event.target.value === "steady" ? "steady" : "follow");
+              }}
+            >
+              <option value="follow">{ui.pitchFollow}</option>
+              <option value="steady">{ui.pitchSteady}</option>
+            </select>
+          </label>
           <button
             className="btn-secondary"
             type="button"
@@ -724,7 +765,8 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           >
             {ui.setPitchApart}
           </button>
-          <div className="pitch-row" id="pitch-row" hidden={!apart}>
+          {apart ? (
+          <div className="pitch-row" id="pitch-row">
             <label htmlFor="pitch">{ui.pitchOffset}</label>
             <input
               type="range"
@@ -735,12 +777,15 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               max={7}
               step={1}
               value={pitch}
-              onChange={(event) => setPitch(Number(event.target.value))}
+              onChange={(event) => {
+                setPitch(Number(event.target.value));
+              }}
             />
             <output htmlFor="pitch" data-tool-value="pitch">
               +{pitch} {ui.semitoneUnit}
             </output>
           </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -750,8 +795,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             </div>
           ) : null}
 
-      <p className="readiness" data-tool-value="readout">{ui.readyHint}</p>
-
+      {loaded && !made ? (
       <button
         className="btn-primary"
         type="button"
@@ -760,22 +804,11 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         data-tool-primary
         data-jtbd-action
         aria-disabled={phase === "working"}
-        onClick={() => {
-          if (!canStart) {
-            // A bound-but-unprocessed file starts here instead of opening a
-            // dialog over the visitor's head.
-            if (fileInputRef.current?.files?.[0]) {
-              void start();
-              return;
-            }
-            fileInputRef.current?.click();
-            return;
-          }
-          void start();
-        }}
+        onClick={() => void start()}
       >
-        {canStart ? ui.goReady : ui.goNotReady}
+        {phase === "working" ? "Working…" : ui.goReady}
       </button>
+      ) : null}
 
       {phase === "working" ? (
         <div className="work" role="status" data-state="working">
@@ -809,7 +842,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             {made.peaks.map((peak, index) => (
               <i key={index} style={{ height: `${Math.max(8, peak * 100)}%`, animationDelay: `${index * 0.01}s` }} />
             ))}
-            <span className="playhead" style={{ left: `${duration ? (seekValue / duration) * 100 : 0}%` }} />
+            <span className="playhead" style={{ ["--head" as string]: `${made.newSeconds ? (position / made.newSeconds) * 100 : 0}%`, left: `${made.newSeconds ? (position / made.newSeconds) * 100 : 0}%` }} />
           </div>
           <div className="figures">
             <div className="fig">
@@ -845,16 +878,16 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               {playing ? "❚❚" : "▶"}
             </button>
             <span className="time">
-              {formatClock(seekValue)} / {formatClock(duration)}
+              {formatClock(position)} / {formatClock(made.newSeconds)}
             </span>
             <input
               type="range"
               className="seek"
               aria-label={ui.seek}
               min={0}
-              max={Math.max(duration, 0.1)}
+              max={Math.max(made.newSeconds, 0.1)}
               step={0.1}
-              value={seekValue}
+              value={Math.min(position, made.newSeconds)}
               onChange={(event) => {
                 const target = Number(event.target.value);
                 setPosition(target);
@@ -880,7 +913,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               <button
                 className="vol"
                 type="button"
-                aria-label={ui.volumeDown}
+                aria-label="Volume down"
                 onClick={() => changeVolume(-0.1)}
               >
                 −
@@ -891,7 +924,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               <button
                 className="vol"
                 type="button"
-                aria-label={ui.volumeUp}
+                aria-label="Volume up"
                 onClick={() => changeVolume(0.1)}
               >
                 +
@@ -940,21 +973,31 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         </div>
       ) : null}
 
-      <button
-        className="quiet-link"
-        type="button"
-        data-shipsite-example
-        onClick={() => void loadExample()}
-      >
-        {ui.exampleButton}
-      </button>
-      <p className="example-credit" data-shipsite-example-credit={ui.exampleCredit}>
-        {ui.exampleCredit.replace(/,\s*CC BY 3\.0$/, "")} ·{" "}
-        <a href="https://ccmixter.org" target="_blank" rel="noreferrer">ccMixter</a>,{" "}
-        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>
-      </p>
     </form>
     </div>
+      <div className="examples">
+        <h2>Try a licensed track</h2>
+        <ul>
+          <li>
+            <button type="button" className="linkish" data-shipsite-example onClick={() => void loadExample("/demo/come-up-for-air-demo.mp3", "come-up-for-air-demo.mp3")}>
+              {ui.exampleButton}
+            </button>
+            <span>{ui.exampleCredit}</span>
+          </li>
+          <li>
+            <button type="button" className="linkish" onClick={() => void loadExample("/demo/anchors-aweigh.mp3", "anchors-aweigh.mp3")}>
+              {ui.exampleAnchors}
+            </button>
+            <span>{ui.examplePublicCredit}</span>
+          </li>
+          <li>
+            <button type="button" className="linkish" onClick={() => void loadExample("/demo/blow-the-man-down.mp3", "blow-the-man-down.mp3")}>
+              {ui.exampleBlow}
+            </button>
+            <span>{ui.examplePublicCredit}</span>
+          </li>
+        </ul>
+      </div>
     </PaywallMoments>
   );
 }

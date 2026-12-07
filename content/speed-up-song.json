@@ -1,0 +1,39 @@
+{
+  "title": "Speed Up a Song Online – Nightcore Maker",
+  "description": "Speed up a song in your browser from 1.05× to 2.0×, hear the shorter track at once, and download the full MP3 or WAV. Pitch can rise with the speed or stay put.",
+  "h1": "Speed up a song",
+  "primaryKeyword": "speed up song",
+  "heroText": "Pick an MP3 or WAV you own. Nightcore Maker shortens it in this tab, from a small lift at 1.05× up to twice as fast, and you hear the new length before you download.",
+  "sections": [
+    {
+      "id": "how-fast",
+      "title": "How fast, and what happens to the pitch",
+      "body": "A 3:00 song at 1.25× finishes in 2:24. At 1.15× it finishes in about 2:36. At 2.0× it finishes in 1:30. The bar on the tool shows that shorter length against the original before you press play.\n\nNightcore usually raises the pitch with the speed, about four semitones at 1.25×. Hold the original key when you only want the song shorter and the singer to stay in tune. Either choice applies the moment you move the control. You do not press Make again."
+    },
+    {
+      "id": "hear-it",
+      "title": "Hear the shorter song, then keep the file",
+      "body": "The preview plays the whole sped-up track, not a clip. A waveform sits under the player once the render finishes: the playhead moves with the audio, and a click jumps to that point.\n\nDownload WAV when you will edit the file again. Download MP3 when you want a smaller file to keep. Both match the speed and pitch on screen. Volume up and Volume down only change how loud this tab plays. They do not bake a quieter file."
+    },
+    {
+      "id": "open-the-tool",
+      "title": "Open the tool",
+      "body": "The maker lives on the homepage. It runs in this browser tab. The song is not uploaded to a server to be sped up."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I speed a song up without making it nightcore?",
+      "answer": "Yes. Choose Holds steady under More options after the song loads. Speed still shortens the track. Pitch stays at the original key."
+    },
+    {
+      "question": "What file can I speed up?",
+      "answer": "MP3 or WAV, up to 100 MB. Free covers songs up to 15 minutes. A longer file needs Plus (20 minutes) or Studio (30 minutes)."
+    },
+    {
+      "question": "Does speeding up cost anything?",
+      "answer": "The first songs in a month are free, on your device, with no watermark. Plus is $2.99 a month and Studio is $4.99 a month when you need more songs, longer files, or saved setups. There is no yearly plan."
+    }
+  ],
+  "primaryCta": { "label": "Speed up a song", "href": "/#nightcore-tool" }
+}

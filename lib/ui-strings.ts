@@ -42,6 +42,9 @@ export interface UiStrings {
   copyLinkDone: string;
   exampleButton: string;
   exampleCredit: string;
+  exampleAnchors: string;
+  exampleBlow: string;
+  examplePublicCredit: string;
   errTooBig: string;
   errUnreadable: string;
   errExport: string;
@@ -90,7 +93,10 @@ const en: UiStrings = {
   copyLink: "Copy a link back to this tool",
   copyLinkDone: "Link copied",
   exampleButton: "Try the example song",
-  exampleCredit: "Demo track: “Come Up For Air” by SackJo22 feat. Alex, Anchor Mejans, Snowflake and Magic Moon (ccMixter), CC BY 3.0",
+  exampleCredit: "“Come Up For Air” by SackJo22 feat. Alex, Anchor Mejans, Snowflake and Magic Moon (ccMixter), CC BY 3.0.",
+  exampleAnchors: "Anchors Aweigh",
+  exampleBlow: "Blow the Man Down",
+  examplePublicCredit: "U.S. Navy Band, public domain (Wikimedia Commons).",
   errTooBig: "This file is over the 100 MB a browser can hold. Trim it or use a smaller file.",
   errUnreadable: "This file could not be read — try an MP3 or WAV.",
   errExport: "The download failed. Your preview is still here.",

@@ -80,7 +80,7 @@ export default function CheckoutPage({ content, config }: PageProps) {
 
         <section className="closing">
           <p className="lede">Not sure yet? The whole tool works without a plan.</p>
-          <a className="btn-secondary cta" href="/#tool">Make a nightcore first</a>
+          <a className="btn-secondary cta" href="/#nightcore-tool">Make a nightcore first</a>
         </section>
       </main>
       <SiteFooter config={config} />

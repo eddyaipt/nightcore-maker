@@ -5,8 +5,8 @@ import type { PageProps } from "./types";
 
 /** /login/ — the Google sign-in is the page's one action; what it keeps sits beside it. */
 export default function LoginPage({ content, config }: PageProps) {
-  const brand = config.brandName;
-  const [keeps, without] = content.sections;
+  const sections = content.sections ?? [];
+  const keeps = sections[0];
   return (
     <div className="wrap">
       <SiteHeader config={config} />
@@ -39,7 +39,9 @@ export default function LoginPage({ content, config }: PageProps) {
           </div>
         </section>
 
-        {without ? <CopySectionBlock section={without} /> : null}
+        {sections.slice(1).map((section) => (
+          <CopySectionBlock key={section.id} section={section} />
+        ))}
       </main>
       <SiteFooter config={config} />
     </div>

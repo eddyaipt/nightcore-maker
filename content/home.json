@@ -2,7 +2,7 @@
   "title": "Nightcore Maker – Make Nightcore Songs Online Free",
   "description": "Turn any song you own into nightcore right in your browser. Raise speed and pitch together, listen to a preview, and download the full track as MP3 or WAV. No sign-up.",
   "h1": "Nightcore Maker – Make Nightcore Songs Online Free",
-  "heroText": "Nightcore Maker raises a song's speed and pitch together, plays a preview in your browser, and hands you the full sped-up version as MP3 or WAV. Your file never leaves your device, there is no watermark, and the export carries no spoken tag at the end.",
+  "heroText": "Raise a song's speed and pitch in this browser tab, hear the preview, then download the full MP3 or WAV. The file stays on your device.",
   "ctas": [
     {
       "label": "Make a nightcore song",
@@ -19,12 +19,12 @@
     {
       "id": "tool",
       "title": "Make nightcore in your browser",
-      "body": "This is the tool itself. Pick an audio file from your device, and Nightcore Maker speeds it up by any ratio from 1.05x to 2.0x while the pitch rises with the speed, or holds steady if you prefer the original key."
+      "body": "Pick an MP3 or WAV. Speed runs from 1.05× to 2.0×. Pitch rises with the speed, or holds the original key under More options. The change plays at once."
     },
     {
       "id": "answer",
       "title": "What this does",
-      "body": "A nightcore maker takes a song you already have and turns it into a sped-up version: faster tempo, higher pitch, the classic bright sound the name stands for. Nightcore Maker does this entirely on your device, so nothing is uploaded, the preview plays instantly, and the free tier downloads the whole song as MP3 or WAV with no watermark and no voice tag added at the end."
+      "body": "Nightcore is a faster song with a higher pitch. This page makes that version on your device: nothing is uploaded, and the free download is the whole track as MP3 or WAV, with no watermark."
     },
     {
       "id": "how-it-works",

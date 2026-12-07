@@ -21,7 +21,7 @@ export default function TermsPage({ content, config }: PageProps) {
         {content.faq?.length ? <FaqList faq={content.faq as CopyFaq[]} /> : null}
         <section className="closing">
           <p className="lede">The terms describe the tool — it is one screen away.</p>
-          <a className="btn-secondary cta" href="/#tool">Make a nightcore</a>
+          <a className="btn-secondary cta" href="/#nightcore-tool">Make a nightcore</a>
         </section>
       </main>
       <SiteFooter config={config} />

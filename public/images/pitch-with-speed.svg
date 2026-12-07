@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-labelledby="pitchTitle">
+  <title id="pitchTitle">Pitch rising with speed versus pitch held steady</title>
+  <rect width="760" height="220" rx="16" fill="#241a20"/>
+  <text x="48" y="36" fill="#cbb8c1" font-family="Hanken Grotesk, Segoe UI, sans-serif" font-size="14">+4 st</text>
+  <text x="48" y="168" fill="#cbb8c1" font-family="Hanken Grotesk, Segoe UI, sans-serif" font-size="14">0</text>
+  <line x1="96" y1="28" x2="96" y2="176" stroke="#3d2c34" stroke-width="2"/>
+  <line x1="96" y1="176" x2="700" y2="176" stroke="#3d2c34" stroke-width="2"/>
+  <polyline points="96,176 248,140 400,104 552,68 700,40" fill="none" stroke="#ff4f8b" stroke-width="4" stroke-linecap="round"/>
+  <line x1="96" y1="176" x2="700" y2="176" stroke="#d9a795" stroke-width="4" stroke-linecap="round"/>
+  <text x="120" y="204" fill="#ff4f8b" font-family="Hanken Grotesk, Segoe UI, sans-serif" font-size="15" font-weight="700">Rises with speed</text>
+  <text x="360" y="204" fill="#d9a795" font-family="Hanken Grotesk, Segoe UI, sans-serif" font-size="15" font-weight="700">Holds steady</text>
+</svg>

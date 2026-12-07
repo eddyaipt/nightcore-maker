@@ -5,8 +5,7 @@ import type { PageProps } from "./types";
 
 /** /contact/ — the form first, full measure; the guidance sections follow it. */
 export default function ContactPage({ content, config }: PageProps) {
-  const brand = config.brandName;
-  const [whatToWrite, cannot, reply] = content.sections;
+  const sections = content.sections ?? [];
   return (
     <div className="wrap">
       <SiteHeader config={config} />
@@ -20,25 +19,9 @@ export default function ContactPage({ content, config }: PageProps) {
           <ContactForm />
         </section>
 
-        {whatToWrite ? (
-          <section className="sec" id={whatToWrite.id}>
-            <div className="prose">
-              <h2>{whatToWrite.title}</h2>
-              <RichText text={whatToWrite.body ?? ""} />
-            </div>
-            <div className="cards cards-2">
-              {(whatToWrite.items ?? []).map((item) => (
-                <div className="card" key={item.title}>
-                  <h3>{item.title}</h3>
-                  <RichText text={item.body ?? ""} />
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {cannot ? <CopySectionBlock section={cannot} /> : null}
-        {reply ? <CopySectionBlock section={reply} /> : null}
+        {sections.map((section) => (
+          <CopySectionBlock key={section.id} section={section} />
+        ))}
       </main>
       <SiteFooter config={config} />
     </div>

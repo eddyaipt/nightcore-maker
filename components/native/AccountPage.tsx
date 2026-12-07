@@ -33,7 +33,7 @@ export default function AccountPage({ content, config }: PageProps) {
 
         <section className="closing">
           <p className="lede">
-            <RichText text="Your songs never needed an account — [make a nightcore](/#tool) any time." />
+            <RichText text="Your songs never needed an account — [make a nightcore](/#nightcore-tool) any time." />
           </p>
           <a className="btn-primary cta" href="/">Make a nightcore from your song</a>
         </section>

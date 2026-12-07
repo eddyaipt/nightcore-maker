@@ -45,6 +45,28 @@
       "lastModified": "2026-12-07"
     },
     {
+      "path": "/speed-up-song/",
+      "contentKey": "speed-up-song",
+      "title": "Speed Up a Song Online – Nightcore Maker",
+      "description": "Speed up a song in your browser from 1.05× to 2.0×, hear the shorter track at once, and download the full MP3 or WAV. Pitch can rise with the speed or stay put.",
+      "index": true,
+      "canonical": "/speed-up-song/",
+      "navLabel": "Speed up a song",
+      "role": "guide",
+      "routeArchetype": "guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "requiredStates": [],
+      "requiredActions": [],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-08"
+    },
+    {
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "Pricing – Nightcore Maker",
@@ -284,6 +306,10 @@
     {
       "label": "Make a nightcore",
       "href": "/"
+    },
+    {
+      "label": "Speed up a song",
+      "href": "/speed-up-song/"
     },
     {
       "label": "Pricing",
@@ -1282,6 +1308,10 @@
         {
           "label": "Nightcore Maker",
           "href": "/"
+        },
+        {
+          "label": "Speed up a song",
+          "href": "/speed-up-song/"
         },
         {
           "label": "Pricing",

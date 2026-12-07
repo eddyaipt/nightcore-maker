@@ -7,7 +7,7 @@ import type { PageProps } from "./types";
 export default function HomePage({ content, config }: PageProps) {
   const brand = config.brandName;
   const language = config.language ?? "en";
-  const [getBack, answer, howItWorks, limits] = content.sections;
+  const [getBack, answer, howItWorks, limits, ready] = content.sections;
   return (
     <div className="wrap">
       <SiteHeader config={config} />
@@ -32,18 +32,26 @@ export default function HomePage({ content, config }: PageProps) {
             <div className="prose">
               <h2>{getBack.title}</h2>
               {getBack.body ? <RichText text={getBack.body} /> : null}
+              <figure className="guide-figure">
+                <img src="/images/speed-length.svg" alt="A 3:00 song drawn as a full bar, and the same song at 1.25× ending at 2:24" width={760} height={220} />
+                <figcaption>At 1.25× a three-minute song ends about 36 seconds sooner.</figcaption>
+              </figure>
             </div>
           </section>
         ) : null}
 
         {answer ? (
           <section className="sec" id={answer.id}>
-            <div className="cols">
-              <div className="prose">
-                <h2>{answer.title}</h2>
-                {answer.body ? <RichText text={answer.body} /> : null}
-              </div>
-              <div className="cards">
+            <div className="reading">
+              <h2>{answer.title}</h2>
+              {answer.body ? <RichText text={answer.body} /> : null}
+              <figure className="guide-figure">
+                <img src="/images/pitch-with-speed.svg" alt="Pitch rising about four semitones as speed reaches 1.25×, beside a flat line that holds the original key" width={760} height={220} />
+                <figcaption>Classic nightcore lifts pitch with speed. Hold steady keeps the original key.</figcaption>
+              </figure>
+            </div>
+            {(answer.items ?? []).length ? (
+              <div className="cards cards-5">
                 {(answer.items ?? []).map((item) => (
                   <div className="card" key={item.title}>
                     <h3>{item.title}</h3>
@@ -51,7 +59,7 @@ export default function HomePage({ content, config }: PageProps) {
                   </div>
                 ))}
               </div>
-            </div>
+            ) : null}
           </section>
         ) : null}
 
@@ -83,6 +91,16 @@ export default function HomePage({ content, config }: PageProps) {
           </section>
         ) : null}
 
+        {ready ? (
+          <section className="sec" id="try">
+            <div className="reading">
+              <h2>{ready.title}</h2>
+              <p className="prose">{ready.body}</p>
+              <a className="cta" href="#nightcore-tool">Make my nightcore</a>
+            </div>
+          </section>
+        ) : null}
+
         {limits ? (
           <section className="sec" id="limits">
             <div className="cols">
@@ -109,8 +127,11 @@ export default function HomePage({ content, config }: PageProps) {
           </section>
         ) : null}
 
-        <section className="sec">
-          <FaqList faq={content.faq ?? []} />
+        <section className="sec" id="faq">
+          <div className="reading">
+            <h2>Questions</h2>
+            <FaqList faq={content.faq ?? []} />
+          </div>
         </section>
 
         <section className="closing">

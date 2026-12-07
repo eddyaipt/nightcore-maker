@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-labelledby="speedTitle">
+  <title id="speedTitle">A 3:00 song and the same song at 1.25× ending at 2:24</title>
+  <rect width="760" height="220" rx="16" fill="#241a20"/>
+  <text x="28" y="40" fill="#f4ecf0" font-family="Hanken Grotesk, Segoe UI, sans-serif" font-size="18" font-weight="700">Original 3:00</text>
+  <rect x="28" y="56" width="680" height="28" rx="8" fill="#2e2128"/>
+  <rect x="28" y="56" width="680" height="28" rx="8" fill="#d9a795"/>
+  <text x="28" y="128" fill="#f4ecf0" font-family="Hanken Grotesk, Segoe UI, sans-serif" font-size="18" font-weight="700">At 1.25× · 2:24</text>
+  <rect x="28" y="144" width="680" height="28" rx="8" fill="#2e2128"/>
+  <rect x="28" y="144" width="544" height="28" rx="8" fill="#ff4f8b"/>
+  <text x="584" y="164" fill="#cbb8c1" font-family="Hanken Grotesk, Segoe UI, sans-serif" font-size="14">−0:36</text>
+</svg>

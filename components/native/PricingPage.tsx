@@ -41,7 +41,7 @@ export default function PricingPage({ content, config }: PageProps) {
                         Get {item.title}
                       </a>
                     ) : (
-                      <a className="btn-primary plan-btn" href="/#tool">Make a nightcore</a>
+                      <a className="btn-primary plan-btn" href="/#nightcore-tool">Make a nightcore</a>
                     )}
                   </div>
                 );
@@ -83,11 +83,7 @@ export default function PricingPage({ content, config }: PageProps) {
                   ))}
                 </tbody>
               </table>
-              {comparison.table.lastCheckedAt ? (
-                <p className="updated">
-                  Checked <time dateTime={String(comparison.table.lastCheckedAt).slice(0, 10)}>{String(comparison.table.lastCheckedAt).slice(0, 10)}</time>
-                </p>
-              ) : null}
+
             </div>
           </section>
         ) : null}
@@ -104,7 +100,7 @@ export default function PricingPage({ content, config }: PageProps) {
 
         <section className="closing">
           <p className="lede">The tool itself stays free — start with a song you already have.</p>
-          <a className="btn-primary cta" href="/#tool">Make my nightcore</a>
+          <a className="btn-primary cta" href="/#nightcore-tool">Make my nightcore</a>
         </section>
       </main>
       <SiteFooter config={config} />
