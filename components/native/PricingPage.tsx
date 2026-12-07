@@ -30,13 +30,16 @@ export default function PricingPage({ content, config }: PageProps) {
                 const isPlus = item.title === "Plus";
                 const isStudio = item.title === "Studio";
                 const paid = isPlus || isStudio;
+                const planId = isPlus ? "plus" : isStudio ? "studio" : "";
                 return (
                   <div className={`plan${isPlus ? " plan-featured" : ""}`} key={`${item.title}-${item.body?.slice(0, 24)}`}>
                     {isPlus ? <p className="plan-flag">Most popular</p> : null}
                     <h3>{item.title}</h3>
                     <RichText text={item.body ?? ""} />
                     {paid ? (
-                      <p className="plan-soon" data-soon="true">Not for sale yet</p>
+                      <a className="btn-primary plan-btn" href={`/api/pay/checkout?plan=${planId}`} data-shipsite-checkout="true" data-product={planId}>
+                        Get {item.title}
+                      </a>
                     ) : (
                       <a className="btn-primary plan-btn" href="/#tool">Make a nightcore</a>
                     )}
@@ -44,9 +47,9 @@ export default function PricingPage({ content, config }: PageProps) {
                 );
               })}
             </div>
-            {items.some((item) => item.title === "Plus" || item.title === "Studio") ? (
-              <p className="plan-soon" data-soon="true">Coming soon — nothing to buy today</p>
-            ) : null}
+            <p className="plan-manage">
+              Already subscribed? <a href="/api/pay/portal" data-shipsite-billing-portal="true">Manage or cancel your plan in the billing portal</a>.
+            </p>
           </section>
         ) : null}
 

@@ -6,19 +6,19 @@
   "ctas": [
     {
       "label": "Subscribe to Plus",
-      "href": "/checkout/",
+      "href": "/api/pay/checkout?plan=plus",
       "primary": true,
       "action": "checkout",
       "product": "plus",
-      "provider": "stripe"
+      "provider": "waffo"
     },
     {
       "label": "Subscribe to Studio",
-      "href": "/checkout/",
+      "href": "/api/pay/checkout?plan=studio",
       "primary": false,
       "action": "checkout",
       "product": "studio",
-      "provider": "stripe"
+      "provider": "waffo"
     }
   ],
   "sections": [
@@ -98,11 +98,10 @@
             "status": "working",
             "recordKey": "plan-price"
           }
-        ],
-        "lastCheckedAt": "2026-12-04"
+        ]
       }
-    },
-    {
+  },
+  {
       "id": "faq",
       "title": "Billing questions",
       "body": "The short answers to what people ask before subscribing. The plan table above carries the limits themselves."

@@ -8,7 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
-_(none yet)_
+- 2026-12-07 · 收款只用 Waffo：退款等一切与收款相关的文案只以 Waffo 平台说明为准，不得出现 Stripe、PayPal 等其他支付平台；用户支付成功后必须实测权益已生效（会员等级不再是 Free）才能算通过。 — owner's words: "支付平台接入的 是waffo 退款说明都要以waffo平台说明为准，不要出现其他支付平台，还有用户支付成功后一定要测试用户的权益是否生效 ，不要出现用户购买了套餐，还出现 Plan:还是 Free，一定要慎重" — examples, not rules: 退款页、结账说明、隐私说明里的支付平台表述; 支付回调后的会员等级与额度自检; 买完套餐后账户区不得显示 Plan: Free — why: 站长明确要求慎重处理收款与权益，防止付费后仍显示 Free，或文案提及第三方支付平台。 (from dijiang:turn_cf4196fb9c204197a0c2)
 
 ## Never do
 - 2026-12-07 · 不再复现「头部 logo 过大撑破布局」和「谷歌登录成功回跳后登录状态不刷新」这两类回归：任何新版本改动都要保住这两处修复（logo 有界、回跳即拉会话并立即显示已登录） — why: 站长 2026-12-07 亲自复检确认这两处已修好，并明确要求以后不得再出现同类回归 (from dijiang:turn_850a9d0924924131aaa2)
@@ -47,4 +47,3 @@ _(none yet)_
 - 2026-12-07 · todo 参数要用换行分隔的多行字符串（每行一条 [x]/[ ]），不能传 JSON 数组字符串——传数组会解析成 1 条未完成项，导致 finish 被拦。 — why: 本站设计收尾时连续两次被 todo 格式拦住 finish。 (from run_67e8966b-8e0-design)
 - 2026-12-07 · Tool-root selector is [data-tool="nightcore-render"]; [data-shipsite-tool] does not exist anywhere on this site, and owner-request repros must assert-text with "contains" (not text/expect) and avoid bare positive min cou — why: QA's replay of run_47dde00c-de3's proofs failed only because they used the non-existent [data-shipsite-tool] selector and a text target; re-proofs with the real selectors passed and the build check cleared. (from run_4c861c09-e28)
 - 2026-12-07 · Waveform bars in flex must not carry a specified width (min-content trap): .wave i{width:5px} made 64 bars × 5px + gaps = 509px min-content, overflowing 390px. Fixed with .wave i{width:0;max-width:8px;flex:1 1 0;min-widt — why: Repair run_ (conversion turn on ver_ea200058) spent turns tracing mobile overflow to this; a later restyle reintroducing width on .wave i brings the horizontal overflow back. (from run_65f9a7f3-d09)
-- 2026-12-07 · Header regressions keep coming back in deploys: .brand-logo must stay bounded (max-height 36px desktop / 28px ≤900px, width auto, object-fit contain in app/globals.css), and the header's signed-in state depends on Accoun — why: Owner reported both regressions twice (orq_r18ryv310e/orq_r1wbnw29fk logo, orq_r4fmarl10y/orq_r1ydc5vi1a sign-in state); root cause each time was the lost CSS rule and the hint-cookie gate that nothing set. (from run_ea200058-cd6)

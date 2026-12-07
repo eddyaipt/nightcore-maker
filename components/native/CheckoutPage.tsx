@@ -2,7 +2,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { CopySectionBlock, FaqList, RichText } from "@/components/site/Sections";
 import type { PageProps } from "./types";
 
-/** /checkout/ — plans are not open for purchase yet; an honest notice, no checkout control. */
+/** /checkout/ — pick a plan, pay on Waffo's hosted checkout. */
 export default function CheckoutPage({ content, config }: PageProps) {
   const brand = config.brandName;
   const [plans, limits, trust] = content.sections;
@@ -24,12 +24,23 @@ export default function CheckoutPage({ content, config }: PageProps) {
               {plans.body} Compare them on the <a href="/pricing/">pricing</a> page.
             </p>
             <ul>
-              {plans.items?.map((item) => (
-                <li key={item.title}>
-                  <strong>{item.title}</strong> — <RichText text={item.body ?? ""} /> Coming soon.
-                </li>
-              ))}
+              {plans.items?.map((item) => {
+                const planId = item.title === "Plus" ? "plus" : item.title === "Studio" ? "studio" : "";
+                return (
+                  <li key={item.title}>
+                    <strong>{item.title}</strong> — <RichText text={item.body ?? ""} />{" "}
+                    {planId ? (
+                      <a className="btn-primary plan-btn" href={`/api/pay/checkout?plan=${planId}`} data-shipsite-checkout="true" data-product={planId}>
+                        Get {item.title}
+                      </a>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
+            <p className="plan-manage">
+              Already subscribed? <a href="/api/pay/portal" data-shipsite-billing-portal="true">Manage or cancel your plan in the billing portal</a>.
+            </p>
           </div>
         </section>
 

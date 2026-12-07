@@ -6,530 +6,375 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "Nightcore Maker – Make Nightcore Songs Online Free",
-    "description": "Turn any song you own into nightcore right in your browser. Raise speed and pitch together, listen to a preview, and download the full track as MP3 or WAV. No sign-up.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "Nightcore Maker",
-    "role": "tool",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:26cc90f915a82f22f91dc7977eca6263f69254d6754edcd2bc8ab7680f413fd8",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-07"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "Pricing – Nightcore Maker",
-    "description": "Nightcore Maker is free to try in your browser. The Plus plan is $2.99 a month for more songs, longer files and saved setups. No watermark on any plan.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "619c05c8d2bfea6eb3dc4390515782012ee746405cdd5d56e054926ed0f94d13",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:577ab31028b8cb12fdec0e24151f119adbdf6f59e274c3efd32809278f0bdb16",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-07"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "Privacy Policy – Nightcore Maker",
-    "description": "How Nightcore Maker handles your audio: files are processed in your browser and never uploaded. What we store, and how to ask for deletion.",
-    "index": false,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:f365c812ed73ac80b36b5d74c35982a83ac4e8497d5f14dbc0bd4e5e04950309",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-07"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "Terms of Service – Nightcore Maker",
-    "description": "The terms for using Nightcore Maker: your responsibilities with copyrighted music, subscription billing, and the limits of our liability.",
-    "index": false,
-    "canonical": "/terms/",
-    "navLabel": "Terms",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:5af488c8371016d24ece814d630cf1044b7c9b33a7709999fa2428ac40b7ac60",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-07"
-  },
-  {
-    "path": "/refund/",
-    "contentKey": "refund",
-    "title": "Refund Policy – Nightcore Maker",
-    "description": "Nightcore Maker refunds: cancel your plan anytime, and how to request a refund for a charge you did not intend.",
-    "index": false,
-    "canonical": "/refund/",
-    "navLabel": "Refunds",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:a4041fdd119639c9b7ac23521b76d58dd6a40f39774578a3ffba2e5e3c3d9602",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-07"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "Contact – Nightcore Maker",
-    "description": "Reach Nightcore Maker through the message form: a result that looks wrong, a feature idea, a billing or a privacy question.",
-    "index": false,
-    "canonical": "/contact/",
-    "navLabel": "Contact",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "bcf7c372375e3858e76a94927e194d8e36ef31c8137138ba15eea56225b0956f",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:48abd6462cc06e52e5cbd7ce33edf67296e967ed99a40d2c9c560c3a720f433e",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-07"
-  },
-  {
-    "path": "/login/",
-    "contentKey": "login",
-    "title": "Sign in – Nightcore Maker",
-    "description": "Sign in to Nightcore Maker with Google to keep your saved speed-and-pitch setups and manage your plan.",
-    "index": false,
-    "canonical": "/login/",
-    "navLabel": "Sign in",
-    "role": "about",
-    "routeArchetype": "auth",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/login/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "de8fab006d9e42df9cb8858f914a132af81f2b0e1b32fc40fdab6d804f0cb859",
-    "requiredStates": [
-      "signed_out",
-      "provider_loading",
-      "authentication_error"
-    ],
-    "requiredActions": [
-      "start_sign_in",
-      "complete_or_cancel_provider",
-      "consume_callback_once",
-      "verify_session",
-      "logout"
-    ],
-    "copyContractRef": "copy:969afc5653941317aa2565317b5667ece2cecd51ccaef9e27e884596c51a814c",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-07"
-  },
-  {
-    "path": "/account/",
-    "contentKey": "account",
-    "title": "Your account – Nightcore Maker",
-    "description": "Your Nightcore Maker account at a glance: your plan, your monthly allowance of songs, your saved speed-and-pitch setups.",
-    "index": false,
-    "canonical": "/account/",
-    "navLabel": "Account",
-    "role": "detail",
-    "routeArchetype": "account",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/account/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "88a276fbe2c8941ed704e9dce622b70cb373595a8b5575d83205755a4aa21443",
-    "requiredStates": [
-      "unauthenticated_redirect",
-      "loading",
-      "ready",
-      "error",
-      "session_expired"
-    ],
-    "requiredActions": [
-      "load_session_identity",
-      "navigate_account_sections",
-      "logout"
-    ],
-    "copyContractRef": "copy:a640d5dcd018b8003d896b1421ab0a85472c75eb93dec9e0c08faff142cf0624",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-07"
-  },
-  {
-    "path": "/checkout/",
-    "contentKey": "checkout",
-    "title": "Checkout – Nightcore Maker",
-    "description": "Secure checkout for Nightcore Maker plans, handled by Stripe. Your plan is active the moment the payment clears.",
-    "index": false,
-    "canonical": "/checkout/",
-    "navLabel": "Checkout",
-    "role": "detail",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/checkout/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "3b04ba1ff8e67cddcd33e9254228865e5fec698edb8a5b439f4da63f2011ba17",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:53797c6c183d25288912928f8f9f68d1531cf0ff45e80e5b321fc55f930c80e0",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-07"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Nightcore Maker – Make Nightcore Songs Online Free",
+      "description": "Turn any song you own into nightcore right in your browser. Raise speed and pitch together, listen to a preview, and download the full track as MP3 or WAV. No sign-up.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Nightcore Maker",
+      "role": "tool",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:26cc90f915a82f22f91dc7977eca6263f69254d6754edcd2bc8ab7680f413fd8",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Pricing – Nightcore Maker",
+      "description": "Nightcore Maker is free to try in your browser. The Plus plan is $2.99 a month for more songs, longer files and saved setups. No watermark on any plan.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "619c05c8d2bfea6eb3dc4390515782012ee746405cdd5d56e054926ed0f94d13",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:577ab31028b8cb12fdec0e24151f119adbdf6f59e274c3efd32809278f0bdb16",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Privacy Policy – Nightcore Maker",
+      "description": "How Nightcore Maker handles your audio: files are processed in your browser and never uploaded. What we store, and how to ask for deletion.",
+      "index": false,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:f365c812ed73ac80b36b5d74c35982a83ac4e8497d5f14dbc0bd4e5e04950309",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms of Service – Nightcore Maker",
+      "description": "The terms for using Nightcore Maker: your responsibilities with copyrighted music, subscription billing, and the limits of our liability.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:5af488c8371016d24ece814d630cf1044b7c9b33a7709999fa2428ac40b7ac60",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Refund Policy – Nightcore Maker",
+      "description": "Nightcore Maker refunds: cancel your plan anytime, and how to request a refund for a charge you did not intend.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "Refunds",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:a4041fdd119639c9b7ac23521b76d58dd6a40f39774578a3ffba2e5e3c3d9602",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact – Nightcore Maker",
+      "description": "Reach Nightcore Maker through the message form: a result that looks wrong, a feature idea, a billing or a privacy question.",
+      "index": false,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "bcf7c372375e3858e76a94927e194d8e36ef31c8137138ba15eea56225b0956f",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:48abd6462cc06e52e5cbd7ce33edf67296e967ed99a40d2c9c560c3a720f433e",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/login/",
+      "contentKey": "login",
+      "title": "Sign in – Nightcore Maker",
+      "description": "Sign in to Nightcore Maker with Google to keep your saved speed-and-pitch setups and manage your plan.",
+      "index": false,
+      "canonical": "/login/",
+      "navLabel": "Sign in",
+      "role": "about",
+      "routeArchetype": "auth",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/login/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "de8fab006d9e42df9cb8858f914a132af81f2b0e1b32fc40fdab6d804f0cb859",
+      "requiredStates": [
+        "signed_out",
+        "provider_loading",
+        "authentication_error"
+      ],
+      "requiredActions": [
+        "start_sign_in",
+        "complete_or_cancel_provider",
+        "consume_callback_once",
+        "verify_session",
+        "logout"
+      ],
+      "copyContractRef": "copy:969afc5653941317aa2565317b5667ece2cecd51ccaef9e27e884596c51a814c",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/account/",
+      "contentKey": "account",
+      "title": "Your account – Nightcore Maker",
+      "description": "Your Nightcore Maker account at a glance: your plan, your monthly allowance of songs, your saved speed-and-pitch setups.",
+      "index": false,
+      "canonical": "/account/",
+      "navLabel": "Account",
+      "role": "detail",
+      "routeArchetype": "account",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/account/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "88a276fbe2c8941ed704e9dce622b70cb373595a8b5575d83205755a4aa21443",
+      "requiredStates": [
+        "unauthenticated_redirect",
+        "loading",
+        "ready",
+        "error",
+        "session_expired"
+      ],
+      "requiredActions": [
+        "load_session_identity",
+        "navigate_account_sections",
+        "logout"
+      ],
+      "copyContractRef": "copy:a640d5dcd018b8003d896b1421ab0a85472c75eb93dec9e0c08faff142cf0624",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/checkout/",
+      "contentKey": "checkout",
+      "title": "Checkout – Nightcore Maker",
+      "description": "Secure checkout for Nightcore Maker plans, handled by Waffo. Your plan is active the moment the payment clears.",
+      "index": false,
+      "canonical": "/checkout/",
+      "navLabel": "Checkout",
+      "role": "detail",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/checkout/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "3b04ba1ff8e67cddcd33e9254228865e5fec698edb8a5b439f4da63f2011ba17",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:53797c6c183d25288912928f8f9f68d1531cf0ff45e80e5b321fc55f930c80e0",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    }
+  ],
   "nav": [
-  {
-    "label": "Make a nightcore",
-    "href": "/"
-  },
-  {
-    "label": "Pricing",
-    "href": "/pricing/"
-  },
-  {
-    "label": "Sign in",
-    "href": "/login/"
-  }
-],
+    {
+      "label": "Make a nightcore",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    },
+    {
+      "label": "Sign in",
+      "href": "/login/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#171114",
-  "surface": "#241a20",
-  "text": "#f4ecf0",
-  "accent": "#ff4f8b",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "layoutArchetype": "A two-region first screen — copy left, one bounded tool card",
-  "navigationModel": "Header: wordmark left, three links grouped close, Sign in fa",
-  "heroComposition": "Headline and one sentence on the night ground, the tool card",
-  "radiusFamily": "Rounded: 14px panels, 9px controls, pill presets — soft like",
-  "buttonGeometry": "One solid pink primary at 48px height with 9px corners; outl",
-  "surfaceTreatment": "Panels are one tone step above the ground, no shadow at rest",
-  "backgroundTexture": "None: the night feeling comes from the plum ground, peach re",
-  "dataDisplay": "Readout chips (was / becomes / shift) and the length bar car",
-  "iconLanguage": "No icon set: words and numbers carry the interface; the only",
-  "sectionSequence": [
-    "tool-first-stage",
-    "what-it-does",
-    "how-it-works",
-    "free-limits",
-    "questions",
-    "return-to-the-tool"
-  ],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [
-    "the length bar eases to the new width when a preset changes",
-    "waveform bars rise in on the result's arrival",
-    "playhead and time text follow the preview"
-  ],
-  "typeScale": 1.4,
-  "headingWeight": 600,
-  "headingCase": "none",
-  "contentMeasure": 72,
-  "maxWidth": 1180,
-  "colors": {
     "background": "#171114",
     "surface": "#241a20",
     "text": "#f4ecf0",
     "accent": "#ff4f8b",
-    "secondary": "#d9a795",
-    "gradient": {
-      "angle": 180,
-      "from": "#331822",
-      "to": "#5d2438"
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "A two-region first screen — copy left, one bounded tool card",
+    "navigationModel": "Header: wordmark left, three links grouped close, Sign in fa",
+    "heroComposition": "Headline and one sentence on the night ground, the tool card",
+    "radiusFamily": "Rounded: 14px panels, 9px controls, pill presets — soft like",
+    "buttonGeometry": "One solid pink primary at 48px height with 9px corners; outl",
+    "surfaceTreatment": "Panels are one tone step above the ground, no shadow at rest",
+    "backgroundTexture": "None: the night feeling comes from the plum ground, peach re",
+    "dataDisplay": "Readout chips (was / becomes / shift) and the length bar car",
+    "iconLanguage": "No icon set: words and numbers carry the interface; the only",
+    "sectionSequence": [
+      "tool-first-stage",
+      "what-it-does",
+      "how-it-works",
+      "free-limits",
+      "questions",
+      "return-to-the-tool"
+    ],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "the length bar eases to the new width when a preset changes",
+      "waveform bars rise in on the result's arrival",
+      "playhead and time text follow the preview"
+    ],
+    "typeScale": 1.4,
+    "headingWeight": 600,
+    "headingCase": "none",
+    "contentMeasure": 72,
+    "maxWidth": 1180,
+    "colors": {
+      "background": "#171114",
+      "surface": "#241a20",
+      "text": "#f4ecf0",
+      "accent": "#ff4f8b",
+      "secondary": "#d9a795",
+      "gradient": {
+        "angle": 180,
+        "from": "#331822",
+        "to": "#5d2438"
+      },
+      "font": "'Hanken Grotesk','Segoe UI',sans-serif",
+      "headingFont": "'Unbounded','Hanken Grotesk','Segoe UI',sans-serif"
     },
-    "font": "'Hanken Grotesk','Segoe UI',sans-serif",
-    "headingFont": "'Unbounded','Hanken Grotesk','Segoe UI',sans-serif"
-  },
-  "variantDefaults": {
-    "hero": "left-aligned headline, one sentence, no eyebrow; tool-first",
-    "tool": "one bounded card: readout crown, drop zone, preset pills, co"
-  },
-  "aestheticDirection": "night booth: dark plum ground, neon-pink action, peach reado",
-  "customDialect": {
-    "space": {
-      "related": 1,
-      "group": 1,
-      "section": 1
+    "variantDefaults": {
+      "hero": "left-aligned headline, one sentence, no eyebrow; tool-first",
+      "tool": "one bounded card: readout crown, drop zone, preset pills, co"
     },
-    "displayFloorBoost": 1.1,
-    "textureOpacity": 0,
-    "motion": {
-      "duration": 0.9,
-      "distance": 1,
-      "ease": "cubic-bezier(0.3,0,0.2,1)"
-    }
-  },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "Your song, sped up and lifted.",
-    "lede": "Nightcore Maker turns a song you already have into nightcore in your browser — preview it, download the whole track free."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
-  "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav"
+    "aestheticDirection": "night booth: dark plum ground, neon-pink action, peach reado",
+    "customDialect": {
+      "space": {
+        "related": 1,
+        "group": 1,
+        "section": 1
       },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "hero",
-                "source": "tool",
-                "emphasis": "lead"
-              },
-              {
-                "type": "media",
-                "variant": "small night-desk photo under the hero copy with photographer",
-                "source": "answer"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "tool",
-                "variant": "bounded dark card crowned by the live speed readout: large p",
-                "capability": "nightcore-speed-pitch"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "prose",
-                "source": "answer",
-                "emphasis": "lead"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "three quiet cards: locked or apart, a shorter file, what nig",
-                "source": "answer"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "media",
-                "variant": "studio-cable photo, rounded",
-                "source": "how-it-works"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "steps",
-                "variant": "numbered plain steps, one line each",
-                "source": "how-it-works"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "media",
-                "variant": "speaker-cone close-up, rounded",
-                "source": "limits"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "prose",
-                "source": "limits",
-                "emphasis": "normal"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "faq",
-                "variant": "question as heading, one-paragraph answer",
-                "source": "try"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 5,
-            "sticky": true,
-            "children": [
-              {
-                "type": "actions",
-                "variant": "closing return-to-tool block: one line and one primary butto",
-                "source": "try"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "footer"
+      "displayFloorBoost": 1.1,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 0.9,
+        "distance": 1,
+        "ease": "cubic-bezier(0.3,0,0.2,1)"
       }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/pricing/": {
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Your song, sped up and lifted.",
+      "lede": "Nightcore Maker turns a song you already have into nightcore in your browser — preview it, download the whole track free."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
+  },
+  "composition": {
     "root": {
       "type": "shell",
       "children": [
@@ -541,24 +386,55 @@
           "children": [
             {
               "type": "group",
-              "span": 12,
+              "span": 5,
               "children": [
                 {
                   "type": "hero",
-                  "variant": "short headline and one line, no toggle: monthly only",
-                  "source": "plans",
+                  "source": "tool",
+                  "emphasis": "lead"
+                },
+                {
+                  "type": "media",
+                  "variant": "small night-desk photo under the hero copy with photographer",
+                  "source": "answer"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "tool",
+                  "variant": "bounded dark card crowned by the live speed readout: large p",
+                  "capability": "nightcore-speed-pitch"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "answer",
                   "emphasis": "lead"
                 }
               ]
             },
             {
               "type": "group",
-              "span": 12,
+              "span": 5,
               "children": [
                 {
                   "type": "cards",
-                  "variant": "three plan cards side by side at 1440: Free quieter outline",
-                  "source": "plans"
+                  "variant": "three quiet cards: locked or apart, a shorter file, what nig",
+                  "source": "answer"
                 }
               ]
             }
@@ -569,12 +445,23 @@
           "children": [
             {
               "type": "group",
-              "span": 12,
+              "span": 5,
               "children": [
                 {
-                  "type": "table",
-                  "source": "comparison",
-                  "mobilePresentation": "cards"
+                  "type": "media",
+                  "variant": "studio-cable photo, rounded",
+                  "source": "how-it-works"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "steps",
+                  "variant": "numbered plain steps, one line each",
+                  "source": "how-it-works"
                 }
               ]
             }
@@ -585,179 +472,51 @@
           "children": [
             {
               "type": "group",
-              "span": 8,
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "speaker-cone close-up, rounded",
+                  "source": "limits"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "limits",
+                  "emphasis": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
               "children": [
                 {
                   "type": "faq",
-                  "source": "faq"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 4,
-              "children": [
-                {
-                  "type": "actions",
-                  "variant": "trust line: secure checkout via Stripe, cancel anytime, refu",
-                  "source": "plans"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 6,
-              "children": [
-                {
-                  "type": "hero",
-                  "source": "write-to-us",
-                  "emphasis": "lead"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 6,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "a-result-that-looks-wrong"
-                },
-                {
-                  "type": "prose",
-                  "source": "features-and-plans"
-                },
-                {
-                  "type": "prose",
-                  "source": "privacy-requests"
-                },
-                {
-                  "type": "prose",
-                  "source": "what-we-cannot-help-with"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/login/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "hero",
-                  "source": "what-this-site-is",
-                  "emphasis": "lead"
-                },
-                {
-                  "type": "actions",
-                  "variant": "Google sign-in button with signed-in state",
-                  "label": "Sign in with Google"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "how-a-result-is-made"
-                },
-                {
-                  "type": "prose",
-                  "source": "limits"
-                },
-                {
-                  "type": "prose",
-                  "source": "what-it-does-not-do"
-                },
-                {
-                  "type": "prose",
-                  "source": "who-runs-it"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/account/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "hero",
-                  "source": "your-plan",
-                  "emphasis": "lead"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "dataGrid",
-                  "variant": "plan entitlements as a data block first",
-                  "source": "your-plan"
+                  "variant": "question as heading, one-paragraph answer",
+                  "source": "try"
                 }
               ]
             },
             {
               "type": "group",
               "span": 5,
+              "sticky": true,
               "children": [
                 {
-                  "type": "prose",
-                  "source": "managing-your-plan"
+                  "type": "actions",
+                  "variant": "closing return-to-tool block: one line and one primary butto",
+                  "source": "try"
                 }
               ]
             }
@@ -769,545 +528,810 @@
       ]
     }
   },
-  "/checkout/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 6,
-              "children": [
-                {
-                  "type": "hero",
-                  "source": "what-you-are-buying",
-                  "emphasis": "lead"
-                },
-                {
-                  "type": "actions",
-                  "variant": "Stripe payment surface with plan summary",
-                  "source": "how-payment-works"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 6,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "how-payment-works"
-                },
-                {
-                  "type": "prose",
-                  "source": "if-something-goes-wrong"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "hero",
+                    "variant": "short headline and one line, no toggle: monthly only",
+                    "source": "plans",
+                    "emphasis": "lead"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "three plan cards side by side at 1440: Free quieter outline",
+                    "source": "plans"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "table",
+                    "source": "comparison",
+                    "mobilePresentation": "cards"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "faq",
+                    "source": "faq"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 4,
+                "children": [
+                  {
+                    "type": "actions",
+                    "variant": "trust line: secure checkout via Waffo, cancel anytime, refu",
+                    "source": "plans"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 6,
+                "children": [
+                  {
+                    "type": "hero",
+                    "source": "write-to-us",
+                    "emphasis": "lead"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 6,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "a-result-that-looks-wrong"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "features-and-plans"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "privacy-requests"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "what-we-cannot-help-with"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/login/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "hero",
+                    "source": "what-this-site-is",
+                    "emphasis": "lead"
+                  },
+                  {
+                    "type": "actions",
+                    "variant": "Google sign-in button with signed-in state",
+                    "label": "Sign in with Google"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "how-a-result-is-made"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "limits"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "what-it-does-not-do"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "who-runs-it"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/account/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "hero",
+                    "source": "your-plan",
+                    "emphasis": "lead"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "dataGrid",
+                    "variant": "plan entitlements as a data block first",
+                    "source": "your-plan"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "managing-your-plan"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/checkout/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 6,
+                "children": [
+                  {
+                    "type": "hero",
+                    "source": "what-you-are-buying",
+                    "emphasis": "lead"
+                  },
+                  {
+                    "type": "actions",
+                    "variant": "Waffo payment surface with plan summary",
+                    "source": "how-payment-works"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 6,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "how-payment-works"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "if-something-goes-wrong"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
     }
-  }
-},
+  },
   "capabilities": [],
   "toolSpecs": [
-  {
-    "id": "nightcore-speed-pitch",
-    "title": "Nightcore maker",
-    "jtbd": "Raises the speed and pitch of an audio file together, plays a preview, and exports the full nightcore song as MP3 or WAV, all inside the visitor's browser.",
-    "inputs": [
-      {
-        "id": "file",
-        "kind": "file",
-        "label": "Pick an audio file from your device",
-        "required": true
+    {
+      "id": "nightcore-speed-pitch",
+      "title": "Nightcore maker",
+      "jtbd": "Raises the speed and pitch of an audio file together, plays a preview, and exports the full nightcore song as MP3 or WAV, all inside the visitor's browser.",
+      "inputs": [
+        {
+          "id": "file",
+          "kind": "file",
+          "label": "Pick an audio file from your device",
+          "required": true
+        },
+        {
+          "id": "preset",
+          "kind": "select",
+          "label": "Starting point",
+          "options": [
+            {
+              "value": "1.15",
+              "label": "Mild 1.15x"
+            },
+            {
+              "value": "1.25",
+              "label": "Classic 1.25x"
+            },
+            {
+              "value": "1.40",
+              "label": "Extreme 1.40x"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "label": "Nightcore preview and export",
+        "description": "The sped-up preview with play/pause, an A/B original toggle, the new length and semitone shift, and MP3/WAV export of the whole song."
       },
-      {
-        "id": "preset",
-        "kind": "select",
-        "label": "Starting point",
-        "options": [
-          {
-            "value": "1.15",
-            "label": "Mild 1.15x"
+      "acceptance": [
+        {
+          "id": "classic-render",
+          "given": {
+            "preset": "1.25"
           },
-          {
-            "value": "1.25",
-            "label": "Classic 1.25x"
-          },
-          {
-            "value": "1.40",
-            "label": "Extreme 1.40x"
+          "expect": [
+            {
+              "kind": "non-empty"
+            },
+            {
+              "kind": "contains",
+              "value": "1.25"
+            },
+            {
+              "kind": "contains",
+              "value": "nightcore"
+            }
+          ],
+          "files": {
+            "file": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
           }
-        ]
-      }
-    ],
-    "output": {
-      "label": "Nightcore preview and export",
-      "description": "The sped-up preview with play/pause, an A/B original toggle, the new length and semitone shift, and MP3/WAV export of the whole song."
+        },
+        {
+          "id": "bad-file",
+          "expectedState": "error",
+          "given": {
+            "preset": "1.25"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "not"
+            },
+            {
+              "kind": "not-contains",
+              "value": "Download"
+            }
+          ],
+          "files": {
+            "file": {
+              "name": "renamed.mp3",
+              "mimeType": "text/plain",
+              "base64": "dGhpcyBpcyBub3QgYXVkaW8="
+            }
+          }
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "State the on-device fact in the drop zone, as the competitors do (T4)."
     },
-    "acceptance": [
-      {
-        "id": "classic-render",
-        "given": {
-          "preset": "1.25"
+    {
+      "id": "speed-pitch-independent",
+      "title": "Speed and pitch, together or apart",
+      "jtbd": "Speeds an audio file up by any ratio from 1.05x to 2.0x, with the pitch rising with the speed or held steady, then exports the full result in the browser.",
+      "inputs": [
+        {
+          "id": "file",
+          "kind": "file",
+          "label": "Pick an audio file from your device",
+          "required": true
         },
-        "expect": [
-          {
-            "kind": "non-empty"
-          },
-          {
-            "kind": "contains",
-            "value": "1.25"
-          },
-          {
-            "kind": "contains",
-            "value": "nightcore"
-          }
-        ],
-        "files": {
-          "file": {
-            "name": "shipsite-test-music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
-          }
+        {
+          "id": "speed",
+          "kind": "number",
+          "label": "Speed ratio",
+          "required": true
+        },
+        {
+          "id": "pitch-mode",
+          "kind": "select",
+          "label": "Pitch behaviour",
+          "options": [
+            {
+              "value": "follow",
+              "label": "Rises with speed"
+            },
+            {
+              "value": "steady",
+              "label": "Holds steady"
+            }
+          ]
         }
+      ],
+      "output": {
+        "label": "Sped-up export",
+        "description": "The full file at the chosen ratio with the chosen pitch behaviour, exported in the browser."
       },
-      {
-        "id": "bad-file",
-        "expectedState": "error",
-        "given": {
-          "preset": "1.25"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "not"
+      "acceptance": [
+        {
+          "id": "fast-held-pitch",
+          "given": {
+            "speed": "2.0",
+            "pitch-mode": "steady"
           },
-          {
-            "kind": "not-contains",
-            "value": "Download"
+          "expect": [
+            {
+              "kind": "non-empty"
+            },
+            {
+              "kind": "contains",
+              "value": "steady"
+            }
+          ],
+          "files": {
+            "file": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
           }
-        ],
-        "files": {
-          "file": {
-            "name": "renamed.mp3",
-            "mimeType": "text/plain",
-            "base64": "dGhpcyBpcyBub3QgYXVkaW8="
+        },
+        {
+          "id": "range-low-end",
+          "given": {
+            "speed": "1.05",
+            "pitch-mode": "follow"
+          },
+          "expect": [
+            {
+              "kind": "non-empty"
+            },
+            {
+              "kind": "contains",
+              "value": "1.05"
+            }
+          ],
+          "files": {
+            "file": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
           }
         }
-      }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "The independent mode sits behind one collapsed toggle on the card, not a separate page."
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Raises the speed and pitch of an audio file together, plays a preview, and exports the full nightcore song as MP3 or WAV, all inside the visitor's browser.",
+      "Speeds an audio file up by any ratio from 1.05x to 2.0x, with the pitch rising with the speed or held steady, then exports the full result in the browser."
     ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "State the on-device fact in the drop zone, as the competitors do (T4)."
+    "requiresAuth": true,
+    "requiresBilling": true
   },
-  {
-    "id": "speed-pitch-independent",
-    "title": "Speed and pitch, together or apart",
-    "jtbd": "Speeds an audio file up by any ratio from 1.05x to 2.0x, with the pitch rising with the speed or held steady, then exports the full result in the browser.",
-    "inputs": [
-      {
-        "id": "file",
-        "kind": "file",
-        "label": "Pick an audio file from your device",
-        "required": true
-      },
-      {
-        "id": "speed",
-        "kind": "number",
-        "label": "Speed ratio",
-        "required": true
-      },
-      {
-        "id": "pitch-mode",
-        "kind": "select",
-        "label": "Pitch behaviour",
-        "options": [
-          {
-            "value": "follow",
-            "label": "Rises with speed"
-          },
-          {
-            "value": "steady",
-            "label": "Holds steady"
-          }
-        ]
-      }
-    ],
-    "output": {
-      "label": "Sped-up export",
-      "description": "The full file at the chosen ratio with the chosen pitch behaviour, exported in the browser."
-    },
-    "acceptance": [
-      {
-        "id": "fast-held-pitch",
-        "given": {
-          "speed": "2.0",
-          "pitch-mode": "steady"
-        },
-        "expect": [
-          {
-            "kind": "non-empty"
-          },
-          {
-            "kind": "contains",
-            "value": "steady"
-          }
-        ],
-        "files": {
-          "file": {
-            "name": "shipsite-test-music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
-          }
-        }
-      },
-      {
-        "id": "range-low-end",
-        "given": {
-          "speed": "1.05",
-          "pitch-mode": "follow"
-        },
-        "expect": [
-          {
-            "kind": "non-empty"
-          },
-          {
-            "kind": "contains",
-            "value": "1.05"
-          }
-        ],
-        "files": {
-          "file": {
-            "name": "shipsite-test-music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
-          }
-        }
-      }
-    ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "The independent mode sits behind one collapsed toggle on the card, not a separate page."
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Raises the speed and pitch of an audio file together, plays a preview, and exports the full nightcore song as MP3 or WAV, all inside the visitor's browser.","Speeds an audio file up by any ratio from 1.05x to 2.0x, with the pitch rising with the speed or held steady, then exports the full result in the browser."],"requiresAuth":true,"requiresBilling":true},
   "publicSalesAllowed": true,
-  "freeFirstLaunch": null,
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "af132d4baa9083b1137d16bb596c3e1748c04ea8449450dc09c9be8206730aad",
   "assetPlan": [
-  {
-    "path": "/images/headphones-night.png",
-    "subject": "Silver over-ear headphones resting on a dark desk at night",
-    "purpose": "",
-    "alt": "Silver over-ear headphones and a camera lens resting on a dark desk",
-    "source": "https://images.pexels.com/photos/577768/pexels-photo-577768.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/silver-beats-by-dr-dre-studio-and-nikon-camera-lens-cover-577768/",
-    "license": "pexels-license",
-    "attribution": "Parag Deshmukh via Pexels",
-    "kind": "decorative",
-    "role": "hero-subject",
-    "route": "/",
-    "sectionId": null,
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Set small under the hero copy, dimmed one step into the plum ground so it reads as the booth's atmosphere, never competing with the tool card",
-    "shape": "rounded rectangle, 16:7 crop"
-  },
-  {
-    "path": "/images/booth-hands.png",
-    "subject": "A hand on a laptop trackpad at a dark desk",
-    "purpose": "",
-    "alt": "A hand rests on a laptop trackpad at a dark desk beside a mug",
-    "source": "https://images.pexels.com/photos/2047910/pexels-photo-2047910.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/person-holding-apple-macbook-pro-2047910/",
-    "license": "pexels-license",
-    "attribution": "Junior Teixeira via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "answer",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Rounded corners, dimmed to the page's night tone, one third of the answer band"
-  },
-  {
-    "path": "/images/cable-hands.png",
-    "subject": "A hand holding colour-coded audio connectors",
-    "purpose": "",
-    "alt": "A hand holds four colour-coded audio connectors with black cables",
-    "source": "https://images.pexels.com/photos/19962372/pexels-photo-19962372.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/man-hand-holding-wires-19962372/",
-    "license": "pexels-license",
-    "attribution": "Atlantic Ambience via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "how-it-works",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Set beside the numbered steps as the band's image half, warm tones left unfiltered against the plum"
-  },
-  {
-    "path": "/images/speaker-close.png",
-    "subject": "Close-up of a copper woven speaker cone",
-    "purpose": "",
-    "alt": "Close-up of a copper-toned woven speaker cone with a metal centre dome",
-    "source": "https://images.pexels.com/photos/373632/pexels-photo-373632.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/gold-and-gray-bullet-tweeter-speaker-373632/",
-    "license": "pexels-license",
-    "attribution": "Pixabay via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "limits",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Rounded, dimmed; the copper tones echo the peach readout colour"
-  },
-  {
-    "path": "/images/entities/plan-songs-per-month.svg",
-    "subject": "Songs per month",
-    "purpose": "",
-    "alt": "Songs per month",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-songs-per-month",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-songs-per-batch.svg",
-    "subject": "Songs per batch",
-    "purpose": "",
-    "alt": "Songs per batch",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-songs-per-batch",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-max-file-minutes.svg",
-    "subject": "Max file length",
-    "purpose": "",
-    "alt": "Max file length",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-max-file-minutes",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-saved-setups.svg",
-    "subject": "Saved setups",
-    "purpose": "",
-    "alt": "Saved setups",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-saved-setups",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-price.svg",
-    "subject": "Price",
-    "purpose": "",
-    "alt": "Price",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-price",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-songs.svg",
-    "subject": "Songs per month",
-    "purpose": "",
-    "alt": "Songs per month",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-songs",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-batch.svg",
-    "subject": "Songs per batch",
-    "purpose": "",
-    "alt": "Songs per batch",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-batch",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-minutes.svg",
-    "subject": "Max file minutes",
-    "purpose": "",
-    "alt": "Max file minutes",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-minutes",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-setups.svg",
-    "subject": "Saved setups",
-    "purpose": "",
-    "alt": "Saved setups",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-setups",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/headphones-night.png",
+      "subject": "Silver over-ear headphones resting on a dark desk at night",
+      "purpose": "",
+      "alt": "Silver over-ear headphones and a camera lens resting on a dark desk",
+      "source": "https://images.pexels.com/photos/577768/pexels-photo-577768.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/silver-beats-by-dr-dre-studio-and-nikon-camera-lens-cover-577768/",
+      "license": "pexels-license",
+      "attribution": "Parag Deshmukh via Pexels",
+      "kind": "decorative",
+      "role": "hero-subject",
+      "route": "/",
+      "sectionId": null,
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Set small under the hero copy, dimmed one step into the plum ground so it reads as the booth's atmosphere, never competing with the tool card",
+      "shape": "rounded rectangle, 16:7 crop"
+    },
+    {
+      "path": "/images/booth-hands.png",
+      "subject": "A hand on a laptop trackpad at a dark desk",
+      "purpose": "",
+      "alt": "A hand rests on a laptop trackpad at a dark desk beside a mug",
+      "source": "https://images.pexels.com/photos/2047910/pexels-photo-2047910.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/person-holding-apple-macbook-pro-2047910/",
+      "license": "pexels-license",
+      "attribution": "Junior Teixeira via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "answer",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Rounded corners, dimmed to the page's night tone, one third of the answer band"
+    },
+    {
+      "path": "/images/cable-hands.png",
+      "subject": "A hand holding colour-coded audio connectors",
+      "purpose": "",
+      "alt": "A hand holds four colour-coded audio connectors with black cables",
+      "source": "https://images.pexels.com/photos/19962372/pexels-photo-19962372.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/man-hand-holding-wires-19962372/",
+      "license": "pexels-license",
+      "attribution": "Atlantic Ambience via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "how-it-works",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Set beside the numbered steps as the band's image half, warm tones left unfiltered against the plum"
+    },
+    {
+      "path": "/images/speaker-close.png",
+      "subject": "Close-up of a copper woven speaker cone",
+      "purpose": "",
+      "alt": "Close-up of a copper-toned woven speaker cone with a metal centre dome",
+      "source": "https://images.pexels.com/photos/373632/pexels-photo-373632.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/gold-and-gray-bullet-tweeter-speaker-373632/",
+      "license": "pexels-license",
+      "attribution": "Pixabay via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "limits",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Rounded, dimmed; the copper tones echo the peach readout colour"
+    },
+    {
+      "path": "/images/entities/plan-songs-per-month.svg",
+      "subject": "Songs per month",
+      "purpose": "",
+      "alt": "Songs per month",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-songs-per-month",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-songs-per-batch.svg",
+      "subject": "Songs per batch",
+      "purpose": "",
+      "alt": "Songs per batch",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-songs-per-batch",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-max-file-minutes.svg",
+      "subject": "Max file length",
+      "purpose": "",
+      "alt": "Max file length",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-max-file-minutes",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-saved-setups.svg",
+      "subject": "Saved setups",
+      "purpose": "",
+      "alt": "Saved setups",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-saved-setups",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-price.svg",
+      "subject": "Price",
+      "purpose": "",
+      "alt": "Price",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-price",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-songs.svg",
+      "subject": "Songs per month",
+      "purpose": "",
+      "alt": "Songs per month",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-songs",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-batch.svg",
+      "subject": "Songs per batch",
+      "purpose": "",
+      "alt": "Songs per batch",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-batch",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-minutes.svg",
+      "subject": "Max file minutes",
+      "purpose": "",
+      "alt": "Max file minutes",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-minutes",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-setups.svg",
+      "subject": "Saved setups",
+      "purpose": "",
+      "alt": "Saved setups",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-setups",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#171114;--surface:#241a20;--surface-2:#2e2128;--text:#f4ecf0;--muted:#cbb8c1;--accent:#ff4f8b;--accent-ink:#2a0714;--readout:#d9a795;--line:#6a5462;--line-strong:#8f7383;--radius:14px;--radius-sm:9px;--s1:8px;--s2:16px;--s3:24px;--s4:40px;--s5:64px}*{box-sizing:border-box}html,body{margin:0;background:var(--background);color:var(--text);font-family:'Hanken Grotesk','Segoe UI',sans-serif;font-size:17px;line-height:1.55}h1,h2,h3,.display{font-family:'Unbounded','Hanken Grotesk',sans-serif;font-weight:600;letter-spacing:-0.015em;text-wrap:balance}p,li,figcaption{text-wrap:pretty}.wrap{max-width:1180px;margin:0 auto;padding:0 var(--s3)}header{display:flex;align-items:center;height:64px;gap:var(--s3)}.brand{display:flex;align-items:center;gap:10px;font-family:'Unbounded',sans-serif;font-weight:600;font-size:16px;text-decoration:none;color:var(--text)}.mark{width:28px;height:28px}nav.links{display:flex;gap:var(--s2)}nav.links a{text-decoration:none;color:var(--muted);font-weight:600;padding:8px 4px}nav.links a:hover{color:var(--text)}.spacer{flex:1}.hdr-login{color:var(--text);text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:12px 4px}.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s4);align-items:start;padding:var(--s2) 0 var(--s5)}h1{font-size:clamp(30px,3.4vw,44px);line-height:1.1;margin:var(--s2) 0}.lede{margin:0 0 var(--s3);color:var(--muted);max-width:46ch}.tool{background:var(--surface);border-radius:var(--radius);padding:var(--s3);display:flex;flex-direction:column;gap:var(--s2)}.readout{display:flex;align-items:baseline;gap:var(--s2);color:var(--readout);font-family:'Unbounded',sans-serif;font-weight:500}.readout .ratio{font-size:34px}.readout .semi{font-size:15px;color:var(--muted)}.lenbar{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden}.lenbar i{display:block;height:100%;width:80%;background:var(--readout);border-radius:99px;transition:width .25s cubic-bezier(.3,0,.2,1)}.drop{border:2px dashed var(--line-strong);border-radius:var(--radius);padding:var(--s2);display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}.drop.is-over{border-color:var(--accent);background:var(--surface-2)}.drop strong{display:block;font-size:16px}.drop span{color:var(--muted);font-size:15px}.btn-secondary{background:var(--surface-2);color:var(--text);border:2px solid var(--line);border-radius:var(--radius-sm);min-height:44px;padding:0 var(--s2);font:inherit;font-weight:600;cursor:pointer}.btn-secondary:hover{border-color:var(--text)}.btn-secondary:active{background:#3a2b33;border-color:var(--line-strong)}.pill{flex:1;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-weight:600;cursor:pointer}.pill:hover{border-color:var(--text)}.pill:active{background:#3a2b33}.pill[aria-pressed=\"true\"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.pitch-row{display:none;align-items:center;gap:var(--s2);color:var(--muted);font-size:15px}html[data-mode=\"apart\"] .pitch-row{display:flex}input[type=\"range\"]{accent-color:var(--accent);flex:1}.btn-primary{width:100%;background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--radius-sm);min-height:48px;padding:0 var(--s3);font:inherit;font-weight:700;font-size:17px;cursor:pointer;transition:background .15s}.btn-primary:hover{background:#ff6fa0}.btn-primary:active{background:#e63873}.btn-primary[aria-disabled=\"true\"]{background:#5d2b3d;color:#e9b9ca;cursor:not-allowed}.readiness{display:none;color:var(--muted);font-size:15px;margin:0}html[data-state=\"idle\"] .readiness{display:block}.err{display:none;background:#4a2330;color:#f4d7de;border-radius:var(--radius-sm);padding:var(--s2);font-size:15px}html[data-state=\"error\"] .err{display:block}.work{display:none;flex-direction:column;gap:var(--s1)}html[data-state=\"working\"] .work{display:flex}.work p{margin:0;color:var(--muted);font-size:15px}.bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}.bar i{display:block;width:38%;height:100%;background:var(--accent);transition:width .4s}.result{display:none;flex-direction:column;gap:var(--s2)}html[data-state=\"done\"] .result{display:flex;animation:arrive .3s ease-out both}@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.wave{height:52px;display:flex;align-items:flex-end;gap:3px}.wave i{display:block;width:5px;background:var(--readout);border-radius:3px;animation:rise .4s ease-out both}@keyframes rise{from{opacity:.2;transform:scaleY(.4)}to{opacity:1;transform:scaleY(1)}}.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;cursor:pointer}.play:hover{background:#ff6fa0}.play:active{background:#e63873}.play[aria-pressed=\"true\"]{background:#e63873;color:#ffdbe6}.play[aria-pressed=\"true\"]::after{content:\"Pause\";position:absolute}.time{color:var(--muted);font-size:15px}.ab{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:15px}.ab input{appearance:none;width:18px;height:18px;border:2px solid var(--line-strong);border-radius:4px;background:var(--surface-2);display:inline-grid;place-items:center;cursor:pointer}.ab input:checked{background:var(--accent);border-color:var(--accent)}.ab input:checked::before{content:\"\";width:8px;height:8px;background:var(--accent-ink);border-radius:2px}.dl{background:var(--surface-2);color:var(--text);border:2px solid var(--line);border-radius:var(--radius-sm);min-height:44px;padding:0 var(--s2);font:inherit;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}.dl:hover{border-color:var(--text)}.quiet-link{color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:15px;background:none;border:0;cursor:pointer;padding:4px}.figures{display:flex;gap:var(--s2)}.fig{background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--s1) var(--s2)}.fig b{display:block;font-family:'Unbounded',sans-serif;color:var(--readout);font-size:18px}.fig span{color:var(--muted);font-size:13px}.sec{padding:var(--s5) 0 0}.sec h2{font-size:clamp(22px,2.2vw,28px);margin:0 0 var(--s2)}.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s4);align-items:start}.prose{max-width:72ch}.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2);max-width:72ch}.steps h3{margin:0 0 4px;font-size:16px}.steps p{margin:0;color:var(--muted);font-size:15px}dl.faq{max-width:72ch;margin:0}dl.faq dt{font-family:'Unbounded',sans-serif;font-weight:500;font-size:16px;margin:var(--s3) 0 6px}dl.faq dd{margin:0;color:var(--muted)}.closing{padding:var(--s5) 0}.closing .btn-primary{width:auto;display:inline-flex;align-items:center;text-decoration:none}footer{border-top:1px solid var(--line);padding:var(--s4) 0;color:var(--muted);font-size:14px}.fgroups{display:flex;gap:var(--s5);flex-wrap:wrap;margin-bottom:var(--s3)}.fgroups h3{font-size:14px;margin:0 0 8px;color:var(--text)}.fgroups ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.fgroups a{color:var(--muted);text-decoration:none}.fgroups a:hover{color:var(--text)}button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media (max-width:900px){.stage{grid-template-columns:1fr;gap:var(--s3)}.stage .hero-side{order:2}.cols{grid-template-columns:1fr}nav.links{display:none}header{height:56px}.readout .ratio{font-size:28px}.hero-media{height:120px}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "nightcore-speed-pitch",
-    "speed-pitch-independent"
+    "executableCapabilityIds": [
+      "nightcore-speed-pitch",
+      "speed-pitch-independent"
+    ],
+    "authE2E": true,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap"
   ],
-  "authE2E": true,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap"],
   "ogImage": "/images/headphones-night.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Product",
-    "links": [
-      {
-        "label": "Nightcore Maker",
-        "href": "/"
-      },
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      },
-      {
-        "label": "Checkout",
-        "href": "/checkout/"
-      },
-      {
-        "label": "Account",
-        "href": "/account/"
-      },
-      {
-        "label": "Sign in",
-        "href": "/login/"
-      }
-    ]
-  },
-  {
-    "title": "Trust",
-    "links": [
-      {
-        "label": "Contact",
-        "href": "/contact/"
-      },
-      {
-        "label": "Privacy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms",
-        "href": "/terms/"
-      },
-      {
-        "label": "Refunds",
-        "href": "/refund/"
-      }
-    ]
+    {
+      "title": "Product",
+      "links": [
+        {
+          "label": "Nightcore Maker",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        },
+        {
+          "label": "Checkout",
+          "href": "/checkout/"
+        },
+        {
+          "label": "Account",
+          "href": "/account/"
+        },
+        {
+          "label": "Sign in",
+          "href": "/login/"
+        }
+      ]
+    },
+    {
+      "title": "Trust",
+      "links": [
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        },
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        },
+        {
+          "label": "Refunds",
+          "href": "/refund/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Nightcore Maker is an independent site and is not affiliated with any music label, streaming platform or the tools named for comparison. Plans bill monthly; refunds follow the refund policy.",
+  "analyticsTags": {
+    "ga4": "G-KZ068KESX4",
+    "clarity": "zlje6oazo4",
+    "cloudflare": "84fa95b7562042a6b7356aec7e068fd3",
+    "gtm": "GTM-T894KT5N",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "nightcoremaker.app"
+    }
   }
-],
-  "footerNote": "Nightcore Maker is an independent site and is not affiliated with any music label, streaming platform or the tools named for comparison. Plans bill monthly; refunds follow the refund policy."
 }

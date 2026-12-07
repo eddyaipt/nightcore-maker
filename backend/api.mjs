@@ -455,6 +455,56 @@ async function planFor(env, accountId) {
   }
 }
 
+/* Owner, 2026-12-07: a pending reconciliation row means a webhook wrote a
+   purchase but the entitlement did not verify afterwards. Every entitlement
+   read for that account retries the write first, so a paid visitor is never
+   left on the free plan while a retry is still possible. */
+async function retryReconciliations(env, accountId) {
+  if (!env.DB || !accountId) return;
+  try {
+    const pending = await env.DB.prepare(
+      "SELECT id, tier_id, provider_ref FROM payment_reconciliations WHERE account_id = ? AND status = 'pending' ORDER BY created_at ASC LIMIT 5",
+    )
+      .bind(accountId)
+      .all();
+    for (const row of pending.results ?? []) {
+      const tier = String(row.tier_id || "");
+      if (!planById(tier) || tier === "free") continue;
+      const existing = await env.DB.prepare(
+        "SELECT id FROM subscriptions WHERE account_id = ? AND status = 'active'",
+      )
+        .bind(accountId)
+        .first();
+      const now = new Date().toISOString();
+      if (existing) {
+        await env.DB.prepare(
+          "UPDATE subscriptions SET tier_id = ?, provider_ref = COALESCE(?, provider_ref), updated_at = ? WHERE id = ?",
+        )
+          .bind(tier, row.provider_ref || null, now, existing.id)
+          .run();
+      } else {
+        await env.DB.prepare(
+          "INSERT INTO subscriptions (id, account_id, tier_id, provider, provider_ref, status, period_end, created_at, updated_at) VALUES (?, ?, ?, 'waffo', ?, 'active', NULL, ?, ?)",
+        )
+          .bind(randomHex(16), accountId, tier, row.provider_ref || "", now, now)
+          .run();
+      }
+      const checked = await planFor(env, accountId);
+      if (checked === tier) {
+        await env.DB.prepare(
+          "UPDATE payment_reconciliations SET status = 'resolved', updated_at = ? WHERE id = ?",
+        )
+          .bind(now, row.id)
+          .run();
+      } else {
+        console.error("entitlement_retry_failed", { accountId, expected: tier, read: checked });
+      }
+    }
+  } catch {
+    /* a failed retry leaves the row pending for the next read */
+  }
+}
+
 async function handleGoogleStart(request, env) {
   if (!googleConfigured(env)) {
     /* Not ready: a script gets a machine answer that agrees with
@@ -580,6 +630,9 @@ async function handleMe(request, env) {
       google: googleConfigured(env),
     });
   }
+  /* A session whose purchase failed its post-write check is healed here before the
+     plan is read, so the header never shows Plan: Free after a paid webhook. */
+  await retryReconciliations(env, session.account_id);
   const plan = await planFor(env, session.account_id);
   return json({
     account: {
@@ -694,58 +747,6 @@ async function handleSetups(request, env, path) {
 }
 
 /* ---------------------------------------------------------------- payments */
-
-function tierForPlan(plan) {
-  return {
-    free: { tier: "free", amount: 0 },
-    plus: { tier: "plus", amount: 2.99, interval: "month" },
-    "plus-annual": { tier: "plus", amount: 69, interval: "year" },
-    studio: { tier: "studio", amount: 4.99, interval: "month" },
-    "studio-annual": { tier: "studio", amount: 129, interval: "year" },
-  }[plan] || null;
-}
-
-async function stripeCreate(env, plan, session, request) {
-  const target = tierForPlan(plan);
-  if (!target) return null;
-  const amount = Math.round(target.amount * 100);
-  const params = new URLSearchParams();
-  params.set("mode", "subscription");
-  params.set("line_items[0][quantity]", "1");
-  params.set("line_items[0][price_data][currency]", "usd");
-  params.set("line_items[0][price_data][unit_amount]", String(amount));
-  params.set("line_items[0][price_data][recurring][interval]", target.interval);
-  params.set(
-    "line_items[0][price_data][product_data][name]",
-    `Nightcore Maker ${plan.startsWith("studio") ? "Studio" : "Plus"}`,
-  );
-  params.set(
-    "success_url",
-    `${siteOrigin(request)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}&plan=${encodeURIComponent(plan)}&state=success`,
-  );
-  params.set("cancel_url", `${siteOrigin(request)}/pricing/`);
-  params.set("client_reference_id", session.account_id);
-  params.set("metadata[tier_id]", plan);
-  params.set("subscription_data[metadata][tier_id]", plan);
-  params.set("metadata[shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
-  if (session.email) params.set("customer_email", session.email);
-  params.set("allow_promotion_codes", "true");
-
-  const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${env.PAYMENT_SECRET_KEY}`,
-      "content-type": "application/x-www-form-urlencoded",
-    },
-    body: params,
-  });
-  if (!response.ok) {
-    console.error("stripe checkout failed", response.status, await response.text());
-    return null;
-  }
-  const data = await response.json();
-  return data?.url || null;
-}
 
 /* What is on sale: Plus $2.99/mo and Studio $4.99/mo, monthly only (owner
    decision 2026-12-06). The $6.99/$69/$12.99/$129 products are archived in
@@ -983,6 +984,19 @@ async function handleWebhook(request, env) {
         )
           .bind("sub_" + randomHex(8), accountId, plan, ref, now, now)
           .run();
+      }
+      // Owner, 2026-12-07: after the write, read the entitlement back and prove the
+      // plan really changed. If it did not, log it and mark the session pending
+      // reconciliation (a later webhook can retry it) — never leave a buyer on free.
+      const checked = await planFor(env, accountId);
+      if (checked !== plan) {
+        console.error("entitlement_check_failed", { accountId, expected: plan, read: checked, ref });
+        await env.DB.prepare(
+          "INSERT INTO payment_reconciliations (id, account_id, tier_id, provider_ref, reason, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'entitlement_check_failed', 'pending', ?, ?)",
+        )
+          .bind("rec_" + randomHex(8), accountId, plan, ref, now, now)
+          .run()
+          .catch(() => undefined);
       }
       const mode = waffoCredentials(env)?.environment === "prod" ? "live" : "test";
       await recordServerEvent(env, "checkout_completed", "/api/pay/webhook", { plan, mode });

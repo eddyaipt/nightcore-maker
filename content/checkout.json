@@ -1,16 +1,16 @@
 {
   "title": "Checkout – Nightcore Maker",
-  "description": "Secure checkout for Nightcore Maker plans, handled by Stripe. Your plan is active the moment the payment clears.",
+  "description": "Secure checkout for Nightcore Maker plans, handled by Waffo. Your plan is active the moment the payment clears.",
   "h1": "Checkout",
   "heroText": "",
   "ctas": [
     {
       "label": "Pay and activate my plan",
-      "href": "/checkout/",
+      "href": "/api/pay/checkout?plan=plus",
       "primary": true,
       "action": "checkout",
       "product": "plus",
-      "provider": "stripe"
+      "provider": "waffo"
     }
   ],
   "sections": [
@@ -22,12 +22,12 @@
     {
       "id": "how-payment-works",
       "title": "How payment works",
-      "body": "Payments are processed by Stripe over a secure connection. We never see your card details. Your subscription renews monthly and you can cancel at any time from your account page."
+      "body": "Card payments are hosted by Waffo over a secure connection: you pay on Waffo's checkout page, and this site never sees or stores your card number. Your subscription renews monthly, and you can manage or cancel it at any time from the billing portal linked on the pricing page. Refunds are handled under Waffo's platform refund policies; ask through the contact form and we take it from there."
     },
     {
       "id": "if-something-goes-wrong",
       "title": "If something goes wrong",
-      "body": "A failed payment never charges your card. If a charge looks wrong after checkout, the refund policy explains what to send us and when."
+      "body": "A failed payment never charges your card. If a charge looks wrong after checkout, send us a note through the contact form: refunds follow Waffo's platform refund policies and processes, and the refund policy page explains what to include."
     }
   ],
   "schema": {
