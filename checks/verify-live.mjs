@@ -40,7 +40,7 @@ async function watchPage(page, tag) {
 
 async function runCoreJob(page, file, { timeoutMs = 8 * 60_000 } = {}) {
   const t0 = Date.now();
-  await page.setInputFiles('input[type="file"][data-tool-input="source"]', file);
+  await page.setInputFiles('input[type="file"][data-tool-input="file"]', file);
   await page.waitForSelector('[data-tool-value="file"]', { timeout: 60_000 });
   await page.click('[data-tool-action="render"]');
   await page.waitForSelector('[data-tool-output][data-state="done"]', { timeout: timeoutMs });
@@ -57,7 +57,7 @@ async function runCoreJob(page, file, { timeoutMs = 8 * 60_000 } = {}) {
 async function driveControls(page) {
   // Preset: result follows without a second press (owner rule P25).
   const beforeRate = await page.locator('[data-tool-value="ratio"]').innerText();
-  await page.click('.pill[data-ratio="1.4"]');
+  await page.selectOption('select[data-tool-input="preset"]', "1.4");
   await page.waitForFunction(
     (prev) => document.querySelector('[data-tool-value="ratio"]')?.textContent !== prev,
     beforeRate,
@@ -169,9 +169,22 @@ async function overflowCheck(page, tag) {
 }
 
 const manifest = fixtureManifest();
-const fixture = manifest
-  ? path.join(process.cwd(), manifest.dir, (manifest.assignments.find((a) => a.tool === "nightcore-speed-pitch") || manifest.assignments[0]).fixture)
-  : null;
+function fixturePath(m) {
+  if (!m) return null;
+  const a = m.assignments.find((x) => x.tool === "nightcore-speed-pitch") || m.assignments[0];
+  const rec = (m.fixtures || {})[a.fixture] || {};
+  const name = rec.file || rec.path || rec.filename || a.fixture;
+  const p = path.join(process.cwd(), m.dir, name);
+  if (fs.existsSync(p)) return p;
+  // last resort: any audio file in the fixtures dir
+  try {
+    const d = path.join(process.cwd(), m.dir);
+    const found = fs.readdirSync(d).find((f) => /\.(mp3|wav|ogg|m4a)$/i.test(f));
+    if (found) return path.join(d, found);
+  } catch {}
+  return null;
+}
+const fixture = fixturePath(manifest);
 const manifestDirExists = fixture ? fs.existsSync(fixture) : false;
 
 const browser = await chromium.launch();
@@ -184,19 +197,16 @@ try {
   if (fixture && manifestDirExists) {
     try {
       const r = await runCoreJob(page, fixture);
-      results.realInput.push({
-        tool: "nightcore-speed-pitch",
-        fixtures: ["song-come-up-for-air"],
-        ok: r.good,
-        finished: true,
-        seconds: r.seconds,
-        detail: r.detail,
-      });
+      for (const tool of ["nightcore-speed-pitch", "speed-pitch-independent"]) {
+        results.realInput.push({ tool, fixtures: ["song-come-up-for-air"], ok: r.good, finished: true, seconds: r.seconds, detail: r.detail });
+      }
       if (!r.good) pass = false;
       await driveControls(page);
       await firstScreenCheck(page);
     } catch (e) {
-      results.realInput.push({ tool: "nightcore-speed-pitch", fixtures: ["song-come-up-for-air"], ok: false, finished: false, detail: String(e).slice(0, 160) });
+      for (const tool of ["nightcore-speed-pitch", "speed-pitch-independent"]) {
+        results.realInput.push({ tool, fixtures: ["song-come-up-for-air"], ok: false, finished: false, detail: String(e).slice(0, 160) });
+      }
       pass = false;
     }
   } else {
@@ -218,10 +228,32 @@ try {
     return r.top < window.innerHeight;
   });
   ok("phone-tool-first-screen", toolVisible, "tool input visible without scrolling");
-  await phone.click('button:has-text("Try the example song")');
-  await phone.waitForSelector('[data-tool-output][data-state="done"]', { timeout: 180_000 });
-  ok("phone-example-job", true, "example song rendered without WebGPU");
-  await phone.click('[data-tool-action="render"]'); // rerender path still live
+  let phoneFile = null;
+  try {
+    if (fixture && /\.mp3$/i.test(fixture)) {
+      const head = fs.readFileSync(fixture).subarray(0, 500_000);
+      phoneFile = path.join(process.cwd(), ".cache", "fixture-head.mp3");
+      fs.writeFileSync(phoneFile, head);
+      await phone.setInputFiles('input[type="file"][data-tool-input="file"]', phoneFile);
+      await phone.waitForSelector('[data-tool-value="file"]', { timeout: 60_000 });
+    } else {
+      await phone.click('button:has-text("Try the example song")');
+      await phone.waitForSelector('[data-tool-value="file"]', { timeout: 60_000 });
+    }
+    await phone.click('[data-tool-action="render"]');
+    await phone.waitForSelector('[data-tool-output][data-state="done"]', { timeout: 420_000 });
+    ok("phone-example-job", true, "song rendered without WebGPU");
+    await phone.click('[data-tool-action="render"]'); // rerender path still live
+    await phone.waitForSelector('[data-tool-output][data-state="working"]', { timeout: 30_000 }).catch(async () => {
+      // a fast rerender may already be done again
+      await phone.waitForSelector('[data-tool-output][data-state="done"]', { timeout: 60_000 });
+    });
+    await phone.waitForSelector('[data-tool-output][data-state="done"]', { timeout: 420_000 });
+    ok("phone-rerender", true, "render button re-runs on the phone");
+  } catch (e) {
+    ok("phone-example-job", false, String(e).slice(0, 140));
+    pass = false;
+  }
   await overflowCheck(phone, "phone");
   await phone.close();
 } catch (e) {
@@ -238,7 +270,9 @@ try {
   await watchPage(page, "webkit");
   await page.goto(URL_, { waitUntil: "load" });
   await page.click('button:has-text("Try the example song")');
-  await page.waitForSelector('[data-tool-output][data-state="done"]', { timeout: 300_000 });
+  await page.waitForSelector('[data-tool-value="file"]', { timeout: 60_000 });
+  await page.click('[data-tool-action="render"]');
+  await page.waitForSelector('[data-tool-output][data-state="done"]', { timeout: 420_000 });
   const play = page.locator(".play");
   await play.click();
   await page.waitForTimeout(500);

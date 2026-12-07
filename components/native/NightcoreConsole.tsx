@@ -944,11 +944,15 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         className="quiet-link"
         type="button"
         data-shipsite-example
-        data-shipsite-example-credit={ui.exampleCredit}
         onClick={() => void loadExample()}
       >
         {ui.exampleButton}
       </button>
+      <p className="example-credit" data-shipsite-example-credit={ui.exampleCredit}>
+        {ui.exampleCredit.replace(/,\s*CC BY 3\.0$/, "")} ·{" "}
+        <a href="https://ccmixter.org" target="_blank" rel="noreferrer">ccMixter</a>,{" "}
+        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>
+      </p>
     </form>
     </div>
     </PaywallMoments>

@@ -240,3 +240,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,output:focus-visible,[t
 }
 .splitnote { margin-top: -0.4rem; }
 .outname { margin-top: 0.6rem; word-break: break-word; }
+.example-credit{font-size:13px;color:var(--muted);margin:2px 4px 0;padding:0}
+.example-credit a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.example-credit a:hover{color:var(--text)}
