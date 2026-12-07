@@ -20,6 +20,7 @@ img{max-width:100%}
 /* Header */
 .site-header{display:flex;align-items:center;min-height:64px;gap:var(--s3);position:sticky;top:0;z-index:20;background:var(--bg,#101014);border-bottom:1px solid var(--line,rgba(128,128,128,.25));padding:0 var(--s3)}
 .brand{display:flex;align-items:center;gap:10px;font-family:'Unbounded',sans-serif;font-weight:600;font-size:16px;text-decoration:none}
+.mark{width:28px;height:28px}
 .brand-logo{display:block;height:auto;max-height:36px;width:auto;max-width:180px;object-fit:contain}
 nav.links{display:flex;gap:var(--s2)}
 nav.links a{text-decoration:none;color:var(--muted);font-weight:600;padding:8px 4px}
