@@ -55,6 +55,11 @@ export default function PricingPage({ content, config }: PageProps) {
               <p className="plan-soon">Payments run on Waffo in the browser — checkout opens in a new tab and comes
               straight back here.</p>
             ) : null}
+            <p className="plan-manage">
+              Already on a paid plan?{" "}
+              <a href="/api/pay/portal" data-shipsite-billing-portal>Manage or cancel your plan</a> — the same
+              place ends the next renewal.
+            </p>
           </section>
         ) : null}
 

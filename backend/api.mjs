@@ -816,14 +816,12 @@ async function handleCheckout(request, env) {
   if (!PRODUCT_BY_PLAN[plan]) return redirect("/pricing/?state=not_open");
   if (!paymentsConfigured(env)) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
   let session = await currentSession(request, env);
-  let issuedCookie = "";
   if (!session) {
-    /* Buying never sends the visitor through a sign-in screen: a guest account
-       is made here, and its cookie returns with them from the payment. */
-    const guest = await guestAccount(env);
-    if (!guest) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
-    session = { account_id: guest.accountId, email: "" };
-    issuedCookie = sessionCookie(guest.token, SESSION_DAYS * 86400);
+    /* A signed-out buyer signs in first: the purchase belongs to an account
+       they can reach from another device. After Google, the return cookie
+       sends them straight back to this checkout, same plan, no second press. */
+    const back = "/api/pay/checkout?plan=" + encodeURIComponent(plan);
+    return redirect("/api/auth/google/start?returnTo=" + encodeURIComponent(back), 303);
   }
   const accountId = String(session.account_id || session.accountId || "");
   if (!accountId) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
@@ -840,13 +838,12 @@ async function handleCheckout(request, env) {
     });
     if (!created || !created.checkoutUrl) throw new Error("no checkout url");
     await recordServerEvent(env, "checkout_started", "/api/pay/checkout", { plan, mode: credentials.environment }, sid);
-    return redirect(created.checkoutUrl, 303, issuedCookie ? { "set-cookie": issuedCookie } : undefined);
+    return redirect(created.checkoutUrl, 303);
   } catch (error) {
     console.error("checkout failed", error);
     return redirect(
       "/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable",
       302,
-      issuedCookie ? { "set-cookie": issuedCookie } : undefined,
     );
   }
 }
@@ -1008,9 +1005,17 @@ export async function handleApi(request, env) {
       return await handleSetups(request, env, path);
     }
     if (path === "/api/pay/plan") {
+      /* The limits answer every caller with the limits of their own plan —
+         the free one too — from the same numbers the Worker enforces. */
+      const session = await currentSession(request, env);
+      const plan = session ? await planFor(env, session.account_id) : "free";
+      const limitsOf = (id) => TIER_LIMITS[tierOf(id)] || TIER_LIMITS.free;
+      const plans = PLANS.map((entry) => ({ ...entry, limits: limitsOf(entry.id) }));
       return json({
-        plans: PLANS,
-        free: PLANS[0],
+        plans,
+        free: plans[0],
+        plan,
+        limits: limitsOf(plan),
         currency: "USD",
         payments_connected: paymentsConfigured(env),
       });
