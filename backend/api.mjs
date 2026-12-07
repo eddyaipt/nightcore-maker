@@ -505,6 +505,57 @@ async function retryReconciliations(env, accountId) {
   }
 }
 
+/* Owner, 2026-12-07 (order ORD_5EVhxeMfZUjSgnLm8NKCNL): backfill. A paid
+   Waffo order whose delivery could not be matched to its account at webhook
+   time is granted here instead, from the stored waffo_payment_events row,
+   once we know the account (session fetch, sign-in return). */
+async function reconcilePaidEvents(env, accountId, email) {
+  if (!env.DB || !accountId) return;
+  try {
+    const now = new Date().toISOString();
+    const rows = await env.DB.prepare(
+      `SELECT id, order_ref, tier_id FROM waffo_payment_events
+         WHERE status = 'paid' AND (account_id = ?1 OR (buyer_email IS NOT NULL AND lower(buyer_email) = ?2))
+         ORDER BY created_at DESC LIMIT 5`,
+    )
+      .bind(accountId, String(email || "").toLowerCase())
+      .all();
+    for (const row of rows.results ?? []) {
+      const tier = String(row.tier_id || "");
+      if (!planById(tier) || tier === "free") continue;
+      const active = await planFor(env, accountId);
+      if (active !== tier) {
+        const existing = await env.DB.prepare(
+          "SELECT id FROM subscriptions WHERE account_id = ? AND status = 'active'",
+        )
+          .bind(accountId)
+          .first();
+        if (existing) {
+          await env.DB.prepare(
+            "UPDATE subscriptions SET tier_id = ?, provider = 'waffo', provider_ref = ?, updated_at = ? WHERE id = ?",
+          )
+            .bind(tier, row.order_ref, now, existing.id)
+            .run();
+        } else {
+          await env.DB.prepare(
+            "INSERT INTO subscriptions (id, account_id, tier_id, provider, provider_ref, status, period_end, created_at, updated_at) VALUES (?, ?, ?, 'waffo', ?, 'active', NULL, ?, ?)",
+          )
+            .bind("sub_" + randomHex(8), accountId, tier, row.order_ref, now, now)
+            .run();
+        }
+      }
+      await env.DB.prepare(
+        "UPDATE waffo_payment_events SET account_id = ?, updated_at = ? WHERE id = ? AND (account_id IS NULL OR account_id <> ?)",
+      )
+        .bind(accountId, now, row.id, accountId)
+        .run()
+        .catch(() => undefined);
+    }
+  } catch {
+    /* leave the stored event for the next read */
+  }
+}
+
 async function handleGoogleStart(request, env) {
   if (!googleConfigured(env)) {
     /* Not ready: a script gets a machine answer that agrees with
@@ -604,6 +655,13 @@ async function handleGoogleCallback(request, env) {
     /* nothing was bought on that account */
   }
 
+  /* Heal a paid order whose webhook had no account: the buyer just signed in. */
+  try {
+    await reconcilePaidEvents(env, account.id, email);
+  } catch {
+    /* reconciliation is best-effort on sign-in */
+  }
+
   const token = randomHex(24);
   await env.DB.prepare(
     "INSERT INTO sessions (token, account_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
@@ -633,6 +691,13 @@ async function handleMe(request, env) {
   /* A session whose purchase failed its post-write check is healed here before the
      plan is read, so the header never shows Plan: Free after a paid webhook. */
   await retryReconciliations(env, session.account_id);
+  /* Heal paid Waffo events recorded without an account as soon as the buyer
+     reads their session, so the header shows the paid plan immediately. */
+  try {
+    await reconcilePaidEvents(env, session.account_id, session.email);
+  } catch {
+    /* reconciliation is best-effort on session read */
+  }
   const plan = await planFor(env, session.account_id);
   return json({
     account: {
@@ -953,7 +1018,7 @@ async function handleWebhook(request, env) {
   const status = String(data?.status || data?.orderStatus || data?.paymentStatus || "").toLowerCase();
   const externalId = String(data?.orderMerchantExternalId || data?.merchantExternalId || "");
   const parts = externalId.split("|");
-  const accountId = String(parts[1] || data?.metadata?.account_id || "");
+  let accountId = String(parts[1] || data?.metadata?.account_id || "");
   const planFromExternal = String(parts[0] || "");
   const productId = String(data?.productId || data?.product?.id || "");
   const plan = planById(planFromExternal) && planFromExternal !== "free" ? planFromExternal : planByProduct(env, productId) || "";
@@ -964,9 +1029,58 @@ async function handleWebhook(request, env) {
   const amount = Number(data?.amountUsd ?? data?.amount_usd ?? data?.amount ?? data?.totalAmount ?? 0) || 0;
   const now = new Date().toISOString();
   const ref = String(data?.subscriptionId || data?.orderId || data?.id || "");
+  const buyerEmail = String(
+    data?.buyerEmail || data?.buyer_email || data?.email || data?.customerEmail || data?.customer_email || "",
+  ).toLowerCase();
+  const paidNow = paid && !cancelled;
+  const eventStatus = cancelled ? "cancelled" : paid ? "paid" : "other";
 
   try {
-    if (paid && !cancelled && plan && accountId) {
+    /* Owner, 2026-12-07 (order ORD_5EVhxeMfZUjSgnLm8NKCNL): every verified
+       payment event is stored first, keyed by order ref, so a delivery whose
+       session id is missing can still be reconciled later from this table. */
+    if (ref) {
+      await env.DB.prepare(
+        `INSERT INTO waffo_payment_events
+           (id, order_ref, event_type, tier_id, account_id, buyer_email, amount_usd, payload, status, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(order_ref) DO UPDATE SET
+           event_type = excluded.event_type,
+           tier_id = COALESCE(excluded.tier_id, waffo_payment_events.tier_id),
+           account_id = COALESCE(excluded.account_id, waffo_payment_events.account_id),
+           buyer_email = COALESCE(excluded.buyer_email, waffo_payment_events.buyer_email),
+           amount_usd = excluded.amount_usd,
+           payload = excluded.payload,
+           status = excluded.status,
+           updated_at = excluded.updated_at`,
+      )
+        .bind("wpe_" + randomHex(8), ref, type, plan || null, accountId || null, buyerEmail || null, amount, raw.slice(0, 8000), eventStatus, now, now)
+        .run();
+    }
+
+    /* An order may arrive without a stored checkout session: match it by the
+       provider ref this checkout wrote, then by the buyer's email. */
+    if (paidNow && plan && !accountId && ref) {
+      const byRef = await env.DB.prepare(
+        "SELECT account_id FROM subscriptions WHERE provider_ref = ? ORDER BY updated_at DESC LIMIT 1",
+      )
+        .bind(ref)
+        .first();
+      accountId = String(byRef?.account_id || "");
+      if (!accountId && buyerEmail) {
+        const byEmail = await env.DB.prepare("SELECT id FROM accounts WHERE email = ? ORDER BY created_at ASC LIMIT 1")
+          .bind(buyerEmail)
+          .first();
+        accountId = String(byEmail?.id || "");
+      }
+      if (accountId) {
+        await env.DB.prepare("UPDATE waffo_payment_events SET account_id = ?, updated_at = ? WHERE order_ref = ?")
+          .bind(accountId, now, ref)
+          .run();
+      }
+    }
+
+    if (paidNow && plan && accountId) {
       const existing = await env.DB.prepare(
         "SELECT id FROM subscriptions WHERE account_id = ? AND status = 'active'",
       )
