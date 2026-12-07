@@ -1286,10 +1286,12 @@
       "live_payment_keys"
     ]
   },
+  "attribution": false,
   "analyticsTags": {
     "ga4": "G-KZ068KESX4",
     "clarity": "zlje6oazo4",
     "cloudflare": "84fa95b7562042a6b7356aec7e068fd3",
+    "gtm": "GTM-T894KT5N",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "nightcoremaker.app"
