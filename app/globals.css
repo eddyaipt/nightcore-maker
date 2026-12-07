@@ -6,7 +6,7 @@
   --radius:14px;--radius-sm:9px;
   --s1:8px;--s2:16px;--s3:24px;--s4:40px;--s5:64px;
   /* One reading measure and one section rhythm for the whole site. */
-  --measure:520px;--sec-top:104px;
+  --measure:730px;--sec-top:104px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
