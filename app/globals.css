@@ -43,7 +43,8 @@ nav.links a[aria-current="page"]{color:var(--text)}
 }
 
 /* First screen */
-.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s4);align-items:start;padding:var(--s2) 0 var(--sec-top);scroll-margin-top:80px}
+main{padding-top:var(--s4)}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s4);align-items:start;padding:0 0 var(--sec-top);scroll-margin-top:80px}
 h1{font-size:clamp(30px,3.4vw,44px);line-height:1.1;margin:var(--s2) 0 var(--s2)}
 .lede{margin:0 0 var(--s3);color:var(--muted);max-width:46ch}
 .plans-line{margin:0 0 var(--s3);color:var(--muted);font-size:15px}
@@ -115,8 +116,7 @@ input[type="range"]{accent-color:var(--accent);flex:1;min-height:44px}
 .tool-caption strong{color:var(--text)}
 
 /* Sections */
-.sections{padding-bottom:var(--s5)}
-.sec{padding:var(--sec-top) 0 0}
+.sec,.closing,.page-head{padding:0 0 var(--sec-top);scroll-margin-top:80px}
 .sec h2{font-size:clamp(22px,2.2vw,28px);margin:0 0 var(--s2)}
 .cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s4);align-items:start}
 .prose{max-width:var(--measure);margin-inline:auto}
@@ -135,11 +135,9 @@ dl.faq{max-width:none;margin:0;columns:2;column-gap:var(--s5)}
 dl.faq>span{break-inside:avoid;margin-bottom:var(--s3);display:block}
 dl.faq dt{font-family:'Unbounded',sans-serif;font-weight:500;font-size:16px;margin:0 0 6px}
 dl.faq dd{margin:0;color:var(--muted)}
-.closing{padding:var(--sec-top) 0}
 .closing .btn-primary{width:auto;display:inline-flex;align-items:center;text-decoration:none}
 
 /* Legal / reading pages */
-.page-head{padding:var(--sec-top) 0 0}
 .page-head h1{font-size:clamp(28px,3vw,38px);margin:0 0 var(--s2)}
 .page-head .lede{margin-bottom:0}
 .reading{max-width:var(--measure);margin-inline:auto}
@@ -234,7 +232,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,output:focus-visible,[t
   font-size: 0.85rem;
   color: var(--ink-dim, #b9a7b1);
 }
-.splitnote { margin-top: -0.4rem; }
 .outname { margin-top: 0.6rem; word-break: break-word; }
 
 /* Volume −/+ group beside the result player (orq_r1wdtfwcyc) */

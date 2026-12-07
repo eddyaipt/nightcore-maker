@@ -36,7 +36,14 @@ export default function PricingPage({ content, config }: PageProps) {
                     <h3>{item.title}</h3>
                     <RichText text={item.body ?? ""} />
                     {paid ? (
-                      <p className="plan-soon" data-soon="true">Not for sale yet</p>
+                      <a
+                        className="btn-primary plan-btn"
+                        href={isPlus ? "/api/pay/checkout?plan=plus" : "/api/pay/checkout?plan=studio"}
+                        data-shipsite-checkout
+                        data-product={isPlus ? "plus" : "studio"}
+                      >
+                        Get {item.title}
+                      </a>
                     ) : (
                       <a className="btn-primary plan-btn" href="/#tool">Make a nightcore</a>
                     )}
@@ -45,7 +52,8 @@ export default function PricingPage({ content, config }: PageProps) {
               })}
             </div>
             {items.some((item) => item.title === "Plus" || item.title === "Studio") ? (
-              <p className="plan-soon" data-soon="true">Coming soon — nothing to buy today</p>
+              <p className="plan-soon">Payments run on Waffo in the browser — checkout opens in a new tab and comes
+              straight back here.</p>
             ) : null}
           </section>
         ) : null}

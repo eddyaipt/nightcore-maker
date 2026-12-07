@@ -980,9 +980,9 @@
       "Turn one song the visitor already has into a faster, higher-pitched nightcore preview and a downloadable whole-song file, with speed and pitch rising together unless the visitor separates them."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1281,12 +1281,6 @@
   ],
   "footerNote": "Nightcore Maker is an independent site run by its owner and is not affiliated with YouTube, any record label, or the tools named for comparison. Plans are prepaid; refunds follow the refund page.",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "live_keys_missing",
-    "deferred": [
-      "live_payment_keys"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-KZ068KESX4",
     "clarity": "zlje6oazo4",
