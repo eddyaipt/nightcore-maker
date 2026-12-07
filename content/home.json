@@ -1,126 +1,103 @@
 {
-  "title": "Nightcore Maker: free, from your own song",
-  "description": "Nightcore Maker makes a free, faster, higher preview from a song you already have, then a sped-up version you can download.",
-  "h1": "Nightcore Maker — make a nightcore from your song",
-  "heroText": "Turn a song on your device into nightcore: hear the preview, then download the whole sped-up version.",
+  "title": "Nightcore Maker – Make Nightcore Songs Online Free",
+  "description": "Turn any song you own into nightcore right in your browser. Raise speed and pitch together, listen to a preview, and download the full track as MP3 or WAV. No sign-up.",
+  "h1": "Nightcore Maker – Make Nightcore Songs Online Free",
+  "heroText": "Nightcore Maker raises a song's speed and pitch together, plays a preview in your browser, and hands you the full sped-up version as MP3 or WAV. Your file never leaves your device, there is no watermark, and the export carries no spoken tag at the end.",
   "ctas": [
     {
-      "label": "Make my nightcore",
+      "label": "Make a nightcore song",
       "href": "/",
       "primary": true
+    },
+    {
+      "label": "See what the paid plans add",
+      "href": "/pricing/",
+      "primary": false
     }
   ],
   "sections": [
     {
       "id": "tool",
-      "title": "What you get back",
-      "body": "Bring a song you already have. You get a nightcore preview, then a download as WAV or a 320 kbps mp3, with no watermark and nothing spoken after the music."
+      "title": "Make nightcore in your browser",
+      "body": "This is the tool itself. Pick an audio file from your device, and Nightcore Maker speeds it up by any ratio from 1.05x to 2.0x while the pitch rises with the speed, or holds steady if you prefer the original key."
     },
     {
       "id": "answer",
-      "title": "What nightcore means",
-      "body": "Nightcore is a sped-up version with the pitch raised too, which [Wikipedia](https://en.wikipedia.org/wiki/Nightcore) calls speeding up and pitch-raising a song, traced to Norway in 2002. The first preview starts at 1.25 times speed, about four semitones higher.",
-      "items": [
-        {
-          "title": "Locked or apart",
-          "body": "Speed and pitch rise together, or the pitch can sit a chosen number of semitones away from the speed."
-        },
-        {
-          "title": "Faster pop versions",
-          "body": "A January 2023 [Guardian article](https://www.theguardian.com/music/2023/jan/10/sped-up-songs-spotify-youtube-tiktok) asked why streaming apps were full of faster versions of pop hits."
-        },
-        {
-          "title": "A shorter file",
-          "body": "A three-minute song at that first ratio lands near two minutes and twenty-four seconds. The pitch is higher because the song is shorter, not because a new vocal was recorded."
-        }
-      ]
+      "title": "What this does",
+      "body": "A nightcore maker takes a song you already have and turns it into a sped-up version: faster tempo, higher pitch, the classic bright sound the name stands for. Nightcore Maker does this entirely on your device, so nothing is uploaded, the preview plays instantly, and the free tier downloads the whole song as MP3 or WAV with no watermark and no voice tag added at the end."
     },
     {
       "id": "how-it-works",
       "title": "How it works",
-      "body": "Hear it before you keep a file. The free path finishes with a wait and does not promise a fast result.",
+      "body": "Four steps, and the whole song stays on your machine.",
       "steps": [
         {
-          "title": "Add your song",
-          "body": "Use an audio file you already have and your browser can play. This page does not pull audio from YouTube or any other video site. A file that is too long for the free path is refused before any work starts, so you are not left with a cut-off preview."
+          "title": "Choose your file",
+          "body": "Bring any audio file you have the right to use: an MP3, WAV or similar track from your own library. It is processed on your device and never uploaded."
         },
         {
-          "title": "Set the feel",
-          "body": "Leave the rise locked, or set the pitch apart. Two other starting points sit beside the default: a milder rise at 1.15 times speed, and a harder one at 1.40 times speed."
+          "title": "Set the speed",
+          "body": "Pick any speed from 1.05x to 2.0x. The pitch rises with the speed, or holds steady if you want to keep the original key. The classic nightcore sound sits around 1.35x, which raises the pitch by roughly five semitones."
         },
         {
-          "title": "Hear it",
-          "body": "Play the preview when it is ready, and keep going only if it sounds like the nightcore you wanted. A closed tab ends that listen. Start again from the file still on your device."
+          "title": "Preview it",
+          "body": "Listen to the result right away before you commit to a download, so you can hear whether the speed suits the song."
         },
         {
-          "title": "Download a new file",
-          "body": "The download is a separate file. The song you started with stays where it was. A paid plan can keep the ratios you settled on, so the next song does not start from the default again."
+          "title": "Export the full song",
+          "body": "Download the complete sped-up track as MP3 or WAV. Nothing is trimmed, nothing is watermarked, and no voice tag is added at the end."
         }
       ]
     },
     {
       "id": "limits",
-      "title": "What it will not do",
-      "body": "The song stays on your device. Nightcore Maker does not upload it or keep a copy.",
-      "items": [
-        {
-          "title": "Not a reverse tool",
-          "body": "It will not slow a nightcore back toward the original speed."
-        },
-        {
-          "title": "Your file, your call",
-          "body": "Nightcore Maker does not clear copyright or call the result fair use. You are responsible for what you bring. See the [terms](/terms/)."
-        },
-        {
-          "title": "Independent",
-          "body": "This site is not affiliated with YouTube, any record label, or the tools named for comparison. It is an independent site run by its owner."
-        },
-        {
-          "title": "No extra jobs",
-          "body": "It does not split vocals from the track, write a cover image, or cut a video."
-        },
-        {
-          "title": "What a plan adds",
-          "body": "A paid plan is for a light treble lift, saved ratios, and several songs in one sitting. The first song does not wait on that plan. Limits for each plan are on [pricing](/pricing/)."
-        }
-      ]
+      "title": "What the free tier gives you",
+      "body": "You can use Nightcore Maker free, without an account, and download the full song. The free tier allows 30 songs a month, files up to 15 minutes, one song at a time, and no saved speed-and-pitch setups. The paid plans raise those ceilings; the [pricing page](/pricing/) has the numbers."
+    },
+    {
+      "id": "try",
+      "title": "Ready when you are",
+      "body": "Pick a track and hear the nightcore version in seconds."
     }
   ],
   "faq": [
     {
-      "question": "What if the preview will not play?",
-      "answer": "Write through the form on the [contact page](/contact/). Include the file type, what you heard, and the result you expected."
+      "question": "What is nightcore?",
+      "answer": "Nightcore is a style of sped-up version of an existing track, with the pitch shifted up along with the tempo. The name comes from a Norwegian duo who released sped-up dance tracks around 2001, and the style spread through YouTube and SoundCloud [Wikipedia: Nightcore](https://en.wikipedia.org/wiki/Nightcore)."
     },
     {
-      "question": "Where does the song go?",
-      "answer": "It stays in the browser on your device — nothing is sent anywhere."
+      "question": "Do I need an account to make a nightcore song?",
+      "answer": "No. The free tier runs in your browser with no sign-up: choose a file, preview the sped-up result, and download it. An account is only for the paid plans, which raise the monthly and file-length ceilings."
     },
     {
-      "question": "What if I close the tab before the download?",
-      "answer": "The preview stops. Open the page again and start from the same file."
+      "question": "Where is my song processed?",
+      "answer": "On your own device, inside the browser tab. The file is not uploaded to a server, so nothing about your track leaves your computer, and you can work offline once the page has loaded."
     },
     {
-      "question": "Can this make a slowed or reverb edit?",
-      "answer": "No. Slowed edits and reverb versions are a different job. This page only makes nightcore."
+      "question": "Can I use a song from YouTube or Spotify?",
+      "answer": "Nightcore Maker has no importer and does not fetch audio from video or streaming platforms. Bring a file you have the right to use, and note that making a sped-up version is not, by itself, a copyright clearance for reposting; see the [terms of service](/terms/)."
+    },
+    {
+      "question": "MP3 or WAV: which export should I pick?",
+      "answer": "Both give you the complete sped-up song. MP3 is the smaller, share-friendly file most short-video editors want. WAV is lossless, so it is the better pick if you will process the track further in a DAW."
+    },
+    {
+      "question": "Something looks wrong with my result. What now?",
+      "answer": "Tell us through the message form on the [contact page](/contact/). Include the speed you set and what you expected, and we will look at it."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebPage",
-        "name": "Make a nightcore from your song",
-        "url": "https://site.example/",
-        "description": "Nightcore Maker makes a free, faster, higher preview from a song you already have, then a sped-up version you can download."
-      },
-      {
         "@type": "SoftwareApplication",
         "name": "Nightcore Maker",
+        "url": "https://nightcoremaker.app/",
         "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Web",
+        "operatingSystem": "Any web browser",
         "offers": {
           "@type": "Offer",
-          "price": "0",
+          "price": "2.99",
           "priceCurrency": "USD"
         }
       },
@@ -129,34 +106,50 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "What if the preview will not play?",
+            "name": "What is nightcore?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Write through the form on the contact page. Include the file type, what you heard, and the result you expected."
+              "text": "Nightcore is a sped-up version of an existing track with the pitch shifted up along with the tempo. The name comes from a Norwegian duo who released sped-up dance tracks around 2001, and the style spread through YouTube and SoundCloud."
             }
           },
           {
             "@type": "Question",
-            "name": "Where does the song go?",
+            "name": "Do I need an account to make a nightcore song?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "It stays in the browser on your device — nothing is sent anywhere."
+              "text": "No. The free tier runs in your browser with no sign-up: choose a file, preview the sped-up result, and download it. An account is only for the paid plans."
             }
           },
           {
             "@type": "Question",
-            "name": "What if I close the tab before the download?",
+            "name": "Where is my song processed?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The preview stops. Open the page again and start from the same file."
+              "text": "On your own device, inside the browser tab. The file is not uploaded to a server."
             }
           },
           {
             "@type": "Question",
-            "name": "Can this make a slowed or reverb edit?",
+            "name": "Can I use a song from YouTube or Spotify?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Slowed edits and reverb versions are a different job. This page only makes nightcore."
+              "text": "Nightcore Maker has no importer and does not fetch audio from video or streaming platforms. Bring a file you have the right to use; making a sped-up version is not by itself a copyright clearance for reposting."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "MP3 or WAV: which export should I pick?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Both give the complete sped-up song. MP3 is the smaller, share-friendly file most short-video editors want; WAV is lossless and better if you will process the track further."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Something looks wrong with my result. What now?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Write through the message form on the contact page and include the speed you set and what you expected."
             }
           }
         ]

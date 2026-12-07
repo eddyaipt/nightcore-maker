@@ -1,63 +1,35 @@
 {
-  "title": "Nightcore Maker privacy",
-  "description": "How Nightcore Maker treats a song, an account, and a payment. Deletion requests use the contact form on this site.",
-  "h1": "Privacy",
-  "heroText": "This page says what Nightcore Maker does with a song you add, an account you open, and a payment you make.",
-  "ctas": [
-    {
-      "label": "Ask for deletion",
-      "href": "/contact/",
-      "primary": true
-    }
-  ],
+  "title": "Privacy Policy – Nightcore Maker",
+  "description": "How Nightcore Maker handles your audio: files are processed in your browser and never uploaded. What we store, and how to ask for deletion.",
+  "h1": "Privacy policy",
+  "heroText": "",
+  "ctas": [],
   "sections": [
     {
-      "id": "your-song",
-      "title": "Your song",
-      "body": "It runs in your browser, so there is no upload. Speed and pitch rise together unless you separate them.",
-      "items": [
-        {
-          "title": "What is kept",
-          "body": "Saved setups store the choices you keep, not the audio file. What you may do with the result is in the [terms](/terms/)."
-        }
-      ]
+      "id": "audio-files",
+      "title": "Your audio files",
+      "body": "Your audio never leaves your device. Nightcore Maker adjusts speed and pitch inside your browser, so there is no upload, no server copy of your song, and nothing for us to store or leak."
     },
     {
       "id": "account-data",
       "title": "Account data",
-      "body": "An account stores the plan name, the address from Google sign-in, and the setups you save.",
-      "items": [
-        {
-          "title": "Deletion",
-          "body": "Ask for deletion on the [contact page](/contact/). Say that the message is a deletion request, and include the address on the account."
-        },
-        {
-          "title": "Not a song archive",
-          "body": "The account does not become a library of your audio. The file stays on your device."
-        }
-      ]
+      "body": "If you sign in with Google, we keep your Google account email and the speed-and-pitch setups you save. Deleting your account deletes both."
     },
     {
       "id": "payments",
       "title": "Payments",
-      "body": "Card checkout is handled by Stripe. Nightcore Maker does not store the card number.",
-      "items": [
-        {
-          "title": "Payment cookie",
-          "body": "When plans open, Stripe may set a cookie at checkout to complete the payment."
-        },
-        {
-          "title": "A charge to review",
-          "body": "How a charge is reviewed is on the [refunds](/refund/) page."
-        }
-      ]
+      "body": "Paid plans are billed through Stripe. We never see or store your card number; Stripe handles the payment and shares only your subscription status with us."
+    },
+    {
+      "id": "deletion",
+      "title": "Deletion requests",
+      "body": "Ask us to delete your account and saved setups through the form on the contact page. We act on deletion requests within 30 days."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Nightcore Maker privacy",
-    "description": "How Nightcore Maker treats a song, an account, and a payment. Deletion requests use the contact form on this site.",
-    "url": "https://site.example/privacy/"
+    "name": "Privacy Policy – Nightcore Maker",
+    "url": "https://nightcoremaker.app/privacy/"
   }
 }

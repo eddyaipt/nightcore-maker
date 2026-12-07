@@ -3,7 +3,7 @@ import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, lo
 import type { PageContent } from "../lib/content";
 import { recipeStyles } from "./native/recipe-styles";
 import { staticAssetHref } from "../lib/static-assets";
-import { mergeJsonLdGraph, mdLinksToText } from "../lib/json-ld-graph";
+import { mergeJsonLdGraph } from "../lib/json-ld-graph";
 import { shareCard } from "../lib/share-card";
 // Static import by construction: the registry template always ships (empty by
 // default), so a static export can resolve it at build time. The native
@@ -116,7 +116,7 @@ function synchronizeFaqJsonLd(schema: unknown, entries: PageContent["faq"]) {
   let hasFaq = false;
   const mainEntity = (entries ?? []).map((entry) => ({
     "@type": "Question", name: entry.question,
-    acceptedAnswer: { "@type": "Answer", text: mdLinksToText(entry.answer) },
+    acceptedAnswer: { "@type": "Answer", text: entry.answer },
   }));
   const visit = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(visit);
@@ -303,7 +303,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     mainEntity: content.faq.map((entry) => ({
       "@type": "Question",
       name: entry.question,
-      acceptedAnswer: { "@type": "Answer", text: mdLinksToText(entry.answer) },
+      acceptedAnswer: { "@type": "Answer", text: entry.answer },
     })),
   } : null;
   // Answer engines resolve who publishes a page and how it sits in the site

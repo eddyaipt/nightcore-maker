@@ -1,58 +1,47 @@
 {
-  "title": "Nightcore Maker log in — paid plans coming soon",
-  "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. Paid plans are coming soon; the home tool needs no account.",
-  "h1": "Log in",
-  "heroText": "Sign in to keep a paid plan and your saved setups on later visits.",
+  "title": "Sign in – Nightcore Maker",
+  "description": "Sign in to Nightcore Maker with Google to keep your saved speed-and-pitch setups and manage your plan.",
+  "h1": "Sign in",
+  "heroText": "",
   "ctas": [
     {
       "label": "Sign in with Google",
-      "href": "/account/",
+      "href": "/login/",
       "primary": true,
       "action": "google_login"
-    },
-    {
-      "label": "Make a nightcore from your song",
-      "href": "/",
-      "primary": false
     }
   ],
   "sections": [
     {
-      "id": "what-sign-in-keeps",
-      "title": "What sign-in keeps",
-      "body": "The button on this page uses Google. Nightcore Maker receives the address Google shares for that sign-in.",
-      "items": [
-        {
-          "title": "An existing plan",
-          "body": "A plan you already pay for is available after sign-in. What each plan includes is on [pricing](/pricing/)."
-        },
-        {
-          "title": "Saved setups",
-          "body": "Setups you saved on a previous visit are listed once you are signed in."
-        }
-      ]
+      "id": "what-this-site-is",
+      "title": "What this site is",
+      "body": "Nightcore Maker is a free tool for turning a song into a nightcore version online. This page is also where the site explains itself for anyone deciding whether to sign in."
     },
     {
-      "id": "without-an-account",
-      "title": "Without an account",
-      "body": "You can [make a nightcore from your song](/) without an account. Signing in is what ties a paid plan to you.",
-      "items": [
-        {
-          "title": "What is stored",
-          "body": "What a sign-in stores is on the [privacy](/privacy/) page."
-        },
-        {
-          "title": "A new plan",
-          "body": "Paid plans are not open for purchase yet — compare them on [pricing](/pricing/)."
-        }
-      ]
+      "id": "how-a-result-is-made",
+      "title": "How a result is made",
+      "body": "The tool reads an audio file on your device and raises its speed and pitch together in your browser. There is no upload at any step, and you download the full song as MP3 or WAV when the preview sounds right."
+    },
+    {
+      "id": "limits",
+      "title": "Limits that follow from the method",
+      "body": "Because everything runs on your device, a very long file on an old phone or tablet can be slow or fail. A recent desktop browser handles a full song comfortably."
+    },
+    {
+      "id": "what-it-does-not-do",
+      "title": "What it does not do",
+      "body": "Nightcore Maker does not edit waveforms, remove vocals, mix tracks or slow songs down. It makes the sped-up nightcore version and nothing else, by choice."
+    },
+    {
+      "id": "who-runs-it",
+      "title": "Who runs it",
+      "body": "An independent site, run by one person who built it for making nightcore songs without accounts or uploads getting in the way. Questions reach that person through the form on the contact page."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Nightcore Maker log in — paid plans coming soon",
-    "description": "Sign in to Nightcore Maker with Google to keep a paid plan and saved setups. Paid plans are coming soon; the home tool needs no account.",
-    "url": "https://site.example/login/"
+    "name": "Sign in – Nightcore Maker",
+    "url": "https://nightcoremaker.app/login/"
   }
 }

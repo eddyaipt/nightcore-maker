@@ -5,14 +5,15 @@
     "/images/headphones-night.png",
     "/images/speaker-close.png",
     "/images/vision-manifest.json",
-    "/images/entities/songs-a-month.svg",
-    "/images/entities/songs-in-one-batch.svg",
-    "/images/entities/longest-file.svg",
-    "/images/entities/saved-setups.svg",
-    "/images/entities/treble-lift.svg",
-    "/images/entities/songs-per-month.svg",
-    "/images/entities/songs-per-batch.svg",
-    "/images/entities/max-file-minutes.svg"
+    "/images/entities/plan-songs-per-month.svg",
+    "/images/entities/plan-songs-per-batch.svg",
+    "/images/entities/plan-max-file-minutes.svg",
+    "/images/entities/plan-saved-setups.svg",
+    "/images/entities/plan-price.svg",
+    "/images/entities/plan-songs.svg",
+    "/images/entities/plan-batch.svg",
+    "/images/entities/plan-minutes.svg",
+    "/images/entities/plan-setups.svg"
   ],
   "missing": []
 }

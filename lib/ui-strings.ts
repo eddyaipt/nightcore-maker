@@ -1,87 +1,54 @@
-/** The site's own words for the tool's labels, states and errors, by key. */
+// The words the site's own code writes, in every language the site serves.
+//
+// Page copy lives in content/*.json. Everything else a visitor reads comes
+// from here: a tool's labels, buttons, placeholders, progress and result
+// states, error messages and their fixes, aria-labels, the header's and the
+// footer's own words. A component never writes a sentence inline.
+//
+// How a page uses it: the page (a server component) knows its language
+// (the resolved locale's code, or siteConfig.language) and passes
+// `uiStringsFor(language)` to its "use client" tool as a prop; the tool
+// renders `t.someKey`. This module imports nothing, so a client component
+// that does import it ships only these strings, never lib/site-config.json.
+// A new language is then a data change: add its entry below and its pages
+// under /{code}/, and no component changes.
+//
+// The site's to write and extend: the starter ships it empty.
 
-export interface UiStrings {
-  dropTitle: string;
-  dropSub: string;
-  chooseFile: string;
-  startingPoint: string;
-  setPitchApart: string;
-  moreOptions: string;
-  pitchOffset: string;
-  semitoneUnit: string;
-  readyHint: string;
-  goNotReady: string;
-  goReady: string;
-  stageDecode: string;
-  stageRender: string;
-  stageEncode: string;
-  workingLead: string;
-  was: string;
-  becomes: string;
-  shift: string;
-  speed: string;
-  pitchApartOffPrefix: string;
-  pitchApartOffSuffix: string;
-  outNameSuffix: string;
-  play: string;
-  pause: string;
-  seek: string;
-  abOriginal: string;
-  downloadWav: string;
-  downloadMp3: string;
-  copyLink: string;
-  copyLinkDone: string;
-  exampleButton: string;
-  exampleCredit: string;
-  errTooBig: string;
-  errUnreadable: string;
-  errExport: string;
-  errNothingToExport: string;
-  fileAdded: string;
-}
+/** Every string the site's code uses, in the primary language. */
+const primary = {
+  // toolStart: "Start",
+  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
+} satisfies Record<string, string>;
 
-const en: UiStrings = {
-  dropTitle: "Drop your song here",
-  dropSub: "MP3 or WAV, up to 100 MB. It stays on this device.",
-  chooseFile: "Choose file",
-  startingPoint: "Starting point",
-  setPitchApart: "Set pitch apart from speed",
-  moreOptions: "More options",
-  pitchOffset: "Pitch offset",
-  semitoneUnit: "st",
-  readyHint: "Add your song — a 3:00 file becomes 2:24 here, about +3.9 semitones higher.",
-  goNotReady: "Add your song",
-  goReady: "Make my nightcore",
-  stageDecode: "Reading your song",
-  stageRender: "Rendering the nightcore",
-  stageEncode: "Encoding the file",
-  workingLead: "the new length is already known:",
-  was: "Was",
-  becomes: "Becomes",
-  shift: "Shift",
-  speed: "Speed",
-  pitchApartOffPrefix: "pitch apart off — More options can add",
-  pitchApartOffSuffix: "on top",
-  outNameSuffix: "WAV or 320 kbps MP3, no watermark",
-  play: "Play",
-  pause: "Pause",
-  seek: "Seek",
-  abOriginal: "A/B original",
-  downloadWav: "Download WAV",
-  downloadMp3: "Download MP3",
-  copyLink: "Copy a link back to this tool",
-  copyLinkDone: "Link copied",
-  exampleButton: "Try the example song",
-  exampleCredit: "Demo track: “Come Up For Air” by SackJo22 feat. Alex, Anchor Mejans, Snowflake and Magic Moon (ccMixter), CC BY 3.0",
-  errTooBig: "This file is over the 100 MB a browser can hold. Trim it or use a smaller file.",
-  errUnreadable: "This file could not be read — try an MP3 or WAV.",
-  errExport: "The download failed. Your preview is still here.",
-  errNothingToExport: "Make a nightcore first, then download it.",
-  fileAdded: "Song added",
+export type UiStringKey = keyof typeof primary;
+export type UiStrings = Record<UiStringKey, string>;
+
+/** Each secondary language, keyed by its locale code ("es", "pt"). Written
+ * for that market, not translated word for word: its examples, units and
+ * genres are the ones its visitors know. A key left out shows the primary
+ * text, which QA reports on that locale's pages. */
+const translations: Record<string, Partial<UiStrings>> = {
 };
 
-const strings: Record<string, UiStrings> = { en };
-
+/** The strings of one language, the primary text filling any key it lacks. */
 export function uiStringsFor(language: string): UiStrings {
-  return strings[language] ?? strings.en!;
+  const code = (language || "").trim().toLowerCase();
+  const own = translations[code] ?? translations[code.split("-")[0]] ?? {};
+  return { ...primary, ...own } as UiStrings;
+}
+
+/** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */
+export function formatMessage(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
+}
+
+/** A number as this language writes it (1,234.5 or 1.234,5). */
+export function formatNumber(value: number, language: string, options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(language || "en", options).format(value);
+}
+
+/** A price in its own currency, as this language writes it (R$ 29,90, 9,99 €). */
+export function formatPrice(amount: number, currency: string, language: string): string {
+  return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
 }

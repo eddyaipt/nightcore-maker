@@ -1,48 +1,53 @@
 {
-  "title": "Nightcore Maker pricing",
-  "description": "Plans for people who remake songs or finish several at once. Monthly opens first. The browser path stays free to try.",
+  "title": "Pricing – Nightcore Maker",
+  "description": "Nightcore Maker is free to try in your browser. The Plus plan is $2.99 a month for more songs, longer files and saved setups. No watermark on any plan.",
   "h1": "Nightcore Maker pricing",
-  "heroText": "Pick the plan that fits how you remake songs.",
+  "heroText": "Every plan runs the same browser tool that turns a song into a sped-up version and downloads the full MP3 or WAV. The plans differ only in how much room you get each month.",
   "ctas": [
     {
-      "label": "Get Plus",
-      "href": "/",
-      "primary": true
+      "label": "Subscribe to Plus",
+      "href": "/checkout/",
+      "primary": true,
+      "action": "checkout",
+      "product": "plus",
+      "provider": "stripe"
     },
     {
-      "label": "Get Studio",
-      "href": "/",
-      "primary": false
+      "label": "Subscribe to Studio",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
     }
   ],
   "sections": [
     {
       "id": "plans",
-      "title": "Plans",
-      "body": "Free works today. Plus and Studio show what each one adds.",
+      "title": "Pick your plan",
+      "body": "The free tier is for making a few nightcore songs a month without an account. The paid plans are for people who make more: more songs each month, longer files, bigger batches, and speed-and-pitch setups that stay saved between visits. Plus $2.99/month and Studio $4.99/month, both billed monthly. Secure checkout; cancel anytime.",
       "items": [
         {
-          "title": "Free",
-          "body": "$0. For a song you want as nightcore now. [Make a nightcore](/) on this site, with nothing spoken after the music."
+          "title": "Free — $0",
+          "body": "The full browser tool: complete song export as MP3 or WAV, no watermark, no spoken tag at the end. Sized for trying nightcore out."
         },
         {
-          "title": "Plus",
-          "body": "$2.99 a month. For someone who remakes songs and wants the same ratios back, with saved setups and a light treble lift."
+          "title": "Plus — $2.99/month",
+          "body": "For one person finishing songs on their own schedule: a bigger monthly allowance, longer files, and saved speed-and-pitch setups you do not have to rebuild."
         },
         {
-          "title": "Studio",
-          "body": "$4.99 a month. For someone finishing several songs in one sitting, with a batch in that sitting."
+          "title": "Studio — $4.99/month",
+          "body": "For heavy users: the largest monthly allowance, the longest files, whole batches finished in one go, and room for every setup you keep."
         }
       ]
     },
     {
       "id": "comparison",
-      "title": "What changes",
-      "body": "These are the differences between the plans. Every plan renders the whole song in your browser.",
+      "title": "What differs between plans",
+      "body": "The tool is identical on every plan; only these ceilings move.",
       "table": {
-        "caption": "Plan limits",
+        "caption": "Plan limits compared",
         "columns": [
-          "Limit",
           "Free",
           "Plus",
           "Studio"
@@ -50,56 +55,79 @@
         "rows": [
           {
             "cells": [
-              "Songs in one batch",
-              "1",
+              "Songs per month",
+              "30",
+              "60"
+            ],
+            "status": "working",
+            "recordKey": "plan-songs-per-month"
+          },
+          {
+            "cells": [
+              "Songs per batch",
               "1",
               "1"
             ],
-            "recordKey": "songs-in-one-batch"
+            "status": "working",
+            "recordKey": "plan-songs-per-batch"
+          },
+          {
+            "cells": [
+              "Max file length",
+              "15 minutes",
+              "20 minutes"
+            ],
+            "status": "working",
+            "recordKey": "plan-max-file-minutes"
           },
           {
             "cells": [
               "Saved setups",
               "0",
-              "20",
-              "100"
+              "20"
             ],
-            "recordKey": "saved-setups"
+            "status": "working",
+            "recordKey": "plan-saved-setups"
           },
           {
             "cells": [
-              "Treble lift",
-              "No",
-              "Yes",
-              "Yes"
+              "Price",
+              "$0",
+              "$2.99/month"
             ],
-            "recordKey": "treble-lift"
+            "status": "working",
+            "recordKey": "plan-price"
           }
-        ]
+        ],
+        "lastCheckedAt": "2026-12-04"
       }
     },
     {
       "id": "faq",
-      "title": "Renewals",
-      "body": "All plans are monthly, one month at a time. The next month only starts when the month you paid for has run out."
+      "title": "Billing questions",
+      "body": "The short answers to what people ask before subscribing. The plan table above carries the limits themselves."
     }
   ],
   "faq": [
     {
-      "question": "When am I charged?",
-      "answer": "You pay at checkout for one month of the plan you chose. The next charge falls on the same calendar point the following month."
-    },
-    {
-      "question": "How do I stop the next renewal?",
-      "answer": "Stop the renewal and the next charge does not run. The time you already paid still runs out on its own. Write through the [contact form](/contact/) and name the plan."
+      "question": "Can I cancel Plus or Studio?",
+      "answer": "Yes, cancel anytime. You keep everything your plan covers until the end of the paid month, and nothing bills after that."
     },
     {
       "question": "How do refunds work?",
-      "answer": "Plans are prepaid for a month. Refunds follow the hosted checkout rules on the [refund page](/refund/). Include the plan name and the charge date."
+      "answer": "Ask through the message form on the [contact page](/contact/), and we handle it under the [refund policy](/refund/). Tell us the email on the subscription and what went wrong."
     },
     {
-      "question": "Does Nightcore Maker see my card number?",
-      "answer": "No. The site server does not receive the card number. Hosted checkout takes the payment."
+      "question": "Do unused songs roll over to next month?",
+      "answer": "No. The monthly song count resets at the start of each billing cycle, and each plan's ceiling applies within that cycle."
+    },
+    {
+      "question": "What happens to my saved setups if I go back to the free tier?",
+      "answer": "The free tier does not store setups. Yours stay attached to your account and come back as soon as you subscribe again."
+    },
+    {
+      "question": "How is payment handled?",
+      "answer": "Checkout runs through a secure third-party payment provider; the site's own server never sees your card details. The subscription terms are in the [terms of service](/terms/)."
     }
   ],
   "schema": {
@@ -108,26 +136,17 @@
       {
         "@type": "WebPage",
         "name": "Nightcore Maker pricing",
-        "url": "https://site.example/pricing/",
-        "description": "Plans for people who remake songs or finish several at once. Monthly opens first. The browser path stays free to try."
+        "url": "https://nightcoremaker.app/pricing/"
       },
       {
         "@type": "FAQPage",
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "When am I charged?",
+            "name": "Can I cancel Plus or Studio?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "You pay at checkout for one month of the plan you chose. The next charge falls on the same calendar point the following month."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I stop the next renewal?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Stop the renewal and the next charge does not run. The time you already paid still runs out on its own. Write through the contact form and name the plan."
+              "text": "Yes, cancel anytime. You keep everything your plan covers until the end of the paid month, and nothing bills after that."
             }
           },
           {
@@ -135,15 +154,31 @@
             "name": "How do refunds work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Plans are prepaid for a month. Refunds follow the hosted checkout rules on the refund page. Include the plan name and the charge date."
+              "text": "Ask through the message form on the contact page, and we handle it under the refund policy."
             }
           },
           {
             "@type": "Question",
-            "name": "Does Nightcore Maker see my card number?",
+            "name": "Do unused songs roll over to next month?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. The site server does not receive the card number. Hosted checkout takes the payment."
+              "text": "No. The monthly song count resets at the start of each billing cycle."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens to my saved setups if I go back to the free tier?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The free tier does not store setups. Yours stay attached to your account and come back as soon as you subscribe again."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is payment handled?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Checkout runs through a secure third-party payment provider; the site's own server never sees your card details."
             }
           }
         ]

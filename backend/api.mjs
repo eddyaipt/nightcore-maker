@@ -768,6 +768,34 @@ const PLAN_BY_PRODUCT = {
   PROD_4pioeyaCk6tiC2rI4aiI7n: "studio-annual",
 };
 
+/* Keys and price ids go by environment, never by which secret happens to
+   exist: production reads PAYMENT_CATALOG (its live Waffo product ids,
+   {"plus":"PROD_…","studio":"PROD_…"}); without it (the preview) the test
+   ids above apply. */
+function catalogFor(env) {
+  if (env.PAYMENT_CATALOG) {
+    try {
+      const parsed = JSON.parse(env.PAYMENT_CATALOG);
+      if (parsed && parsed.plus && parsed.studio) return parsed;
+    } catch {
+      /* fall through to the test ids */
+    }
+  }
+  return PRODUCT_BY_PLAN;
+}
+
+function productByPlan(env, plan) {
+  return catalogFor(env)[plan] || "";
+}
+
+function planByProduct(env, productId) {
+  const catalog = catalogFor(env);
+  for (const plan of Object.keys(catalog)) {
+    if (catalog[plan] === productId) return plan;
+  }
+  return PLAN_BY_PRODUCT[productId] || "";
+}
+
 /**
  * A buyer with no account yet: checkout makes one, so paying never waits on a
  * sign-in screen. It holds no email and no name, and a later Google sign-in in
@@ -813,17 +841,15 @@ async function handleCheckout(request, env) {
   const plan = String(url.searchParams.get("plan") || "");
   const sid = visitIdFrom(request, url);
   if (!planById(plan) || plan === "free") return redirect("/pricing/?state=unknown_plan");
-  if (!PRODUCT_BY_PLAN[plan]) return redirect("/pricing/?state=not_open");
+  if (!productByPlan(env, plan)) return redirect("/pricing/?state=not_open");
   if (!paymentsConfigured(env)) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
   let session = await currentSession(request, env);
-  let issuedCookie = "";
   if (!session) {
-    /* Buying never sends the visitor through a sign-in screen: a guest account
-       is made here, and its cookie returns with them from the payment. */
-    const guest = await guestAccount(env);
-    if (!guest) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
-    session = { account_id: guest.accountId, email: "" };
-    issuedCookie = sessionCookie(guest.token, SESSION_DAYS * 86400);
+    /* A signed-out buyer signs in first: the purchase belongs to an account
+       they can reach from another device. After Google, the return cookie
+       sends them straight back to this checkout, same plan, no second press. */
+    const back = "/api/pay/checkout?plan=" + encodeURIComponent(plan);
+    return redirect("/api/auth/google/start?returnTo=" + encodeURIComponent(back), 303);
   }
   const accountId = String(session.account_id || session.accountId || "");
   if (!accountId) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
@@ -832,7 +858,7 @@ async function handleCheckout(request, env) {
   const externalId = plan + "|" + accountId + "|" + randomHex(4);
   try {
     const created = await createCheckoutSession(credentials, {
-      productId: PRODUCT_BY_PLAN[plan],
+      productId: productByPlan(env, plan),
       externalId,
       successUrl: origin + "/api/pay/return?plan=" + encodeURIComponent(plan) + "&state=success",
       cancelUrl: origin + "/checkout/?plan=" + encodeURIComponent(plan) + "&state=cancelled",
@@ -840,13 +866,12 @@ async function handleCheckout(request, env) {
     });
     if (!created || !created.checkoutUrl) throw new Error("no checkout url");
     await recordServerEvent(env, "checkout_started", "/api/pay/checkout", { plan, mode: credentials.environment }, sid);
-    return redirect(created.checkoutUrl, 303, issuedCookie ? { "set-cookie": issuedCookie } : undefined);
+    return redirect(created.checkoutUrl, 303);
   } catch (error) {
     console.error("checkout failed", error);
     return redirect(
       "/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable",
       302,
-      issuedCookie ? { "set-cookie": issuedCookie } : undefined,
     );
   }
 }
@@ -930,7 +955,7 @@ async function handleWebhook(request, env) {
   const accountId = String(parts[1] || data?.metadata?.account_id || "");
   const planFromExternal = String(parts[0] || "");
   const productId = String(data?.productId || data?.product?.id || "");
-  const plan = planById(planFromExternal) && planFromExternal !== "free" ? planFromExternal : PLAN_BY_PRODUCT[productId] || "";
+  const plan = planById(planFromExternal) && planFromExternal !== "free" ? planFromExternal : planByProduct(env, productId) || "";
   const cancelled = /refund|cancel|expire|fail|chargeback/.test(type) ||
     ["refunded", "canceled", "cancelled", "expired", "failed", "refund"].includes(status);
   const paid = /paid|succeed|complete|active|renew|payment/.test(type) ||
@@ -959,7 +984,7 @@ async function handleWebhook(request, env) {
           .bind("sub_" + randomHex(8), accountId, plan, ref, now, now)
           .run();
       }
-      const mode = waffoCredentials(env)?.environment || "test";
+      const mode = waffoCredentials(env)?.environment === "prod" ? "live" : "test";
       await recordServerEvent(env, "checkout_completed", "/api/pay/webhook", { plan, mode });
       await recordServerEvent(env, "purchase", "/api/pay/webhook", { plan, amount_usd: amount, mode });
     } else if (cancelled && (accountId || ref)) {
@@ -1008,9 +1033,17 @@ export async function handleApi(request, env) {
       return await handleSetups(request, env, path);
     }
     if (path === "/api/pay/plan") {
+      /* The limits answer every caller with the limits of their own plan —
+         the free one too — from the same numbers the Worker enforces. */
+      const session = await currentSession(request, env);
+      const plan = session ? await planFor(env, session.account_id) : "free";
+      const limitsOf = (id) => TIER_LIMITS[tierOf(id)] || TIER_LIMITS.free;
+      const plans = PLANS.map((entry) => ({ ...entry, limits: limitsOf(entry.id) }));
       return json({
-        plans: PLANS,
-        free: PLANS[0],
+        plans,
+        free: plans[0],
+        plan,
+        limits: limitsOf(plan),
         currency: "USD",
         payments_connected: paymentsConfigured(env),
       });
@@ -1019,7 +1052,7 @@ export async function handleApi(request, env) {
       const credentials = waffoCredentials(env);
       return json({
         keysBound: Boolean(credentials),
-        mode: credentials?.environment === "live" ? "live" : "test",
+        mode: credentials?.environment === "prod" ? "live" : "test",
       });
     }
     if (path === "/api/pay/checkout") return await handleCheckout(request, env);

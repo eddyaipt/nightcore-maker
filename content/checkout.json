@@ -1,120 +1,39 @@
 {
-  "title": "Nightcore Maker checkout — plans open soon",
-  "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio, paid monthly — plans open soon; nothing can be bought on the site today.",
+  "title": "Checkout – Nightcore Maker",
+  "description": "Secure checkout for Nightcore Maker plans, handled by Stripe. Your plan is active the moment the payment clears.",
   "h1": "Checkout",
-  "heroText": "These plans are for people who make nightcore often enough to want a paid plan. Plans are not open for purchase yet. The working tool stays on [Make a nightcore from your song](/).",
+  "heroText": "",
   "ctas": [
     {
-      "label": "Compare plans on pricing",
-      "href": "/pricing/",
-      "primary": true
+      "label": "Pay and activate my plan",
+      "href": "/checkout/",
+      "primary": true,
+      "action": "checkout",
+      "product": "plus",
+      "provider": "stripe"
     }
   ],
   "sections": [
     {
-      "id": "plans",
-      "title": "Plans",
-      "body": "Each plan below shows the amount charged for one month.",
-      "items": [
-        {
-          "title": "Plus",
-          "body": "When plans open: $2.99 for one month. For someone who makes nightcore through the month, with saved setups and a light treble lift."
-        },
-        {
-          "title": "Studio",
-          "body": "When plans open: $4.99 for one month. For someone who prepares many songs in one sitting, with a batch of up to 20."
-        }
-      ]
+      "id": "what-you-are-buying",
+      "title": "What you are buying",
+      "body": "This page opens from the pricing page with the plan you picked. The price shown is what you pay per month, and the plan's allowance of songs and saved setups is active the moment the payment clears."
     },
     {
-      "id": "limits",
-      "title": "What differs",
-      "body": "These rows are the limits that differ between the two paid plans.",
-      "table": {
-        "caption": "Plus and Studio limits",
-        "columns": [
-          "Limit",
-          "Plus",
-          "Studio"
-        ],
-        "rows": [
-          {
-            "cells": [
-              "Songs per batch",
-              "1",
-              "20"
-            ],
-            "recordKey": "songs-per-batch"
-          },
-          {
-            "cells": [
-              "Saved setups",
-              "20",
-              "100"
-            ],
-            "recordKey": "saved-setups"
-          }
-        ]
-      }
+      "id": "how-payment-works",
+      "title": "How payment works",
+      "body": "Payments are processed by Stripe over a secure connection. We never see your card details. Your subscription renews monthly and you can cancel at any time from your account page."
     },
     {
-      "id": "trust",
-      "title": "Before you pay",
-      "body": "When plans open, checkout will be hosted by Stripe. Card details never reach this site. A renewal is stopped on request through the [contact form](/contact/), and the month already paid still runs to its end."
-    }
-  ],
-  "faq": [
-    {
-      "question": "When will I be charged again?",
-      "answer": "Nothing can be charged today. When plans open, the first charge happens when you confirm a plan, and later charges fall on the same calendar point each month."
-    },
-    {
-      "question": "How do I cancel a plan?",
-      "answer": "Write through the [contact form](/contact/) and name the plan. The renewal is stopped before the next charge, and the month already paid for runs to its end."
-    },
-    {
-      "question": "Can I get a refund?",
-      "answer": "A wrong charge, or a paid download that did not arrive, can be reviewed. Use the [contact page](/contact/) and include the plan name, the charge date, and what you expected. Where the law requires money back, that right still stands. Details are on the [refunds](/refund/) page."
+      "id": "if-something-goes-wrong",
+      "title": "If something goes wrong",
+      "body": "A failed payment never charges your card. If a charge looks wrong after checkout, the refund policy explains what to send us and when."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "name": "Nightcore Maker checkout",
-        "description": "Nightcore Maker plans for people who make nightcore often. Compare Plus and Studio — plans open soon; nothing can be bought on the site today.",
-        "url": "https://site.example/checkout/"
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "When will I be charged again?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "The first charge happens when you confirm a plan. Later charges fall on the same calendar point each month, matching the month you paid for."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I cancel a plan?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "When a paid plan can be cancelled, that choice lives where the plan was bought, on the checkout provider's page. Until then no plan can be paid for at all."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I get a refund?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "A wrong charge, or a paid download that did not arrive, can be reviewed. Use the contact page and include the plan name, the charge date, and what you expected. Where the law requires money back, that right still stands. Details are on the refunds page."
-            }
-          }
-        ]
-      }
-    ]
+    "@type": "WebPage",
+    "name": "Checkout – Nightcore Maker",
+    "url": "https://nightcoremaker.app/checkout/"
   }
 }

@@ -46,12 +46,9 @@ export type PaywallOffer = {
   button: string;
   /** The terms line under it: "then $9/month"; null when nothing follows today's price. */
   terms: string | null;
-  /** Straight to the plan's checkout: "/api/pay/checkout?plan=studio"; null while the site's payments are not connected (the button then shows the honest coming-soon wording and no link). */
-  href: string | null;
+  /** Straight to the plan's checkout: "/api/pay/checkout?plan=studio". */
+  href: string;
 };
-
-const isCheckoutHref = (href: string | null): href is string =>
-  typeof href === "string" && /^\/api\/pay\/checkout(?:[/?#]|$)/.test(href);
 
 export type PaywallExperiment = { id: string; variant: string };
 
@@ -64,47 +61,9 @@ type Marks = {
 
 const TAG = /^[a-z0-9][a-z0-9_.-]{0,39}$/i;
 
-/** Whether an offer can be shown: words for its button and a funnel id, and either a link straight to checkout or null (payments not connected: an honest coming-soon button). */
+/** Whether an offer can be shown: words for its button, a funnel id, and a link straight to checkout. */
 export function offerIsShowable(offer: PaywallOffer | null | undefined): offer is PaywallOffer {
-  if (!offer || !TAG.test(offer.id) || !TAG.test(offer.tierId) || !offer.button.trim()) return false;
-  return offer.href === null || isCheckoutHref(offer.href);
-}
-
-// ---- Funnel events (selling funnel contract): paywall_shown once per shown card, cta_click on the offer's button ----
-
-function track(name: string, props: Record<string, string | number>): void {
-  try {
-    if (typeof window === "undefined") return;
-    void fetch("/api/_site/events", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      keepalive: true,
-      body: JSON.stringify({ name, props }),
-    }).catch(() => { /* the funnel never breaks the tool */ });
-  } catch { /* the funnel never breaks the tool */ }
-}
-
-/** Whether the site's payments are connected: null while unknown (server render, status fetch in flight). */
-export function usePaymentsReady(): boolean | null {
-  const [ready, setReady] = useState<boolean | null>(null);
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/pay/status")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { keysBound?: boolean } | null) => { if (alive) setReady(Boolean(data?.keysBound)); })
-      .catch(() => { if (alive) setReady(false); });
-    return () => { alive = false; };
-  }, []);
-  return ready;
-}
-
-function usePaywallShown(shown: boolean, moment: PaywallMoment, offer: PaywallOffer, surface: string, gate: string): void {
-  const fired = useRef(false);
-  useEffect(() => {
-    if (!shown || fired.current) return;
-    fired.current = true;
-    track("paywall_shown", { surface, gate, moment, offer_id: offer.id });
-  }, [shown, moment, offer.id, surface, gate]);
+  return Boolean(offer && TAG.test(offer.id) && TAG.test(offer.tierId) && offer.button.trim() && /^\/api\/pay\/checkout(?:[/?#]|$)/.test(offer.href));
 }
 
 // ---- One offer per moment: the page-level registry ----
@@ -195,8 +154,7 @@ function cardMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Re
 }
 
 function ctaMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Record<string, string> {
-  const out: Record<string, string> = { "data-shipsite-cta": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id };
-  if (isCheckoutHref(offer.href)) { out["data-shipsite-checkout"] = ""; out["data-product"] = offer.tierId; }
+  const out: Record<string, string> = { "data-shipsite-cta": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id, "data-shipsite-checkout": "", "data-product": offer.tierId };
   if (marks.variant && TAG.test(marks.variant)) out["data-shipsite-variant"] = marks.variant;
   return out;
 }
@@ -237,17 +195,9 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
 }
 
 function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
-  const live = isCheckoutHref(offer.href);
-  const variant = marks.variant && TAG.test(marks.variant) ? marks.variant : "";
-  const click = () => track("cta_click", { moment, offer_id: offer.id, ...(variant ? { variant } : {}) });
-  const tags = ctaMarks(moment, offer, marks);
   return (
     <>
-      {live ? (
-        <a href={offer.href ?? undefined} onClick={click} {...tags} style={look.button}>{offer.button}</a>
-      ) : (
-        <button type="button" onClick={click} {...tags} style={look.button}>{offer.button}</button>
-      )}
+      <a href={offer.href} {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
     </>
   );

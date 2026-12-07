@@ -1,53 +1,85 @@
 {
- "title": "Nightcore Maker account",
- "description": "See your Nightcore Maker plan and the setups you saved. Switch plans from the account page.",
- "h1": "Account",
- "heroText": "Your account is where a signed-in plan and the setups you saved live after you sign in.",
- "ctas": [
-  {
-   "label": "Make a nightcore from your song",
-   "href": "/",
-   "primary": true
-  },
-  {
-   "label": "Change plan",
-   "href": "/pricing/",
-   "primary": false
-  }
- ],
- "sections": [
-  {
-   "id": "what-you-see",
-   "title": "What you see",
-   "body": "The page shows the plan you are on and the setups you have saved.",
-   "items": [
+  "title": "Your account – Nightcore Maker",
+  "description": "Your Nightcore Maker account at a glance: your plan, your monthly allowance of songs, your saved speed-and-pitch setups.",
+  "h1": "Your account",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
     {
-     "title": "The plan name",
-     "body": "The name matches the plan you paid for. Allowances for each plan are on [pricing](/pricing/)."
-    }
-   ]
-  },
-  {
-   "id": "what-you-can-change",
-   "title": "What you can change",
-   "body": "You can move to another plan, or end renewal, from this page.",
-   "items": [
-    {
-     "title": "Switch",
-     "body": "Plans are not open for purchase yet — compare them on [pricing](/pricing/)."
+      "id": "your-plan",
+      "title": "Your plan and allowance",
+      "body": "After signing in, this page shows your current plan, how many songs your plan covers this month, and your saved speed-and-pitch setups. The numbers below are each plan's entitlements.",
+      "table": {
+        "caption": "Plan entitlements",
+        "columns": [
+          "Plus",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Monthly price",
+              "$2.99"
+            ],
+            "status": "working",
+            "recordKey": "plan-price",
+            "observedAt": "2026-12-04",
+            "sourceUrl": "https://nightcoremaker.app/pricing/"
+          },
+          {
+            "cells": [
+              "Songs per month",
+              "60"
+            ],
+            "status": "working",
+            "recordKey": "plan-songs",
+            "observedAt": "2026-12-04",
+            "sourceUrl": "https://nightcoremaker.app/pricing/"
+          },
+          {
+            "cells": [
+              "Songs per batch",
+              "1"
+            ],
+            "status": "working",
+            "recordKey": "plan-batch",
+            "observedAt": "2026-12-04",
+            "sourceUrl": "https://nightcoremaker.app/pricing/"
+          },
+          {
+            "cells": [
+              "Max file minutes",
+              "20"
+            ],
+            "status": "working",
+            "recordKey": "plan-minutes",
+            "observedAt": "2026-12-04",
+            "sourceUrl": "https://nightcoremaker.app/pricing/"
+          },
+          {
+            "cells": [
+              "Saved setups",
+              "20"
+            ],
+            "status": "working",
+            "recordKey": "plan-setups",
+            "observedAt": "2026-12-04",
+            "sourceUrl": "https://nightcoremaker.app/pricing/"
+          }
+        ],
+        "lastCheckedAt": "2026-12-04"
+      }
     },
     {
-     "title": "Deletion",
-     "body": "Write through the [contact form](/contact/) and name the plan to end its renewal. The period already paid for runs to its end. A deletion request goes through the [contact page](/contact/)."
+      "id": "managing-your-plan",
+      "title": "Managing your plan",
+      "body": "Upgrading happens on the pricing page. You can cancel from this page at any time; cancelling stops future charges and your plan runs to the end of the paid period."
     }
-   ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Your account – Nightcore Maker",
+    "url": "https://nightcoremaker.app/account/"
   }
- ],
- "schema": {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "name": "Nightcore Maker account",
-  "description": "See your Nightcore Maker plan, songs left this month, and saved setups. Switch plans or end renewal from the account page.",
-  "url": "https://site.example/account/"
- }
 }
