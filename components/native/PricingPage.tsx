@@ -27,8 +27,8 @@ export default function PricingPage({ content, config }: PageProps) {
             </div>
             <div className="plans">
               {items.map((item) => {
-                const isPlus = item.title === "Plus";
-                const isStudio = item.title === "Studio";
+                const isPlus = item.title?.startsWith("Plus") ?? false;
+                const isStudio = item.title?.startsWith("Studio") ?? false;
                 const paid = isPlus || isStudio;
                 const planId = isPlus ? "plus" : isStudio ? "studio" : "";
                 return (
@@ -38,7 +38,7 @@ export default function PricingPage({ content, config }: PageProps) {
                     <RichText text={item.body ?? ""} />
                     {paid ? (
                       <a className="btn-primary plan-btn" href={`/api/pay/checkout?plan=${planId}`} data-shipsite-checkout="true" data-product={planId}>
-                        Get {item.title}
+                        Get {isPlus ? "Plus" : "Studio"}
                       </a>
                     ) : (
                       <a className="btn-primary plan-btn" href="/#nightcore-tool">Make a nightcore</a>

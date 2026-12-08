@@ -57,7 +57,8 @@
             "cells": [
               "Songs per month",
               "30",
-              "60"
+              "60",
+              "200"
             ],
             "status": "working",
             "recordKey": "plan-songs-per-month"
@@ -66,7 +67,8 @@
             "cells": [
               "Songs per batch",
               "1",
-              "1"
+              "1",
+              "20"
             ],
             "status": "working",
             "recordKey": "plan-songs-per-batch"
@@ -75,7 +77,8 @@
             "cells": [
               "Max file length",
               "15 minutes",
-              "20 minutes"
+              "20 minutes",
+              "30 minutes"
             ],
             "status": "working",
             "recordKey": "plan-max-file-minutes"
@@ -84,7 +87,8 @@
             "cells": [
               "Saved setups",
               "0",
-              "20"
+              "20",
+              "100"
             ],
             "status": "working",
             "recordKey": "plan-saved-setups"
@@ -93,7 +97,8 @@
             "cells": [
               "Price",
               "$0",
-              "$2.99/month"
+              "$2.99/month",
+              "$4.99/month"
             ],
             "status": "working",
             "recordKey": "plan-price"
