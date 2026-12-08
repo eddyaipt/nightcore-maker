@@ -805,7 +805,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         data-tool-action="render"
         data-tool-primary
         data-jtbd-action
-        aria-disabled={!canStart}
+        aria-disabled={!loaded && !error}
         disabled={phase === "working"}
         onClick={() => void start()}
       >
