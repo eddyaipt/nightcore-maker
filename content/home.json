@@ -37,7 +37,7 @@
         },
         {
           "title": "Set the speed",
-          "body": "Pick any speed from 1.05x to 2.0x. The pitch rises with the speed, or holds steady if you want to keep the original key. The classic nightcore sound sits around 1.35x, which raises the pitch by roughly five semitones."
+          "body": "Pick any speed from 1.05x to 2.0x. The classic nightcore sound sits around 1.35x, which raises the pitch by roughly five semitones, because time-stretching resamples the audio [Wikipedia: Audio time stretching and pitch scaling](https://en.wikipedia.org/wiki/Audio_time_stretching_and_pitch_scaling)."
         },
         {
           "title": "Preview it",
@@ -75,7 +75,7 @@
     },
     {
       "question": "Can I use a song from YouTube or Spotify?",
-      "answer": "Nightcore Maker has no importer and does not fetch audio from video or streaming platforms. Bring a file you have the right to use, and note that making a sped-up version is not, by itself, a copyright clearance for reposting; see the [terms of service](/terms/)."
+      "answer": "Nightcore Maker has no importer and does not fetch audio from video or streaming platforms. Bring a file you have the right to use, and note that making a sped-up version is not, by itself, a copyright clearance for reposting; see the [terms of service](/terms/). The style's origins are summarised on [Wikipedia's Nightcore page](https://en.wikipedia.org/wiki/Nightcore)."
     },
     {
       "question": "MP3 or WAV: which export should I pick?",

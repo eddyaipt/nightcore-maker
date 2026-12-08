@@ -1,6 +1,7 @@
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { FaqList, RichText, type CopyFaq } from "@/components/site/Sections";
 import type { PageProps } from "./types";
+import PriceView from "@/components/site/PriceView";
 
 type PlanItem = { title?: string; body?: string };
 
@@ -21,6 +22,7 @@ export default function PricingPage({ content, config }: PageProps) {
 
         {plans ? (
           <section className="sec" id="plans">
+            <PriceView where="pricing" />
             <div className="prose">
               <h2>{plans.title}</h2>
               <RichText text={plans.body ?? ""} />

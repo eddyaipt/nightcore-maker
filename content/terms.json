@@ -18,7 +18,25 @@
     {
       "id": "subscriptions",
       "title": "Subscriptions",
-      "body": "Paid plans renew monthly until you cancel. Payments are taken by Waffo, our hosted payment platform; this site never sees your card details. You can manage or cancel at any time from the billing portal linked on the pricing page: cancelling stops the next charge and keeps your plan until the paid period ends. Refunds follow Waffo's platform refund policies and are requested through the site's contact form. Prices and allowances are shown on the pricing page."
+      "body": "Paid plans renew monthly until you cancel.",
+      "items": [
+        {
+          "title": "Payments",
+          "body": "Payments are taken by Waffo, our hosted payment platform; this site never sees your card details."
+        },
+        {
+          "title": "Manage or cancel",
+          "body": "You can manage or cancel at any time from the billing portal linked on the pricing page: cancelling stops the next charge and keeps your plan until the paid period ends."
+        },
+        {
+          "title": "Refunds",
+          "body": "Refunds follow Waffo's platform refund policies and are requested through the site's contact form."
+        },
+        {
+          "title": "Prices and allowances",
+          "body": "Prices and allowances are shown on the pricing page."
+        }
+      ]
     },
     {
       "id": "availability",

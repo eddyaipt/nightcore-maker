@@ -13,7 +13,52 @@
     {
       "id": "retention-until-account-deletion",
       "title": "Retention Until Account Deletion",
-      "body": "How long each kind of data is kept: none: not retained by the site; cleared when the visitor closes or clears the tab; account: until the visitor deletes the account or emails a deletion request; email: until account deletion; payment-reference: until subscription ends plus the shortest period the processor records require; usage: until the visitor clears site data, or until account deletion if synced after sign-in; log: no personal retention period. When that period ends, the data is deleted."
+      "body": "How long each kind of data is kept. When that period ends, the data is deleted.",
+      "table": {
+        "caption": "Retention by data kind",
+        "columns": [
+          "Data",
+          "Kept until"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "none",
+              "Not retained by the site; cleared when the visitor closes or clears the tab"
+            ]
+          },
+          {
+            "cells": [
+              "account",
+              "Until the visitor deletes the account or emails a deletion request"
+            ]
+          },
+          {
+            "cells": [
+              "email",
+              "Until account deletion"
+            ]
+          },
+          {
+            "cells": [
+              "payment-reference",
+              "Until subscription ends plus the shortest period the processor records require"
+            ]
+          },
+          {
+            "cells": [
+              "usage",
+              "Until the visitor clears site data, or until account deletion if synced after sign-in"
+            ]
+          },
+          {
+            "cells": [
+              "log",
+              "No personal retention period"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "know-delete-correct-opt-out-contact",
@@ -23,7 +68,33 @@
     {
       "id": "data-categories",
       "title": "Data Categories",
-      "body": "This site processes the following categories of data: none (source: browser; purpose: Pitch and speed change of a file the visitor already has; bytes stay on device; retention: not retained by the site; cleared when the visitor closes or clears the tab; processor: first party; legal basis: not_applicable); account (source: form; purpose: Remember ratios and paid-tier effect toggles; retention: until the visitor deletes the account or emails a deletion request; processor: first party; legal basis: contract); email (source: auth; purpose: Sign-in and billing notices; retention: until account deletion; processor: first party; legal basis: contract); payment-reference (source: processor; purpose: Subscription status only; card numbers stay with Waffo at hosted checkout; retention: until subscription ends plus the shortest period the processor records require; processor: Waffo, the hosted payment platform; legal basis: contract); usage (source: browser; purpose: Saved speed, pitch and effect settings; retention: until the visitor clears site data, or until account deletion if synced after sign-in; processor: first party; legal basis: contract); log (source: server; purpose: Aggregate page and completion counts with no device identifier and no cookie; retention: no personal retention period; processor: first party; legal basis: legitimate interest). No personal data beyond what is listed here is collected. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+      "body": "This site processes the following categories of data. No personal data beyond what is listed here is collected. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted.",
+      "items": [
+        {
+          "title": "none",
+          "body": "Source: browser. Purpose: pitch and speed change of a file the visitor already has; bytes stay on device. Retention: not retained by the site; cleared when the visitor closes or clears the tab. Processor: first party. Legal basis: not applicable."
+        },
+        {
+          "title": "account",
+          "body": "Source: form. Purpose: remember ratios and paid-tier effect toggles. Retention: until the visitor deletes the account or emails a deletion request. Processor: first party. Legal basis: contract."
+        },
+        {
+          "title": "email",
+          "body": "Source: auth. Purpose: sign-in and billing notices. Retention: until account deletion. Processor: first party. Legal basis: contract."
+        },
+        {
+          "title": "payment-reference",
+          "body": "Source: processor. Purpose: subscription status only; card numbers stay with Waffo at hosted checkout. Retention: until subscription ends plus the shortest period the processor records require. Processor: Waffo, the hosted payment platform. Legal basis: contract."
+        },
+        {
+          "title": "usage",
+          "body": "Source: browser. Purpose: saved speed, pitch and effect settings. Retention: until the visitor clears site data, or until account deletion if synced after sign-in. Processor: first party. Legal basis: contract."
+        },
+        {
+          "title": "log",
+          "body": "Source: server. Purpose: aggregate page and completion counts with no device identifier and no cookie. Retention: no personal retention period. Processor: first party. Legal basis: legitimate interest."
+        }
+      ]
     },
     {
       "id": "non-affiliation",

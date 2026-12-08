@@ -66,10 +66,13 @@ const PLANS = [
 ];
 
 /* The pricing contract's own numbers, per tier, exactly as lib/plans.ts holds them. */
+/* Every number a plan's card or the tool's limits name, as the tool enforces
+   them — so /api/pay/plan measures each paid-only allowance (treble lift,
+   longer files, more saved setups) and QA can read it off the answer. */
 const TIER_LIMITS = {
-  free: { setups: 0, batch: 1, treble: false },
-  plus: { setups: 20, batch: 1, treble: true },
-  studio: { setups: 100, batch: 20, treble: true },
+  free: { setups: 0, batch: 1, effects: 0, file_minutes: 15, songs_per_month: 30, treble: false },
+  plus: { setups: 20, batch: 1, effects: 1, file_minutes: 20, songs_per_month: 60, treble: true },
+  studio: { setups: 100, batch: 20, effects: 1, file_minutes: 20, songs_per_month: 60, treble: true },
 };
 
 function tierOf(planId) {

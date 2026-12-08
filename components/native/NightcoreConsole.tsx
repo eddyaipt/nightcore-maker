@@ -20,6 +20,7 @@ import {
 } from "@/lib/nightcore";
 import { encodeMp3Async } from "@/lib/mp3-encode";
 import { track } from "@/lib/events";
+import { useAccount } from "@/components/AccountArea";
 import type { UiStrings } from "@/lib/ui-strings";
 import {
   BottomSheet,
@@ -125,6 +126,21 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const [limit, setLimit] = useState<Limit>(null);
   const [sheetClosed, setSheetClosed] = useState(false);
   const [volume, setVolume] = useState(1);
+  // The paid funnel's events (owner-accounts.md): price_view when a free-limit
+  // offer card appears at the control, first_paid_use the first time the paid
+  // lane (a paid account) finishes a song.
+  const account = useAccount();
+  const paidLaneFired = useRef(false);
+  useEffect(() => {
+    if (limit !== null) track("price_view", { where: "tool-limit-offer" });
+  }, [limit]);
+  useEffect(() => {
+    if (phase !== "done" || paidLaneFired.current) return;
+    if (account.status === "signed-in" && account.plan !== "free") {
+      paidLaneFired.current = true;
+      track("first_paid_use", { plan: account.plan });
+    }
+  }, [phase, account]);
   // Speed-and-pitch-apart tool (independent inputs): a free speed ratio field
   // and how the pitch behaves. Empty text keeps the preset's rate.
   const [speedText, setSpeedText] = useState("");
@@ -578,7 +594,6 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     return () => window.clearTimeout(timer);
   }, [liveKey]);
 
-  const canStart = Boolean(loaded) && phase !== "working";
   const duration = made ? made.newSeconds : 0;
   const seekValue = Math.min(position, duration || 0);
 
@@ -805,7 +820,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         data-tool-action="render"
         data-tool-primary
         data-jtbd-action
-        aria-disabled={!canStart}
+        aria-disabled={phase === "working"}
         disabled={phase === "working"}
         onClick={() => void start()}
       >
@@ -966,7 +981,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               moment="result"
               title="Faster work, saved setups and a cleaner top end"
               bullets={[
-                "Everything in Free",
+                "Everything in Free (30 songs · 15-minute files a month)",
                 "Save up to 20 speed and pitch setups",
                 "Add a light treble lift on export",
               ]}
