@@ -64,7 +64,8 @@ export function SiteHeader({
       >
         {open ? "Close" : "Menu"}
       </button>
-      <div id={menuId} className="menu-panel" hidden={!open}>
+      {open && (
+      <div id={menuId} className="menu-panel">
         {config.nav.map((link) => (
           <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
             {link.label}
@@ -72,6 +73,7 @@ export function SiteHeader({
         ))}
         <AccountArea layout="list" />
       </div>
+      )}
       </div>
     </header>
     </>

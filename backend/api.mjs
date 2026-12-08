@@ -65,11 +65,13 @@ const PLANS = [
      bought before then keeps what it paid for. */
 ];
 
-/* The pricing contract's own numbers, per tier, exactly as lib/plans.ts holds them. */
+/* The pricing contract's own numbers, per tier — the same ones the pricing
+   page's comparison table shows (songs per month 30/60/200, songs per batch
+   1/1/20, longest file 15/20/30 minutes, saved setups 0/20/100). */
 const TIER_LIMITS = {
-  free: { setups: 0, batch: 1, treble: false },
-  plus: { setups: 20, batch: 1, treble: true },
-  studio: { setups: 100, batch: 20, treble: true },
+  free: { songsPerMonth: 30, batch: 1, maxFileMinutes: 15, setups: 0, treble: false },
+  plus: { songsPerMonth: 60, batch: 1, maxFileMinutes: 20, setups: 20, treble: true },
+  studio: { songsPerMonth: 200, batch: 20, maxFileMinutes: 30, setups: 100, treble: true },
 };
 
 function tierOf(planId) {
@@ -986,19 +988,80 @@ async function handlePortal(request, env) {
   if (paymentsConfigured(env) && env.PAYMENT_PORTAL_URL) {
     return redirect(env.PAYMENT_PORTAL_URL, 303);
   }
+  /* A signed-out visitor signs in first, then comes straight back here. */
+  let session = await currentSession(request, env);
+  if (!session) {
+    if (googleConfigured(env)) {
+      return redirect("/api/auth/google/start?returnTo=" + encodeURIComponent("/api/pay/portal"), 303);
+    }
+    if (wantsHtml(request)) {
+      return humanPage(
+        "Sign in to manage your plan",
+        "This page shows and ends a paid plan's renewal, so it needs your account. Sign in with Google from the account page first.",
+        [["Make a nightcore", "/"], ["See the plans", "/pricing/"]],
+        200,
+      );
+    }
+    return json({ error: "signin_required" }, 401);
+  }
+  if (!env.DB) {
+    if (wantsHtml(request)) {
+      return humanPage(
+        "Plan details are not available right now",
+        "The account store is not connected, so no plan renews and nothing is charged today. A question about a charge goes to the contact page.",
+        [["Make a nightcore", "/"], ["See the plans", "/pricing/"], ["Contact", "/contact/"]],
+        200,
+      );
+    }
+    return json({ error: "db_unavailable" }, 503);
+  }
+  const accountId = String(session.account_id || session.accountId || "");
+  const plan = await planFor(env, accountId);
+  if (!plan || tierOf(plan) === "free") {
+    if (wantsHtml(request)) {
+      return humanPage(
+        "No paid plan to manage",
+        "You are not on a paid plan, so there is no renewal to change. The Plus plan is $2.99 a month and the Studio plan is $4.99 a month if you want one.",
+        [["See the plans", "/pricing/"], ["Make a nightcore", "/"], ["Account", "/account/"]],
+        200,
+      );
+    }
+    return json({ plan: "free", subscription: null }, 200);
+  }
+  const row = await env.DB.prepare(
+    "SELECT tier_id, status, period_end, provider_ref, updated_at FROM subscriptions WHERE account_id = ? ORDER BY updated_at DESC LIMIT 1",
+  )
+    .bind(accountId)
+    .first()
+    .catch(() => null);
+  const tier = planById(plan);
+  const subscription = row
+    ? {
+        tier: String(row.tier_id || plan),
+        status: String(row.status || ""),
+        renewsAt: row.period_end ? String(row.period_end) : null,
+        orderRef: row.provider_ref ? String(row.provider_ref) : null,
+        updatedAt: row.updated_at ? String(row.updated_at) : null,
+      }
+    : { tier: plan, status: "active", renewsAt: null, orderRef: null, updatedAt: null };
   if (wantsHtml(request)) {
+    const when = subscription.renewsAt
+      ? `Your ${tier ? tier.name : plan} plan ${subscription.status || "active"} and its current period runs to ${subscription.renewsAt}.`
+      : `Your ${tier ? tier.name : plan} plan is ${subscription.status || "active"}.`;
+    const order = subscription.orderRef ? ` The order reference is ${subscription.orderRef}.` : "";
     return humanPage(
-      "Plan changes are not open yet",
-      "No payment platform is connected to this site yet, so no plan renews and nothing is charged today. When payments are switched on, this is where a plan is changed or its renewal ended. A question about a charge goes to the contact page.",
+      "Manage your plan",
+      `${when}${order} To end the renewal or ask for a refund, go through Waffo, the store this site sells on: write to us on the contact page with your order reference and we take it from there. Nothing else changes your plan.`,
       [
+        ["Contact about this plan", "/contact/"],
         ["Make a nightcore", "/"],
         ["See the plans", "/pricing/"],
-        ["Contact", "/contact/"],
+        ["Account", "/account/"],
       ],
       200,
     );
   }
-  return json({ error: "payments_not_connected" }, 503);
+  return json({ plan, subscription }, 200);
 }
 
 function timingSafeEqual(a, b) {

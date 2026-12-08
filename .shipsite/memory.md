@@ -44,6 +44,6 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Lessons
+- 2026-12-08 · Mobile menu bug (orq_r1l7xsol1r) was CSS, not React: .menu-panel had base display:none and only [hidden]{display:none}, so removing the hidden attribute never restored display — the button toggled but the panel stayed in — why: Owner reported taps on Menu doing nothing on a real phone while desktop Chromium showed the toggle working; the panel existed but never rendered. (from run_804fc2a5-b73)
 - 2026-12-08 · Plan-card CTA matching in components/native/PricingPage.tsx must use title.startsWith("Plus"/"Studio"), never exact equality: content/pricing.json plan titles include the price ("Plus — $2.99/month"), so exact matching m — why: Owner request orq_r1o2gewos9: /pricing/ had no way to start payment because card matching broke on the titled-with-price content. (from run_c9ccc992-489)
 - 2026-12-07 · A paid Waffo order (ORD_…) can arrive with no stored checkout session. Match it by subscriptions.provider_ref, then by buyer email, store the event in waffo_payment_events, and grant on the next /api/auth/me or Google re — why: ORD_5EVhxeMfZUjSgnLm8NKCNL (huangpetter720@gmail.com, Nightcore Maker Plus) was paid and active at Waffo but had no subscriptions row, so the header stayed Plan: Free until the event was stored and reconciled. (from run_e2768150-92b)
-- 2026-12-07 · todo 参数要用换行分隔的多行字符串（每行一条 [x]/[ ]），不能传 JSON 数组字符串——传数组会解析成 1 条未完成项，导致 finish 被拦。 — why: 本站设计收尾时连续两次被 todo 格式拦住 finish。 (from run_67e8966b-8e0-design)
