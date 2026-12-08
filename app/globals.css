@@ -135,7 +135,9 @@ input[type="range"]{accent-color:var(--accent);flex:1;min-height:44px}
 .steps li::before{content:counter(st);font-family:'Unbounded',sans-serif;color:var(--readout);font-size:17px;min-width:20px}
 .steps h3{margin:0 0 4px;font-size:16px}
 .steps p{margin:0;color:var(--muted);font-size:15px}
-dl.faq{max-width:none;margin:0;columns:2;column-gap:var(--s5)}
+dl.faq{max-width:55ch;margin:0 auto;columns:1;column-gap:var(--s2)}
+.plan-manage{max-width:65ch}
+.contact-form .status{max-width:65ch}
 dl.faq>span{break-inside:avoid;margin-bottom:var(--s3);display:block}
 dl.faq dt{font-family:'Unbounded',sans-serif;font-weight:500;font-size:16px;margin:0 0 6px}
 dl.faq dd{margin:0;color:var(--muted)}
@@ -143,8 +145,8 @@ dl.faq dd{margin:0;color:var(--muted)}
 .closing .btn-primary{width:auto;display:inline-flex;align-items:center;text-decoration:none}
 
 /* Legal / reading pages */
-.page-head{padding:var(--s5) 0 0;max-width:46.875rem;margin-left:auto;margin-right:auto}
-.prose{max-width:46.875rem;margin-left:auto;margin-right:auto}
+.page-head{padding:var(--s5) 0 0;max-width:65ch;margin-left:auto;margin-right:auto}
+.prose{max-width:65ch;margin-left:auto;margin-right:auto}
 .sec{padding:var(--s5) 0}
 .cards.cards-5{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s2);margin-top:var(--s4)}
 .cards-5 .card:nth-child(-n+3){grid-column:span 2}
@@ -268,7 +270,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,output:focus-visible,[t
 .outname { margin-top: 0.6rem; word-break: break-word; }
 .sec{padding:var(--s5) 0}
 .page-head{padding:var(--s5) 0 var(--s2)}
-.prose,.reading,.page-head{max-width:46.875rem;margin-left:auto;margin-right:auto}
+.prose,.reading,.page-head{max-width:32.5rem;margin-left:auto;margin-right:auto}
 .cards-5{grid-template-columns:repeat(6,1fr)}
 .cards-5 .card:nth-child(-n+3){grid-column:span 2}
 .cards-5 .card:nth-child(4){grid-column:2 / span 2}
