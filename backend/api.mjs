@@ -421,6 +421,31 @@ function paymentsConfigured(env) {
   return Boolean(waffoCredentials(env));
 }
 
+/**
+ * The site's own recorded orders: every Waffo charge the webhook or the
+ * reconciliation path wrote, newest first. No buyer email leaves here — only
+ * what a revenue reader needs. Each row carries siteRecorded: true by being
+ * present; a provider charge that matches no row means a lost webhook.
+ */
+async function siteRecords(env) {
+  if (!env.DB) return [];
+  try {
+    const { results } = await env.DB.prepare(
+      "SELECT order_ref, tier_id, amount_usd, status, created_at FROM waffo_payment_events WHERE status = 'paid' ORDER BY created_at DESC LIMIT 100",
+    ).all();
+    return (results || []).map((row) => ({
+      orderRef: row.order_ref,
+      tier: row.tier_id,
+      amountUsd: row.amount_usd,
+      paidAt: row.created_at,
+      siteRecorded: true,
+    }));
+  } catch {
+    /* table not migrated yet */
+    return [];
+  }
+}
+
 async function currentSession(request, env) {
   if (!env.DB) return null;
   const token = cookieValue(request, SESSION_COOKIE);
@@ -1114,12 +1139,40 @@ async function handleWebhook(request, env) {
       const checked = await planFor(env, accountId);
       if (checked !== plan) {
         console.error("entitlement_check_failed", { accountId, expected: plan, read: checked, ref });
-        await env.DB.prepare(
-          "INSERT INTO payment_reconciliations (id, account_id, tier_id, provider_ref, reason, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'entitlement_check_failed', 'pending', ?, ?)",
-        )
-          .bind("rec_" + randomHex(8), accountId, plan, ref, now, now)
-          .run()
-          .catch(() => undefined);
+        /* Owner, 2026-12-07 (orq_r1qhnpyi1a): repair before the response is sent —
+           run the upsert once more, then read again; only if it still fails does
+           the session get a pending reconciliation row for a later retry. */
+        try {
+          const existingRetry = await env.DB.prepare(
+            "SELECT id FROM subscriptions WHERE account_id = ? AND status = 'active'",
+          )
+            .bind(accountId)
+            .first();
+          if (existingRetry) {
+            await env.DB.prepare(
+              "UPDATE subscriptions SET tier_id = ?, provider_ref = ?, updated_at = ? WHERE id = ?",
+            )
+              .bind(plan, ref, now, existingRetry.id)
+              .run();
+          } else {
+            await env.DB.prepare(
+              "INSERT INTO subscriptions (id, account_id, tier_id, provider, provider_ref, status, period_end, created_at, updated_at) VALUES (?, ?, ?, 'waffo', ?, 'active', NULL, ?, ?)",
+            )
+              .bind("sub_" + randomHex(8), accountId, plan, ref, now, now)
+              .run();
+          }
+        } catch (retryError) {
+          console.error("entitlement_retry_failed", { accountId, ref, retryError: String(retryError) });
+        }
+        const reread = await planFor(env, accountId);
+        if (reread !== plan) {
+          await env.DB.prepare(
+            "INSERT INTO payment_reconciliations (id, account_id, tier_id, provider_ref, reason, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'entitlement_check_failed', 'pending', ?, ?)",
+          )
+            .bind("rec_" + randomHex(8), accountId, plan, ref, now, now)
+            .run()
+            .catch(() => undefined);
+        }
       }
       const mode = waffoCredentials(env)?.environment === "prod" ? "live" : "test";
       await recordServerEvent(env, "checkout_completed", "/api/pay/webhook", { plan, mode, project: env.SHIPSITE_PROJECT_ID || undefined });
@@ -1195,6 +1248,11 @@ export async function handleApi(request, env) {
         project: env.SHIPSITE_PROJECT_ID || "",
         store: env.WAFFO_STORE_ID || "",
         products: catalogFor(env),
+        /* Every successful charge the site has recorded itself, newest first —
+           the site's own order book, what the payment reader reconciles
+           against the provider's charges. A charge Waffo reports that no row
+           here matches means a webhook delivery was lost. */
+        siteRecords: await siteRecords(env),
       });
     }
     if (path === "/api/pay/checkout") return await handleCheckout(request, env);
