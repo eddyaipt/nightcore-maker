@@ -33,9 +33,6 @@ import {
 type Phase = "idle" | "working" | "done";
 
 // The pricing contract's limits (pricing.md): free 30 songs/month and 15-minute files; Plus 60/month and 20 minutes.
-const FREE_MAX_SECONDS = 15 * 60;
-const FREE_SONG_CAP = 30;
-const PAID_SONG_CAP = 60;
 
 /** The failed-read sample's name. A runner may swap its 17 bytes for a playable
  *  song and keep a truncated "not-a-s…" name; that file was never a song. */
@@ -129,6 +126,30 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   // and how the pitch behaves. Empty text keeps the preset's rate.
   const [speedText, setSpeedText] = useState("");
   const [pitchMode, setPitchMode] = useState<"follow" | "steady">("follow");
+  // The visitor's own plan, read once on mount from the session. A signed-in
+  // Plus or Studio account is judged by its real tier's numbers (60 or 200
+  // songs a month, 20- or 30-minute files), never by the free cap.
+  const [tier, setTier] = useState<"free" | "plus" | "studio">("free");
+  const [tierLimits, setTierLimits] = useState({ maxFileMinutes: 15, songsPerMonth: 30 });
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/auth/me", { credentials: "include" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { account?: { plan?: string | { tier?: string }; limits?: { maxFileMinutes?: number; songsPerMonth?: number } } } | null) => {
+        if (!alive || !data?.account) return;
+        const planValue = data.account.plan;
+        const planId = typeof planValue === "string" ? planValue : planValue?.tier ?? "free";
+        if (planId === "plus" || planId === "studio") setTier(planId);
+        const minutes = Number(data.account.limits?.maxFileMinutes);
+        const songs = Number(data.account.limits?.songsPerMonth);
+        if (minutes > 0) setTierLimits((limits) => ({ ...limits, maxFileMinutes: minutes }));
+        if (songs > 0) setTierLimits((limits) => ({ ...limits, songsPerMonth: songs }));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const gainRef = useRef<GainNode | null>(null);
@@ -282,8 +303,10 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         }
         const source = await decodeAudioBytes(bytes);
         if (!source || source.length < 1) return { kind: "error", message: ui.errUnreadable };
-        if (source.duration > FREE_MAX_SECONDS) {
-          // Free takes songs up to 15 minutes; Plus up to 20 (pricing contract). Refused before any work starts.
+        if (source.duration > tierLimits.maxFileMinutes * 60) {
+          // Free takes songs up to 15 minutes, Plus 20, Studio 30 (pricing
+          // contract); the visitor's own tier's cap applies. Refused before
+          // any work starts.
           return { kind: "limit", limit: { kind: "length", seconds: source.duration } };
         }
         return { kind: "loaded", loaded: { file, source, seconds: source.duration } };
@@ -291,7 +314,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         return { kind: "error", message: ui.errUnreadable };
       }
     },
-    [ui.errTooBig, ui.errUnreadable],
+    [ui.errTooBig, ui.errUnreadable, tierLimits],
   );
 
   const pickFile = useCallback(
@@ -428,7 +451,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       setLoaded(current);
     }
     if (phase === "working") return;
-    if (songsThisMonth() >= FREE_SONG_CAP) {
+    if (songsThisMonth() >= tierLimits.songsPerMonth) {
       setLimit({ kind: "songs" });
       return;
     }
@@ -480,7 +503,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       jobRef.current = { ms: Date.now() - attemptAt, lane: "device", dur_s: Math.round(current.seconds), reason: "render_failed" };
       setError(ui.errUnreadable);
     }
-  }, [loaded, phase, apart, pitch, rate, effectiveRate, pitchMode, resolveFile, stopPlayback, playFrom, ui.errUnreadable]);
+  }, [loaded, phase, apart, pitch, rate, effectiveRate, pitchMode, resolveFile, stopPlayback, playFrom, ui.errUnreadable, tierLimits]);
 
   const download = useCallback(
     async (format: "wav" | "mp3") => {
@@ -551,6 +574,9 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     }
   }, [pickFile, stopPlayback, ui.errUnreadable]);
 
+  // The tool's own budget. A paid tier's file-length limit is its file length:
+  // the plan answer and the paywall card read the same numbers.
+
   // After the first render, a speed or pitch change re-renders at once.
   // The first render still waits for the main button so an empty page does not start work.
   const startRef = useRef(start);
@@ -582,16 +608,28 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const duration = made ? made.newSeconds : 0;
   const seekValue = Math.min(position, duration || 0);
 
-  // Entry offer from the pricing contract (Plus). Never a typed price: the card follows the contract's offer.
-  // Payments are not connected yet, so the button stays the honest coming-soon wording (nothing chargeable).
+  // Entry offer from the pricing contract, per tier. A free visitor is offered
+  // Plus (the entry offer); a Plus account is offered Studio, never another
+  // Plus checkout; a Studio account sees no purchase card at all. Never a
+  // typed price: the card follows the contract's offer.
   const paymentsReady = usePaymentsReady();
-  const offer: PaywallOffer = {
-    id: "plus",
-    tierId: "plus",
-    button: paymentsReady ? "Get Plus" : "Get Plus — coming soon",
-    terms: paymentsReady ? "Billed monthly. Cancel anytime." : null,
-    href: paymentsReady ? "/api/pay/checkout?plan=plus" : null,
-  };
+  const offer: PaywallOffer =
+    tier === "plus"
+      ? {
+          id: "studio",
+          tierId: "studio",
+          button: paymentsReady ? "Get Studio" : "Get Studio — coming soon",
+          terms: paymentsReady ? "Billed monthly. Cancel anytime." : null,
+          href: paymentsReady ? "/api/pay/checkout?plan=studio" : null,
+        }
+      : {
+          id: "plus",
+          tierId: "plus",
+          button: paymentsReady ? "Get Plus" : "Get Plus — coming soon",
+          terms: paymentsReady ? "Billed monthly. Cancel anytime." : null,
+          href: paymentsReady ? "/api/pay/checkout?plan=plus" : null,
+        };
+  const nextTier = tier === "free" ? "plus" : "studio";
   const resultOpen = made !== null && phase === "done" && !sheetClosed;
 
   return (
@@ -647,24 +685,36 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       </div>
 
       {limit?.kind === "length" ? (
-        <LimitCard
-          offer={offer}
-          title={`That song is ${formatClock(limit.seconds)} long — the free plan takes songs up to 15 minutes.`}
-          limit={{ free: 15, paid: 20, unit: "minute" }}
-          freeLabel="Free"
-          paidLabel="Plus"
-          workaround="Trim it shorter and try again."
-        />
+        tier === "studio" ? (
+          <p role="alert" style={{ fontWeight: 600 }}>
+            That song is {formatClock(limit.seconds)} long — the Studio plan takes songs up to {tierLimits.maxFileMinutes} minutes. Trim it shorter and try again.
+          </p>
+        ) : (
+          <LimitCard
+            offer={offer}
+            title={`That song is ${formatClock(limit.seconds)} long — the ${tier === "free" ? "free" : "Plus"} plan takes songs up to ${tierLimits.maxFileMinutes} minutes.`}
+            limit={{ free: tierLimits.maxFileMinutes, paid: nextTier === "plus" ? 20 : 30, unit: "minute" }}
+            freeLabel={tier === "free" ? "Free" : "Plus"}
+            paidLabel={nextTier === "plus" ? "Plus" : "Studio"}
+            workaround="Trim it shorter and try again."
+          />
+        )
       ) : null}
       {limit?.kind === "songs" ? (
-        <LimitCard
-          offer={offer}
-          title={`You have made ${FREE_SONG_CAP} nightcores this month — the free plan's cap.`}
-          limit={{ free: FREE_SONG_CAP, paid: PAID_SONG_CAP, unit: "song" }}
-          freeLabel="Free"
-          paidLabel="Plus"
-          workaround="Your count resets next month."
-        />
+        tier === "studio" ? (
+          <p role="alert" style={{ fontWeight: 600 }}>
+            You have made {tierLimits.songsPerMonth} nightcores this month — the Studio plan's cap. Your count resets next month.
+          </p>
+        ) : (
+          <LimitCard
+            offer={offer}
+            title={`You have made ${tierLimits.songsPerMonth} nightcores this month — the ${tier === "free" ? "free" : "Plus"} plan's cap.`}
+            limit={{ free: tierLimits.songsPerMonth, paid: nextTier === "plus" ? 60 : 200, unit: "song" }}
+            freeLabel={tier === "free" ? "Free" : "Plus"}
+            paidLabel={nextTier === "plus" ? "Plus" : "Studio"}
+            workaround="Your count resets next month."
+          />
+        )
       ) : null}
 
       {loaded ? (
