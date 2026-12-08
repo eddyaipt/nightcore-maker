@@ -922,16 +922,19 @@ async function handleCheckout(request, env) {
   const credentials = waffoCredentials(env);
   const origin = url.origin;
   const externalId = plan + "|" + accountId + "|" + randomHex(4);
+  const projectId = String(env.SHIPSITE_PROJECT_ID || "");
   try {
     const created = await createCheckoutSession(credentials, {
       productId: productByPlan(env, plan),
       externalId,
+      /* This site's own Waffo store, so the order attributes to it. */
+      storeId: credentials.storeId,
       successUrl: origin + "/api/pay/return?plan=" + encodeURIComponent(plan) + "&state=success",
       cancelUrl: origin + "/checkout/?plan=" + encodeURIComponent(plan) + "&state=cancelled",
       buyerEmail: session.email || undefined,
     });
     if (!created || !created.checkoutUrl) throw new Error("no checkout url");
-    await recordServerEvent(env, "checkout_started", "/api/pay/checkout", { plan, mode: credentials.environment }, sid);
+    await recordServerEvent(env, "checkout_started", "/api/pay/checkout", { plan, mode: credentials.environment, project: projectId || undefined }, sid);
     return redirect(created.checkoutUrl, 303);
   } catch (error) {
     console.error("checkout failed", error);
@@ -1014,6 +1017,12 @@ async function handleWebhook(request, env) {
   }
 
   const data = event?.data?.order || event?.data?.object || event?.data || event?.order || {};
+  /* Waffo orders carry the store they were placed in: an order from another
+     store of the merchant account is not this site's sale (owner rule P25). */
+  const orderStoreId = String(data?.storeId || data?.store?.id || "");
+  if (orderStoreId && env.WAFFO_STORE_ID && orderStoreId !== String(env.WAFFO_STORE_ID)) {
+    return json({ received: true, ignored: "other_store" });
+  }
   const type = String(event?.type || event?.eventType || event?.event || "").toLowerCase();
   const status = String(data?.status || data?.orderStatus || data?.paymentStatus || "").toLowerCase();
   const externalId = String(data?.orderMerchantExternalId || data?.merchantExternalId || "");
@@ -1113,8 +1122,8 @@ async function handleWebhook(request, env) {
           .catch(() => undefined);
       }
       const mode = waffoCredentials(env)?.environment === "prod" ? "live" : "test";
-      await recordServerEvent(env, "checkout_completed", "/api/pay/webhook", { plan, mode });
-      await recordServerEvent(env, "purchase", "/api/pay/webhook", { plan, amount_usd: amount, mode });
+      await recordServerEvent(env, "checkout_completed", "/api/pay/webhook", { plan, mode, project: env.SHIPSITE_PROJECT_ID || undefined });
+      await recordServerEvent(env, "purchase", "/api/pay/webhook", { plan, amount_usd: amount, mode, project: env.SHIPSITE_PROJECT_ID || undefined });
     } else if (cancelled && (accountId || ref)) {
       if (accountId) {
         await env.DB.prepare(
@@ -1181,6 +1190,11 @@ export async function handleApi(request, env) {
       return json({
         keysBound: Boolean(credentials),
         mode: credentials?.environment === "prod" ? "live" : "test",
+        /* Payment attribution: this site's own project and the product ids
+           checkout charges with (owner-accounts.md). */
+        project: env.SHIPSITE_PROJECT_ID || "",
+        store: env.WAFFO_STORE_ID || "",
+        products: catalogFor(env),
       });
     }
     if (path === "/api/pay/checkout") return await handleCheckout(request, env);

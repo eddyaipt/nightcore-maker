@@ -18,10 +18,14 @@ const TOLERANCE_SECONDS = 300;
 
 /** The live pair when the owner bound it, else the test pair, else null. */
 export function waffoCredentials(env) {
+  /* This site's own Waffo store: checkout and product lookup go to it and to
+     no other store the merchant account may hold (owner rule P25). */
+  const storeId = String(env.WAFFO_STORE_ID || "");
   if (env.PAYMENT_MERCHANT_ID && env.PAYMENT_PRIVATE_KEY) {
     return {
       merchantId: env.PAYMENT_MERCHANT_ID,
       privateKey: env.PAYMENT_PRIVATE_KEY,
+      storeId,
       environment: "prod",
     };
   }
@@ -29,6 +33,7 @@ export function waffoCredentials(env) {
     return {
       merchantId: env.PAYMENT_TEST_MERCHANT_ID,
       privateKey: env.PAYMENT_TEST_PRIVATE_KEY,
+      storeId,
       environment: "test",
     };
   }
@@ -108,6 +113,8 @@ export async function createCheckoutSession(credentials, params) {
     successUrl: params.successUrl,
     cancelUrl: params.cancelUrl,
     orderMerchantExternalId: params.externalId,
+    /* Scoped to this site's own store, never the merchant's first store. */
+    ...(params.storeId ? { storeId: params.storeId } : {}),
     ...(params.buyerEmail ? { buyerEmail: params.buyerEmail } : {}),
   });
   const response = await fetch(BASE_URL + path, {
