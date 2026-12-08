@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AccountArea } from "@/components/AccountArea";
 import type { SiteConfig } from "@/lib/content";
@@ -33,10 +33,25 @@ export function SiteHeader({
   const path = currentPath ?? fromRouter ?? "/";
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  const headerRef = useRef<HTMLElement | null>(null);
+  // A tap outside the header (phone or desktop) closes the menu, as does Escape.
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent | MouseEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <header className="site-header">
+      <header className="site-header" ref={headerRef}>
         <div className="header-row">
         <a className="brand" href="/">
         {config.brandLogo ? (

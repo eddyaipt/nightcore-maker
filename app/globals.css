@@ -29,11 +29,12 @@ nav.links a:hover{color:var(--text)}
 nav.links a[aria-current="page"]{color:var(--text)}
 .spacer{flex:1}
 .hdr-login{color:var(--text);text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:12px 4px}
-.menu-btn{display:none;background:transparent;border:2px solid var(--line);border-radius:var(--radius-sm);color:var(--text);min-width:56px;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+.menu-btn{display:none;position:relative;z-index:32;background:transparent;border:2px solid var(--line);border-radius:var(--radius-sm);color:var(--text);min-width:56px;min-height:44px;font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .menu-btn:hover{border-color:var(--text)}
-.menu-panel{display:none;flex-direction:column;gap:4px;padding:var(--s2) 0}
+.menu-panel{display:none;flex-direction:column;gap:4px;padding:var(--s2) var(--s3) var(--s3);position:absolute;top:100%;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--line);z-index:30;box-shadow:0 16px 40px rgba(0,0,0,.4)}
 .menu-panel a{color:var(--text);text-decoration:none;font-weight:600;padding:12px 4px;border-bottom:1px solid var(--line)}
 .menu-panel[hidden]{display:none}
+.menu-panel:not([hidden]){display:flex}
 @media (max-width:900px){
   nav.links{display:none}
   .menu-btn{display:inline-flex;align-items:center;justify-content:center}
