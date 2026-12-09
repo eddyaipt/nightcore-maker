@@ -139,6 +139,48 @@ export async function createCheckoutSession(credentials, params) {
   };
 }
 
+/**
+ * Read this store's recent subscription orders over Waffo's GraphQL endpoint
+ * (POST /v1/graphql, the same signed headers the action calls use). Used by the
+ * return-path purchase confirmation: when the webhook is missing or late, the
+ * completed order is still there to be read. Never grants anything by itself —
+ * the caller matches the paid order to the account first.
+ */
+export async function querySubscriptionOrders(credentials, limit = 50) {
+  const path = "/v1/graphql";
+  const body = JSON.stringify({
+    query: `query RecentSubscriptionOrders($storeId: String!, $limit: Int) {
+      subscriptionOrders(storeId: $storeId, limit: $limit) {
+        id
+        status
+        buyerEmail
+        orderMerchantExternalId
+        subscriptionProduct { id name }
+        createdAt
+      }
+    }`,
+    variables: { storeId: credentials.storeId, limit },
+  });
+  const response = await fetch(BASE_URL + path, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(await signedHeaders(credentials, path, body)) },
+    body,
+  });
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`waffo graphql ${response.status}: ${text.slice(0, 300)}`);
+  }
+  let payload = null;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    throw new Error("waffo graphql answered with no JSON");
+  }
+  const data = payload?.data ?? payload;
+  const orders = data?.subscriptionOrders ?? data?.orders ?? [];
+  return Array.isArray(orders) ? orders : [];
+}
+
 function parseSignatureHeader(header) {
   const out = {};
   for (const part of String(header || "").split(",")) {
