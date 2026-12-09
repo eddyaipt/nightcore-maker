@@ -946,6 +946,22 @@ async function handleCheckout(request, env) {
   }
   const accountId = String(session.account_id || session.accountId || "");
   if (!accountId) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
+  /* A buyer already on this tier (or a higher one) does not buy it twice:
+     the account's active subscription answers, and the portal is where they
+     see the plan they hold and can manage or cancel it. */
+  const TIER_RANK = { free: 0, plus: 1, studio: 2 };
+  let heldTier = "";
+  try {
+    const held = await env.DB.prepare(
+      "SELECT tier_id FROM subscriptions WHERE account_id = ? AND status = 'active' ORDER BY updated_at DESC LIMIT 1",
+    ).bind(accountId).first();
+    heldTier = String(held?.tier_id || "");
+  } catch (error) {
+    console.error("subscription lookup failed", error);
+  }
+  if (heldTier && (TIER_RANK[heldTier] ?? 0) >= (TIER_RANK[plan] ?? 1)) {
+    return redirect("/api/pay/portal", 303);
+  }
   const credentials = waffoCredentials(env);
   const origin = url.origin;
   const externalId = plan + "|" + accountId + "|" + randomHex(4);
