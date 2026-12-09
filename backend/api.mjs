@@ -247,7 +247,7 @@ function eventProps(value) {
 }
 
 /** Events only the Worker itself may write: a browser cannot claim a sale. */
-const SERVER_EVENTS = new Set(["purchase", "refund"]);
+const SERVER_EVENTS = new Set(["purchase", "refund", "first_paid_use"]);
 
 async function recordServerEvent(env, name, path, props, sid = "") {
   if (!env.DB) return;
@@ -822,6 +822,23 @@ async function handleSetups(request, env, path) {
       )
         .bind(id, session.account_id, setup.name, setup.rate, setup.semitones, setup.treble ? 1 : 0, now)
         .run();
+      /* first_paid_use: the paid lane (setup storage, Plus/Studio) ran for the
+         first time after the purchase — once per user, guarded by the event
+         itself keyed on the account id. */
+      if (plan !== "free") {
+        try {
+          const seen = await env.DB.prepare(
+            "SELECT COUNT(*) AS n FROM shipsite_events WHERE name = ? AND sid = ?",
+          )
+            .bind("first_paid_use", session.account_id)
+            .first();
+          if (!Number(seen?.n || 0)) {
+            await recordServerEvent(env, "first_paid_use", "/api/setups", { plan }, session.account_id);
+          }
+        } catch (error) {
+          console.error("first_paid_use event failed", error);
+        }
+      }
       return json({ setup: { id, ...setup, createdAt: now } }, 201);
     }
     return json({ error: "method_not_allowed" }, 405);
