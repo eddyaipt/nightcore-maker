@@ -247,7 +247,7 @@ function eventProps(value) {
 }
 
 /** Events only the Worker itself may write: a browser cannot claim a sale. */
-const SERVER_EVENTS = new Set(["purchase", "refund"]);
+const SERVER_EVENTS = new Set(["purchase", "refund", "first_paid_use"]);
 
 async function recordServerEvent(env, name, path, props, sid = "") {
   if (!env.DB) return;
