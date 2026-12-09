@@ -100,6 +100,13 @@ export function useAccount(): Account {
   );
   useEffect(() => {
     if (current.status === "loading") void refreshAccount();
+    // A checkout return (/checkout/?state=success&…, ?confirmed=<plan>) may carry a plan
+    // the server just confirmed: read the account again so the header's Plan is current
+    // with no manual reload (owner, 2026-12-08).
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("state") === "success" || params.has("confirmed")) void refreshAccount();
+    } catch { /* no URL */ }
     const restored = (event: PageTransitionEvent) => { if (event.persisted) void refreshAccount(); };
     window.addEventListener("pageshow", restored);
     return () => window.removeEventListener("pageshow", restored);

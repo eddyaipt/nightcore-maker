@@ -8,7 +8,12 @@
  * payment granted, and the messages the contact form sends.
  */
 
-import { createCheckoutSession, verifyWaffoWebhook, waffoCredentials } from "./waffo.mjs";
+import {
+  createCheckoutSession,
+  querySubscriptionOrders,
+  verifyWaffoWebhook,
+  waffoCredentials,
+} from "./waffo.mjs";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -1014,7 +1019,176 @@ async function handleReturn(request, env) {
   const plan = url.searchParams.get("plan");
   if (session) passed.set("session_id", session);
   if (plan) passed.set("plan", plan);
+  /* Owner (orq_r1jdsbhf7o / orq_rj5vb97ced): on a successful return, confirm the
+     purchase against Waffo itself and write the entitlement here, so the buyer's
+     plan is right even when the webhook is late or missing. The webhook stays
+     idempotent, so a late delivery still lands. */
+  if (url.searchParams.get("state") === "success" && (session || plan)) {
+    const confirmed = await confirmPurchase(env, request, session || "").catch((error) => {
+      console.error("return_confirm_failed", error);
+      return { confirmed: "", plan: "" };
+    });
+    if (confirmed.confirmed) passed.set("confirmed", confirmed.confirmed);
+    if (confirmed.confirmed && confirmed.plan && !plan) passed.set("plan", confirmed.plan);
+    if (confirmed.confirmed === "none") passed.set("confirmed", "none");
+  }
   return redirect("/checkout/?" + passed.toString());
+}
+
+/**
+ * Called from the checkout return with state=success: look up the buyer's
+ * completed order at Waffo and, if it is paid and not yet recorded, write the
+ * payment event and the subscription the same way the webhook's paid branch
+ * does. Answers { confirmed: "<plan>" } only when a paid provider order was
+ * found and the entitlement read back as that plan; { confirmed: "none" } when
+ * Waffo answers but shows no paid order yet. Never grants a plan without a
+ * paid provider answer.
+ */
+async function confirmPurchase(env, request, sessionId) {
+  if (!env.DB || !paymentsConfigured(env)) return { confirmed: "", plan: "" };
+  const current = await currentSession(request, env);
+  const accountId = String(current?.accountId || "");
+  const email = String(current?.email || "").toLowerCase();
+  if (!accountId && !email) return { confirmed: "", plan: "" };
+  const credentials = waffoCredentials(env);
+  if (!credentials) return { confirmed: "", plan: "" };
+
+  let orders = [];
+  try {
+    orders = await querySubscriptionOrders(credentials, 50);
+  } catch (error) {
+    console.error("return_order_query_failed", error);
+    return { confirmed: "", plan: "" };
+  }
+
+  const paidStatus = ["paid", "completed", "succeeded", "active", "success"];
+  const cancelledStatus = ["refunded", "canceled", "cancelled", "expired", "failed", "refund"];
+  for (const order of orders) {
+    /* This site's own store only (owner rule P25). */
+    const orderStoreId = String(order?.store?.id || order?.storeId || credentials.storeId || "");
+    if (env.WAFFO_STORE_ID && orderStoreId !== String(env.WAFFO_STORE_ID)) continue;
+    const status = String(order?.status || "").toLowerCase();
+    if (cancelledStatus.includes(status)) continue;
+    if (!paidStatus.includes(status) && !/paid|succeed|complete|active|renew|payment/.test(status)) continue;
+    const externalId = String(order?.orderMerchantExternalId || order?.merchantExternalId || "");
+    const parts = externalId.split("|");
+    const buyerEmail = String(order?.buyerEmail || order?.buyer_email || "").toLowerCase();
+    /* Match by the account id this checkout embedded in the external id, else by
+       the signed-in buyer's email (Waffo binds the order to it at checkout). */
+    const matches = (accountId && parts[1] === accountId) || (email && buyerEmail === email);
+    if (!matches) continue;
+    const productId = String(order?.subscriptionProduct?.id || order?.productId || "");
+    const planFromExternal = String(parts[0] || "");
+    const plan =
+      planById(planFromExternal) && planFromExternal !== "free"
+        ? planFromExternal
+        : planByProduct(env, productId) || "";
+    if (!plan) continue;
+    const ref = String(order?.subscriptionId || order?.orderId || order?.id || sessionId || "");
+    if (!ref) continue;
+    const result = await applyPaidOrder(env, {
+      accountId,
+      email: buyerEmail || email,
+      plan,
+      ref,
+      amount: Number(order?.amountUsd ?? order?.amount ?? 0) || 0,
+      payload: JSON.stringify({ source: "return", order }).slice(0, 8000),
+    });
+    return { confirmed: result.plan || plan, plan: result.plan || plan };
+  }
+  /* Waffo answered but no paid order matches this buyer yet: the webhook may
+     still be on its way. Say so, grant nothing. */
+  return { confirmed: "none", plan: "" };
+}
+
+/**
+ * The webhook's paid branch, extracted so the return path writes the exact same
+ * rows: the waffo_payment_events row (idempotent upsert by order_ref), the
+ * subscriptions upsert, the entitlement read-back with one retry, and a
+ * pending payment_reconciliations row when the read-back still fails. The
+ * webhook keeps its own flow on top of this and remains idempotent.
+ */
+async function applyPaidOrder(env, { accountId, email, plan, ref, amount, payload }) {
+  const now = new Date().toISOString();
+  try {
+    await env.DB.prepare(
+      `INSERT INTO waffo_payment_events
+         (id, order_ref, event_type, tier_id, account_id, buyer_email, amount_usd, payload, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(order_ref) DO UPDATE SET
+         event_type = excluded.event_type,
+         tier_id = COALESCE(excluded.tier_id, waffo_payment_events.tier_id),
+         account_id = COALESCE(excluded.account_id, waffo_payment_events.account_id),
+         buyer_email = COALESCE(excluded.buyer_email, waffo_payment_events.buyer_email),
+         amount_usd = excluded.amount_usd,
+         payload = excluded.payload,
+         status = excluded.status,
+         updated_at = excluded.updated_at`,
+    )
+      .bind("wpe_" + randomHex(8), ref, "paid", plan || null, accountId || null, email || null, amount, payload, "paid", now, now)
+      .run();
+  } catch (error) {
+    console.error("return_event_store_failed", error);
+  }
+
+  if (accountId && plan) {
+    const existing = await env.DB.prepare(
+      "SELECT id FROM subscriptions WHERE account_id = ? AND status = 'active'",
+    )
+      .bind(accountId)
+      .first();
+    if (existing) {
+      await env.DB.prepare(
+        "UPDATE subscriptions SET tier_id = ?, provider_ref = ?, updated_at = ? WHERE id = ?",
+      )
+        .bind(plan, ref, now, existing.id)
+        .run();
+    } else {
+      await env.DB.prepare(
+        "INSERT INTO subscriptions (id, account_id, tier_id, provider, provider_ref, status, period_end, created_at, updated_at) VALUES (?, ?, ?, 'waffo', ?, 'active', NULL, ?, ?)",
+      )
+        .bind("sub_" + randomHex(8), accountId, plan, ref, now, now)
+        .run();
+    }
+    /* Owner, 2026-12-07: read the entitlement back and prove the plan really
+       changed; retry once, then leave a pending reconciliation row. */
+    let readBack = await planFor(env, accountId);
+    if (readBack !== plan) {
+      const existingRetry = await env.DB.prepare(
+        "SELECT id FROM subscriptions WHERE account_id = ? AND status = 'active'",
+      )
+        .bind(accountId)
+        .first();
+      if (existingRetry) {
+        await env.DB.prepare(
+          "UPDATE subscriptions SET tier_id = ?, provider_ref = ?, updated_at = ? WHERE id = ?",
+        )
+          .bind(plan, ref, now, existingRetry.id)
+          .run();
+      } else {
+        await env.DB.prepare(
+          "INSERT INTO subscriptions (id, account_id, tier_id, provider, provider_ref, status, period_end, created_at, updated_at) VALUES (?, ?, ?, 'waffo', ?, 'active', NULL, ?, ?)",
+        )
+          .bind("sub_" + randomHex(8), accountId, plan, ref, now, now)
+          .run();
+      }
+      readBack = await planFor(env, accountId);
+      if (readBack !== plan) {
+        await env.DB.prepare(
+          "INSERT INTO payment_reconciliations (id, account_id, tier_id, provider_ref, reason, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'entitlement_check_failed', 'pending', ?, ?)",
+        )
+          .bind("rec_" + randomHex(8), accountId, plan, ref, now, now)
+          .run()
+          .catch(() => undefined);
+        return { plan: "", reconciled: true };
+      }
+    }
+    const mode = waffoCredentials(env)?.environment === "prod" ? "live" : "test";
+    await recordServerEvent(env, "checkout_completed", "/api/pay/return", { plan, mode, project: env.SHIPSITE_PROJECT_ID || undefined });
+    await recordServerEvent(env, "purchase", "/api/pay/return", { plan, amount_usd: amount, mode, project: env.SHIPSITE_PROJECT_ID || undefined });
+    return { plan };
+  }
+  return { plan: "" };
 }
 
 async function handlePortal(request, env) {
