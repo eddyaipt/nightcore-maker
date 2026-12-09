@@ -31,7 +31,7 @@ nav.links a[aria-current="page"]{color:var(--text)}
 .hdr-login{color:var(--text);text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:12px 4px}
 .menu-btn{display:none;background:transparent;border:2px solid var(--line);border-radius:var(--radius-sm);color:var(--text);min-width:56px;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
 .menu-btn:hover{border-color:var(--text)}
-.menu-panel{display:none;flex-direction:column;gap:4px;padding:var(--s2) 0}
+.menu-panel{flex-direction:column;gap:4px;padding:var(--s2) 0}
 .menu-panel a{color:var(--text);text-decoration:none;font-weight:600;padding:12px 4px;border-bottom:1px solid var(--line)}
 .menu-panel[hidden]{display:none}
 @media (max-width:900px){
@@ -39,6 +39,7 @@ nav.links a[aria-current="page"]{color:var(--text)}
   .menu-btn{display:inline-flex;align-items:center;justify-content:center}
   .site-header{min-height:56px}
   .brand-logo{max-height:28px}
+  .menu-panel:not([hidden]){display:flex}
 }
 
 /* First screen */
