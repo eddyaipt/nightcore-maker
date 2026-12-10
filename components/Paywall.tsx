@@ -44,8 +44,8 @@ export type PaywallOffer = {
   tierId: string;
   /** The button's words with today's price: "Get Studio — $2 first month". */
   button: string;
-  /** The terms line under it: "then $9/month"; null when nothing follows today's price. */
-  terms: string | null;
+  /** The terms line under it, with the plan's cancellation and refund terms; null when nothing follows today's price. */
+  terms: ReactNode | null;
   /** Straight to the plan's checkout: "/api/pay/checkout?plan=studio"; null while the site's payments are not connected (the button then shows the honest coming-soon wording and no link). */
   href: string | null;
 };
