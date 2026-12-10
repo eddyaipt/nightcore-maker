@@ -29,6 +29,7 @@ import {
   usePaymentsReady,
   type PaywallOffer,
 } from "@/components/Paywall";
+import RecoveryBanner from "@/components/RecoveryBanner";
 
 type Phase = "idle" | "working" | "done";
 
@@ -619,14 +620,24 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           id: "studio",
           tierId: "studio",
           button: paymentsReady ? "Get Studio" : "Get Studio — coming soon",
-          terms: paymentsReady ? "Billed monthly. Cancel anytime." : null,
+          terms: (
+            <>
+              Monthly subscription, cancel anytime from the billing portal · Refunds follow the{" "}
+              <a href="/refund/">refund policy</a>.
+            </>
+          ),
           href: paymentsReady ? "/api/pay/checkout?plan=studio" : null,
         }
       : {
           id: "plus",
           tierId: "plus",
           button: paymentsReady ? "Get Plus" : "Get Plus — coming soon",
-          terms: paymentsReady ? "Billed monthly. Cancel anytime." : null,
+          terms: (
+            <>
+              Monthly subscription, cancel anytime from the billing portal · Refunds follow the{" "}
+              <a href="/refund/">refund policy</a>.
+            </>
+          ),
           href: paymentsReady ? "/api/pay/checkout?plan=plus" : null,
         };
   const nextTier = tier === "free" ? "plus" : "studio";
@@ -634,6 +645,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
 
   return (
     <PaywallMoments>
+    <RecoveryBanner />
     <div
       className="toolwrap"
       data-capability="nightcore-speed-pitch"
