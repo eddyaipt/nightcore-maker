@@ -1471,7 +1471,20 @@ async function handleWebhook(request, env) {
   return json({ received: true });
 }
 
-/* ------------------------------------------------------------------ router */
+/* -------------------------------------------------------------- IndexNow */
+
+// The keyLocation file: search engines fetch it to verify ownership. The key
+// is fixed across builds (backend/indexnow-key.mjs mirrors lib/indexnow.ts).
+// Shipsite itself submits the site's URLs with this key on its own domain and
+// with every new version (owner-accounts.md, IndexNow) — the Worker never
+// calls api.indexnow.org.
+async function handleIndexNow(request) {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  const { INDEXNOW_KEY } = await import("./indexnow-key.mjs");
+  return new Response(INDEXNOW_KEY, {
+    headers: { "content-type": "text/plain; charset=utf-8" },
+  });
+}
 
 export async function handleApi(request, env) {
   const url = new URL(request.url);
@@ -1479,6 +1492,7 @@ export async function handleApi(request, env) {
   if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
 
   try {
+    if (path === "/api/indexnow") return await handleIndexNow(request);
     if (path === "/api/_site/events") return await handleEvents(request, env);
     if (path === "/api/_site/contact") return await handleContact(request, env);
     if (path === "/api/auth/config") return json({ sign_in_ready: googleConfigured(env) });
