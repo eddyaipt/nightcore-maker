@@ -1,5 +1,6 @@
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { FaqList, RichText, type CopyFaq } from "@/components/site/Sections";
+import RecoveryBanner from "@/components/RecoveryBanner";
 import type { PageProps } from "./types";
 
 type PlanItem = { title?: string; body?: string };
@@ -13,6 +14,7 @@ export default function PricingPage({ content, config }: PageProps) {
   return (
     <div className="wrap">
       <SiteHeader config={config} />
+      <RecoveryBanner />
       <main id="main">
         <section className="page-head">
           <h1>{content.h1}</h1>

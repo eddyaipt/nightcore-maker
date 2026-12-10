@@ -29,6 +29,7 @@ import {
   usePaymentsReady,
   type PaywallOffer,
 } from "@/components/Paywall";
+import RecoveryBanner from "@/components/RecoveryBanner";
 
 type Phase = "idle" | "working" | "done";
 
@@ -644,6 +645,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
 
   return (
     <PaywallMoments>
+    <RecoveryBanner />
     <div
       className="toolwrap"
       data-capability="nightcore-speed-pitch"
