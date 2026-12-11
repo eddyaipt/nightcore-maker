@@ -55,6 +55,17 @@ h1{font-size:clamp(30px,3.4vw,44px);line-height:1.1;margin:var(--s2) 0 var(--s2)
 
 /* Tool card */
 .tool{background:var(--surface);border-radius:var(--radius);padding:var(--s3);display:flex;flex-direction:column;gap:var(--s2);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+/* Wide screens: with a result in hand, the loop — inputs, start, result, downloads, offer — sits in two columns so it fits 1440x900 without scrolling. */
+@media (min-width:1100px){
+  .tool[data-state="result"]{display:grid;grid-template-columns:minmax(0,0.72fr) minmax(0,1.28fr);gap:var(--s1);align-items:start}
+  .tool[data-state="result"] > .tool-col{min-width:0}
+  .tool[data-state="result"] > section{grid-column:1 / -1}
+}
+/* Every quiet control inside the tool card takes its group's full width, like the primary button: one group, one width. */
+.tool .quiet-link{width:100%;box-sizing:border-box;text-align:center}
+.tool[data-state="result"] .result{gap:var(--s1)}
+.tool[data-state="result"] .transport{gap:var(--s1)}
+.result .dl{flex:1;justify-content:center;padding:0 var(--s1)}
 .readout{display:flex;align-items:baseline;gap:var(--s2);color:var(--readout);font-family:'Unbounded',sans-serif;font-weight:500;flex-wrap:wrap}
 .readout .ratio{font-size:34px}
 .readout .semi{font-size:15px;color:var(--muted)}

@@ -1505,7 +1505,7 @@ export async function handleApi(request, env) {
   try {
     if (path === "/api/indexnow") return await handleIndexNow(request);
     if (path === "/api/_site/events") return await handleEvents(request, env);
-    if (path === "/api/_site/contact") return await handleContact(request, env);
+    if (path === "/api/_site/contact" || path === "/api/contact") return await handleContact(request, env);
     if (path === "/api/auth/config") return json({ sign_in_ready: googleConfigured(env) });
     if (path === "/api/auth/status") {
       return json({ google: googleConfigured(env), payments: paymentsConfigured(env) });

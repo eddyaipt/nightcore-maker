@@ -665,6 +665,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       id="nightcore-tool"
       onSubmit={(event) => event.preventDefault()}
     >
+      <div className="tool-col">
       <div
         className={`drop${dragOver ? " is-over" : ""}`}
         ref={dropRef}
@@ -891,7 +892,10 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         </div>
       ) : null}
 
+      </div>
       {made && phase === "done" && !error ? (
+        <>
+        <div className="tool-col tool-result">
         <div className="result" data-tool-output data-state="done">
           <div
             className="wave"
@@ -1013,6 +1017,8 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           <button className="quiet-link" type="button" onClick={copyLink}>
             {copied ? ui.copyLinkDone : ui.copyLink}
           </button>
+        </div>
+        </div>
           {/* Result-moment entry offer: the contract's Plus entitlements. No wait offer: the pricing contract
               has no faster paid path (waitOffered is absent; "faster free tier" is a forbidden claim). */}
           <BottomSheet
@@ -1033,7 +1039,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               ]}
             />
           </BottomSheet>
-        </div>
+        </>
       ) : null}
 
     </form>
