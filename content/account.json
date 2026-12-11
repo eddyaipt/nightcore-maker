@@ -23,6 +23,7 @@
             ],
             "status": "working",
             "recordKey": "plan-price",
+            "observedAt": "2026-12-04",
             "sourceUrl": "https://nightcoremaker.app/pricing/"
           },
           {
@@ -32,6 +33,7 @@
             ],
             "status": "working",
             "recordKey": "plan-songs",
+            "observedAt": "2026-12-04",
             "sourceUrl": "https://nightcoremaker.app/pricing/"
           },
           {
@@ -41,6 +43,7 @@
             ],
             "status": "working",
             "recordKey": "plan-batch",
+            "observedAt": "2026-12-04",
             "sourceUrl": "https://nightcoremaker.app/pricing/"
           },
           {
@@ -50,6 +53,7 @@
             ],
             "status": "working",
             "recordKey": "plan-minutes",
+            "observedAt": "2026-12-04",
             "sourceUrl": "https://nightcoremaker.app/pricing/"
           },
           {
@@ -59,10 +63,11 @@
             ],
             "status": "working",
             "recordKey": "plan-setups",
+            "observedAt": "2026-12-04",
             "sourceUrl": "https://nightcoremaker.app/pricing/"
           }
         ],
-
+        "lastCheckedAt": "2026-12-04"
       }
     },
     {

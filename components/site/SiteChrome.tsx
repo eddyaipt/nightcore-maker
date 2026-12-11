@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { AccountArea } from "@/components/AccountArea";
 import type { SiteConfig } from "@/lib/content";
@@ -33,6 +33,33 @@ export function SiteHeader({
   const path = currentPath ?? fromRouter ?? "/";
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [path]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      const inBtn = btnRef.current?.contains(target) ?? false;
+      const inPanel = panelRef.current?.contains(target) ?? false;
+      if (!inBtn && !inPanel) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -57,6 +84,7 @@ export function SiteHeader({
       <AccountArea className="bar-account" />
       <button
         type="button"
+        ref={btnRef}
         className="menu-btn"
         aria-expanded={open}
         aria-controls={menuId}
@@ -64,17 +92,17 @@ export function SiteHeader({
       >
         {open ? "Close" : "Menu"}
       </button>
-      {open && (
-      <div id={menuId} className="menu-panel">
-        {config.nav.map((link) => (
-          <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
-            {link.label}
-          </a>
-        ))}
-        <AccountArea layout="list" />
-      </div>
-      )}
-      </div>
+        </div>
+        {open && (
+        <div id={menuId} ref={panelRef} className="menu-panel">
+          {config.nav.map((link) => (
+            <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
+              {link.label}
+            </a>
+          ))}
+          <AccountArea layout="list" />
+        </div>
+        )}
     </header>
     </>
   );

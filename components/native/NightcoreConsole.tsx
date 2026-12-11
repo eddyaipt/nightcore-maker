@@ -690,7 +690,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           name="file"
           data-tool-input="file"
           aria-label={ui.chooseFile}
-          accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,.mp3,.wav"
+          accept="audio/*,video/mp4,video/webm,video/quicktime,.mp3,.wav,.mp4,.m4a,.m4v,.aac,.ogg,.oga,.opus,.flac,.webm,.mov"
           ref={fileInputRef}
           hidden
         />
