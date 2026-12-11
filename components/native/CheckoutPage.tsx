@@ -44,17 +44,21 @@ export default function CheckoutPage({ content, config }: PageProps) {
           </div>
         </section>
 
-        {limits?.table ? (
+        {limits ? (
           <section className="sec" id={limits.id}>
             <div className="prose">
               <h2>{limits.title}</h2>
               <RichText text={limits.body ?? ""} />
             </div>
+            {limits.table ? (
             <div className="table-box">
               <table>
                 <caption>{limits.table.caption}</caption>
                 <thead>
-                  <tr>{limits.table.columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr>
+                  <tr>
+                    <th scope="col" aria-label="Feature"><span className="sr-only">Feature</span></th>
+                    {limits.table.columns.map((column) => <th key={column} scope="col">{column}</th>)}
+                  </tr>
                 </thead>
                 <tbody>
                   {limits.table.rows.map((row) => (
@@ -67,6 +71,7 @@ export default function CheckoutPage({ content, config }: PageProps) {
                 </tbody>
               </table>
             </div>
+            ) : null}
           </section>
         ) : null}
 

@@ -778,12 +778,11 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       ) : null}
 
       <button
-        className="btn-secondary"
+        className="quiet-link"
         type="button"
         aria-expanded={moreOpen}
         aria-controls="more-options"
         onClick={() => setMoreOpen((value) => !value)}
-        style={loaded ? undefined : { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}
       >
         {ui.moreOptions}
       </button>
@@ -823,7 +822,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             </select>
           </label>
           <button
-            className="btn-secondary"
+            className="quiet-link"
             type="button"
             aria-expanded={apart}
             aria-controls="pitch-row"
@@ -1001,10 +1000,10 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             </p>
           ) : null}
           <div className="transport">
-            <button className="dl" type="button" onClick={() => void download("wav")}>
+            <button className="dl" type="button" data-shipsite-export="wav" onClick={() => void download("wav")}>
               {ui.downloadWav}
             </button>
-            <button className="dl" type="button" onClick={() => void download("mp3")}>
+            <button className="dl" type="button" data-shipsite-export="mp3" onClick={() => void download("mp3")}>
               {ui.downloadMp3}
             </button>
           </div>
