@@ -22,7 +22,7 @@
     {
       "id": "how-payment-works",
       "title": "How payment works",
-      "body": "Card payments are hosted by Waffo over a secure connection: you pay on Waffo's checkout page, and this site never sees or stores your card number. Your subscription renews monthly, and you can manage or cancel it at any time from the billing portal linked on the pricing page. Refunds are handled under Waffo's platform refund policies; ask through the contact form and we take it from there."
+      "body": "Card payments are hosted by Waffo over a secure connection: you pay on Waffo's checkout page, and this site never sees or stores your card number. You can buy without signing in: the payment is kept against the email you enter at checkout, and signing in later with that same email attaches the plan to your account, so you find it on any device. Your subscription renews monthly, and you can manage or cancel it at any time from the billing portal linked on the pricing page. Refunds are handled under Waffo's platform refund policies; ask through the contact form and we take it from there."
     },
     {
       "id": "if-something-goes-wrong",

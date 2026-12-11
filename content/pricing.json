@@ -25,7 +25,7 @@
     {
       "id": "plans",
       "title": "Pick your plan",
-      "body": "The free tier is for making a few nightcore songs a month without an account. The paid plans are for people who make more: more songs each month, longer files, bigger batches, and speed-and-pitch setups that stay saved between visits. Plus $2.99/month and Studio $4.99/month, both billed monthly. Secure checkout; cancel anytime.",
+      "body": "The free tier is for making a few nightcore songs a month without an account. The paid plans are for people who make more: more songs each month, longer files, bigger batches, and speed-and-pitch setups that stay saved between visits. Plus $2.99/month and Studio $4.99/month, both billed monthly. Secure checkout; cancel anytime. You can buy without an account: the plan is kept against the email you pay with, and signing in with that email brings it to your account on any device.",
       "items": [
         {
           "title": "Free — $0",
@@ -48,6 +48,7 @@
       "table": {
         "caption": "Plan limits compared",
         "columns": [
+          "Plan",
           "Free",
           "Plus",
           "Studio"

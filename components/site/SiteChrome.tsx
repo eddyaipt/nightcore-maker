@@ -3,6 +3,7 @@
 import { useId, useRef, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { AccountArea } from "@/components/AccountArea";
+import FunnelEvents from "@/components/site/FunnelEvents";
 import type { SiteConfig } from "@/lib/content";
 
 function BrandMark() {
@@ -62,6 +63,7 @@ export function SiteHeader({
 
   return (
     <>
+      <FunnelEvents />
       <a className="skip" href="#main">Skip to content</a>
       <header className="site-header">
         <div className="header-row">
