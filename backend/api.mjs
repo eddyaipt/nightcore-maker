@@ -931,7 +931,7 @@ async function guestAccount(env) {
     )
       .bind(token, accountId, now, isoIn(SESSION_DAYS * 86400_000))
       .run();
-    return { accountId, token };
+    return { accountId, token, email };
   } catch (error) {
     console.error("guest account failed", error);
     return null;
@@ -959,14 +959,17 @@ async function handleCheckout(request, env) {
   if (!productByPlan(env, plan)) return redirect("/pricing/?state=not_open");
   if (!paymentsConfigured(env)) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
   let session = await currentSession(request, env);
+  let guest = null;
   if (!session) {
-    /* A signed-out buyer signs in first: the purchase belongs to an account
-       they can reach from another device. After Google, the return cookie
-       sends them straight back to this checkout, same plan, no second press. */
-    const back = "/api/pay/checkout?plan=" + encodeURIComponent(plan);
-    return redirect("/api/auth/google/start?returnTo=" + encodeURIComponent(back), 303);
+    /* A signed-out buyer goes straight to checkout on a guest account: paying
+       never waits on a sign-in screen. The purchase belongs to the guest
+       account; the existing reconcilePaidEvents on a later Google sign-in
+       carries the subscription over to the account they then reach. */
+    guest = await guestAccount(env);
+    if (!guest) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
+    await recordServerEvent(env, "checkout_gate", "/api/pay/checkout", { mode: "guest", plan }, sid);
   }
-  const accountId = String(session.account_id || session.accountId || "");
+  const accountId = session ? String(session.account_id || session.accountId || "") : String(guest.accountId || "");
   if (!accountId) return redirect("/checkout/?plan=" + encodeURIComponent(plan) + "&state=unavailable");
   /* A buyer already on this tier (or a higher one) does not buy it twice:
      the account's active subscription answers, and the portal is where they
@@ -996,10 +999,18 @@ async function handleCheckout(request, env) {
       storeId: credentials.storeId,
       successUrl: origin + "/api/pay/return?plan=" + encodeURIComponent(plan) + "&state=success",
       cancelUrl: origin + "/checkout/?plan=" + encodeURIComponent(plan) + "&state=cancelled",
-      buyerEmail: session.email || undefined,
+      buyerEmail: (session && session.email) || (guest ? guest.email : undefined),
     });
     if (!created || !created.checkoutUrl) throw new Error("no checkout url");
     await recordServerEvent(env, "checkout_started", "/api/pay/checkout", { plan, mode: credentials.environment, project: projectId || undefined }, sid);
+    if (guest && guest.token) {
+      /* The guest session rides on the redirect to Waffo, so the visitor who
+         comes back to the site is signed in as the account that paid. */
+      return redirectWithCookies(created.checkoutUrl, 303, [
+        sessionCookie(guest.token, SESSION_DAYS * 86400),
+        hintCookie(SESSION_DAYS * 86400),
+      ]);
+    }
     return redirect(created.checkoutUrl, 303);
   } catch (error) {
     console.error("checkout failed", error);
