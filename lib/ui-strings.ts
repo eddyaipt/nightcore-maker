@@ -54,7 +54,7 @@ export interface UiStrings {
 
 const en: UiStrings = {
   dropTitle: "Drop your song here",
-  dropSub: "MP3 or WAV, up to 100 MB. It stays on this device.",
+  dropSub: "MP3, WAV, MP4, M4A, OGG, FLAC or WebM, up to 100 MB. It stays on this device.",
   chooseFile: "Choose file",
   startingPoint: "Starting point",
   setPitchApart: "Set pitch apart from speed",
@@ -98,7 +98,7 @@ const en: UiStrings = {
   exampleBlow: "Blow the Man Down",
   examplePublicCredit: "U.S. Navy Band, public domain (Wikimedia Commons).",
   errTooBig: "This file is over the 100 MB a browser can hold. Trim it or use a smaller file.",
-  errUnreadable: "This file could not be read — try an MP3 or WAV.",
+  errUnreadable: "This file could not be read — try MP3, WAV, MP4, M4A, OGG, FLAC or WebM.",
   errExport: "The download failed. Your preview is still here.",
   errNothingToExport: "Make a nightcore first, then download it.",
   fileAdded: "Song added",

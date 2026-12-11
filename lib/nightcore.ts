@@ -39,18 +39,24 @@ export function formatClock(seconds: number): string {
   return `${m}:${s < 10 ? "0" : ""}${s}`;
 }
 
+const AUDIO_EXTENSIONS = [
+  ".mp3", ".wav", ".mp4", ".m4a", ".m4v", ".aac", ".ogg", ".oga", ".opus",
+  ".flac", ".webm", ".mov", ".wma",
+];
+
+const AUDIO_MIME_TYPES = new Set([
+  "audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/wave",
+  "audio/mp4", "audio/aac", "audio/ogg", "audio/opus", "audio/flac",
+  "audio/x-m4a", "audio/x-flac", "audio/x-ms-wma",
+  "video/mp4", "video/webm", "video/quicktime", "video/x-m4v",
+]);
+
 export function acceptedAudioFile(file: File): boolean {
   const name = file.name.toLowerCase();
   const type = (file.type || "").toLowerCase();
-  return (
-    name.endsWith(".mp3") ||
-    name.endsWith(".wav") ||
-    type === "audio/mpeg" ||
-    type === "audio/mp3" ||
-    type === "audio/wav" ||
-    type === "audio/x-wav" ||
-    type === "audio/wave"
-  );
+  if (AUDIO_EXTENSIONS.some((ext) => name.endsWith(ext))) return true;
+  if (type.startsWith("audio/")) return true;
+  return AUDIO_MIME_TYPES.has(type);
 }
 
 function emptyBuffer(): AudioBuffer {
@@ -109,13 +115,25 @@ function decodeWavFallback(bytes: ArrayBuffer): AudioBuffer | null {
 }
 
 export async function decodeAudioBytes(bytes: ArrayBuffer): Promise<AudioBuffer> {
+  const slice = () => bytes.slice(0);
   try {
     const ctx = new OfflineAudioContext(2, 1, SAMPLE_RATE);
-    const decoded = await ctx.decodeAudioData(bytes.slice(0));
+    const decoded = await ctx.decodeAudioData(slice());
     if (decoded.length > 0) return decoded;
     return emptyBuffer();
   } catch {
-    const fallback = decodeWavFallback(bytes.slice(0));
+    // Some browsers only decode compressed formats on a live AudioContext.
+    let temp: AudioContext | null = null;
+    try {
+      temp = new AudioContext();
+      const decoded = await temp.decodeAudioData(slice());
+      if (decoded.length > 0) return decoded;
+    } catch {
+      // fall through to the WAV parser
+    } finally {
+      temp?.close().catch(() => {});
+    }
+    const fallback = decodeWavFallback(slice());
     if (fallback) return fallback;
     throw new Error("decode");
   }
