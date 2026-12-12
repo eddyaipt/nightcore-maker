@@ -106,8 +106,8 @@
           }
         ]
       }
-  },
-  {
+    },
+    {
       "id": "faq",
       "title": "Billing questions",
       "body": "The short answers to what people ask before subscribing. The plan table above carries the limits themselves."
