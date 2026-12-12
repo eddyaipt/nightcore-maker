@@ -25,13 +25,14 @@ export default function CheckoutPage({ content, config }: PageProps) {
             </p>
             <ul>
               {plans.items?.map((item) => {
+                const price = item.title === "Plus" ? "$2.99/month" : item.title === "Studio" ? "$4.99/month" : "";
                 const planId = item.title === "Plus" ? "plus" : item.title === "Studio" ? "studio" : "";
                 return (
                   <li key={item.title}>
                     <strong>{item.title}</strong> — <RichText text={item.body ?? ""} />{" "}
                     {planId ? (
                       <a className="btn-primary plan-btn" href={`/api/pay/checkout?plan=${planId}`} data-shipsite-checkout="true" data-product={planId}>
-                        Get {item.title}
+                        Get {item.title} — {price}
                       </a>
                     ) : null}
                   </li>

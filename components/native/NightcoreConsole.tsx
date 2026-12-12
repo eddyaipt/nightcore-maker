@@ -619,7 +619,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       ? {
           id: "studio",
           tierId: "studio",
-          button: paymentsReady ? "Get Studio" : "Get Studio — coming soon",
+          button: paymentsReady ? "Get Studio — $4.99/month" : "Get Studio — coming soon",
           terms: (
             <>
               Monthly subscription, cancel anytime from the billing portal · Refunds follow the{" "}
@@ -631,7 +631,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       : {
           id: "plus",
           tierId: "plus",
-          button: paymentsReady ? "Get Plus" : "Get Plus — coming soon",
+          button: paymentsReady ? "Get Plus — $2.99/month" : "Get Plus — coming soon",
           terms: (
             <>
               Monthly subscription, cancel anytime from the billing portal · Refunds follow the{" "}
@@ -1026,11 +1026,17 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               offer={offer}
               moment="result"
               title="Faster work, saved setups and a cleaner top end"
-              bullets={[
-                "Everything in Free",
-                "Save up to 20 speed and pitch setups",
-                "Add a light treble lift on export",
-              ]}
+              bullets={nextTier === "plus"
+                ? [
+                    "60 nightcores a month, up from 30 on the free tier",
+                    "Songs up to 20 minutes long, up from 15",
+                    "Save 20 speed and pitch setups, plus a light treble lift at export",
+                  ]
+                : [
+                    "200 nightcores a month, up from 60 on Plus",
+                    "Songs up to 30 minutes long, up from 20",
+                    "20 songs in one batch and 100 saved setups",
+                  ]}
             />
           </BottomSheet>
         </div>

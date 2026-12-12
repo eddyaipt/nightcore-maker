@@ -46,8 +46,9 @@ const PLANS = [
     amount_usd: 2.99,
     period: "month",
     entitlements: [
-      "Unlimited nightcores in your browser",
-      "20 saved setups",
+      "60 nightcores a month, up from 30 on the free tier",
+      "Songs up to 20 minutes long, up from 15",
+      "20 saved speed-and-pitch setups",
       "Light treble lift at export",
       "WAV and 320 kbps MP3, no watermark",
     ],
@@ -58,9 +59,11 @@ const PLANS = [
     amount_usd: 4.99,
     period: "month",
     entitlements: [
-      "Everything Plus gives",
-      "100 saved setups",
+      "200 nightcores a month, up from 60 on Plus",
+      "Songs up to 30 minutes long, up from 20",
       "20 songs in one batch",
+      "100 saved speed-and-pitch setups",
+      "Light treble lift at export",
       "WAV and 320 kbps MP3, no watermark",
     ],
   },
@@ -827,9 +830,10 @@ async function handleSetups(request, env, path) {
       )
         .bind(id, session.account_id, setup.name, setup.rate, setup.semitones, setup.treble ? 1 : 0, now)
         .run();
-      /* first_paid_use: the paid lane (setup storage, Plus/Studio) ran for the
-         first time after the purchase — once per user, guarded by the event
-         itself keyed on the account id. */
+      /* Post-payment use is counted (conversion check step 5): the first run
+         of the paid lane records first_paid_use once per account, and every
+         further paid-lane run records paid_use, so "did the buyer actually
+         use what they paid for" is measurable per account and plan. */
       if (plan !== "free") {
         try {
           const seen = await env.DB.prepare(
@@ -839,9 +843,11 @@ async function handleSetups(request, env, path) {
             .first();
           if (!Number(seen?.n || 0)) {
             await recordServerEvent(env, "first_paid_use", "/api/setups", { plan }, session.account_id);
+          } else {
+            await recordServerEvent(env, "paid_use", "/api/setups", { plan }, session.account_id);
           }
         } catch (error) {
-          console.error("first_paid_use event failed", error);
+          console.error("paid use event failed", error);
         }
       }
       return json({ setup: { id, ...setup, createdAt: now } }, 201);
