@@ -173,6 +173,11 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
     if (!job) return;
     jobRef.current = null;
     track("tool_job", { ...job, outcome });
+    // First job a paid tier actually runs: the paid lane in the funnel.
+    if (tierRef.current !== "free" && !paidUseRef.current) {
+      paidUseRef.current = true;
+      track("first_paid_use", { plan: tierRef.current });
+    }
   }, []);
 
   useEffect(() => {
@@ -643,6 +648,20 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const nextTier = tier === "free" ? "plus" : "studio";
   const resultOpen = made !== null && phase === "done" && !sheetClosed;
 
+  // Paid-funnel events: price_view when the result's offer card shows prices.
+  const tierRef = useRef(tier);
+  useEffect(() => {
+    tierRef.current = tier;
+  }, [tier]);
+  const paidUseRef = useRef(false);
+  const priceShownRef = useRef(false);
+  useEffect(() => {
+    if (resultOpen && paymentsReady && !priceShownRef.current) {
+      priceShownRef.current = true;
+      track("price_view", { where: "tool" });
+    }
+  }, [resultOpen, paymentsReady]);
+
   return (
     <PaywallMoments>
     <RecoveryBanner />
@@ -789,7 +808,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       <div
         className="more-options"
         id="more-options"
-        hidden={loaded && !moreOpen ? true : undefined}
+        hidden={!moreOpen ? true : undefined}
       >
           <label className="pillfield">
             <span>{ui.speedRatio}</span>
@@ -972,27 +991,19 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               />{" "}
               {ui.abOriginal}
             </label>
-            <div className="volgrp" role="group" aria-label={ui.volumeLabel}>
-              <button
-                className="vol"
-                type="button"
-                aria-label="Volume down"
-                onClick={() => changeVolume(-0.1)}
-              >
-                −
-              </button>
-              <span className="volread" aria-live="polite">
-                {Math.round(volume * 100)}%
-              </span>
-              <button
-                className="vol"
-                type="button"
-                aria-label="Volume up"
-                onClick={() => changeVolume(0.1)}
-              >
-                +
-              </button>
-            </div>
+            <input
+              type="range"
+              className="vol"
+              aria-label={ui.volumeLabel}
+              min={0}
+              max={1}
+              step={0.1}
+              value={volume}
+              onChange={(event) => changeVolume(Number(event.target.value) - volume)}
+            />
+            <span className="volread" aria-live="polite">
+              {Math.round(volume * 100)}%
+            </span>
           </div>
           {exportError ? (
             <p className="errline" role="alert">

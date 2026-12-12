@@ -2,7 +2,7 @@
   "title": "Nightcore Maker – Make Nightcore Songs Online Free",
   "description": "Turn any song you own into nightcore right in your browser. Raise speed and pitch together, listen to a preview, and download the full track as MP3 or WAV. No sign-up.",
   "h1": "Nightcore Maker – Make Nightcore Songs Online Free",
-  "heroText": "Raise a song's speed and pitch in this browser tab, hear the preview, then download the full MP3 or WAV. The file stays on your device.",
+  "heroText": "Raise a song's speed and pitch in this browser tab, then download the full MP3 or WAV.",
   "ctas": [
     {
       "label": "Make a nightcore song",
@@ -19,7 +19,7 @@
     {
       "id": "tool",
       "title": "Make nightcore in your browser",
-      "body": "Pick an MP3 or WAV. Speed runs from 1.05× to 2.0×. Pitch rises with the speed, or holds the original key under More options. The change plays at once."
+      "body": "Pick an MP3 or WAV. Speed runs from 1.05× to 2.0×, and the change plays at once."
     },
     {
       "id": "answer",
@@ -37,7 +37,7 @@
         },
         {
           "title": "Set the speed",
-          "body": "Pick any speed from 1.05x to 2.0x. The pitch rises with the speed, or holds steady if you want to keep the original key. The classic nightcore sound sits around 1.35x, which raises the pitch by roughly five semitones."
+          "body": "Pick any speed from 1.05x to 2.0x. The classic nightcore sound sits around 1.35x, which raises the pitch by roughly five semitones. The change is rendered with the browser's built-in [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)."
         },
         {
           "title": "Preview it",
@@ -52,7 +52,7 @@
     {
       "id": "limits",
       "title": "What the free tier gives you",
-      "body": "You can use Nightcore Maker free, without an account, and download the full song. The free tier allows 30 songs a month, files up to 15 minutes, one song at a time, and no saved speed-and-pitch setups. The paid plans raise those ceilings; the [pricing page](/pricing/) has the numbers."
+      "body": "Use it free, without an account: 30 songs a month, files up to 15 minutes. The paid plans raise those ceilings; the [pricing page](/pricing/) has the numbers."
     },
     {
       "id": "try",

@@ -1,6 +1,10 @@
+"use client";
+
+import { useEffect } from "react";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { FaqList, RichText, type CopyFaq } from "@/components/site/Sections";
 import RecoveryBanner from "@/components/RecoveryBanner";
+import { track } from "@/lib/events";
 import type { PageProps } from "./types";
 
 type PlanItem = { title?: string; body?: string };
@@ -11,6 +15,10 @@ export default function PricingPage({ content, config }: PageProps) {
   const [plans, comparison, faqSection] = content.sections;
   const items = (plans?.items ?? []) as PlanItem[];
   const table = comparison?.table;
+  // The pricing page shows prices: report price_view for the paid funnel.
+  useEffect(() => {
+    track("price_view", { where: "pricing" });
+  }, []);
   return (
     <div className="wrap">
       <SiteHeader config={config} />
