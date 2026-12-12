@@ -17,12 +17,6 @@ export default function HomePage({ content, config }: PageProps) {
             <h1>{content.h1}</h1>
             <p className="lede">{content.heroText ?? "Turn a song on your device into nightcore: hear the preview, then download the whole sped-up version."}</p>
 
-            <img
-              className="hero-media"
-              src="/images/booth-hands.png"
-              alt="A hand rests on a laptop trackpad at a dark desk beside a mug"
-            />
-            <p className="attrib">Photo: Junior Teixeira via Pexels</p>
           </div>
           <NightcoreConsole ui={uiStringsFor(language)} />
         </section>
@@ -45,6 +39,12 @@ export default function HomePage({ content, config }: PageProps) {
             <div className="reading">
               <h2>{answer.title}</h2>
               {answer.body ? <RichText text={answer.body} /> : null}
+              <img
+                className="hero-media"
+                src="/images/booth-hands.png"
+                alt="A hand rests on a laptop trackpad at a dark desk beside a mug"
+              />
+              <p className="attrib">Photo: Junior Teixeira via Pexels</p>
               <figure className="guide-figure">
                 <img src="/images/pitch-with-speed.svg" alt="Pitch rising about four semitones as speed reaches 1.25×, beside a flat line that holds the original key" width={760} height={220} />
                 <figcaption>Classic nightcore lifts pitch with speed. Hold steady keeps the original key.</figcaption>

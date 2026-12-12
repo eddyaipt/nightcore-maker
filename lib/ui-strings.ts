@@ -54,7 +54,7 @@ export interface UiStrings {
 
 const en: UiStrings = {
   dropTitle: "Drop your song here",
-  dropSub: "MP3, WAV, MP4, M4A, OGG, FLAC or WebM, up to 100 MB. It stays on this device.",
+  dropSub: "MP3, WAV, MP4, M4A, OGG, FLAC or WebM, up to 100 MB. Nothing is uploaded.",
   chooseFile: "Choose file",
   startingPoint: "Starting point",
   setPitchApart: "Set pitch apart from speed",

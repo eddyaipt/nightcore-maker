@@ -77,9 +77,9 @@ const PLANS = [
    page's comparison table shows (songs per month 30/60/200, songs per batch
    1/1/20, longest file 15/20/30 minutes, saved setups 0/20/100). */
 const TIER_LIMITS = {
-  free: { songsPerMonth: 30, batch: 1, maxFileMinutes: 15, setups: 0, treble: false },
-  plus: { songsPerMonth: 60, batch: 1, maxFileMinutes: 20, setups: 20, treble: true },
-  studio: { songsPerMonth: 200, batch: 20, maxFileMinutes: 30, setups: 100, treble: true },
+  free: { songsPerMonth: 30, batch: 1, maxFileMinutes: 15, setups: 0, effects: 0, treble: false },
+  plus: { songsPerMonth: 60, batch: 1, maxFileMinutes: 20, setups: 20, effects: 1, treble: true },
+  studio: { songsPerMonth: 200, batch: 20, maxFileMinutes: 30, setups: 100, effects: 1, treble: true },
 };
 
 function tierOf(planId) {

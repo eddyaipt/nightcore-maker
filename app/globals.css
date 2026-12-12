@@ -106,6 +106,7 @@ input[type="range"]{accent-color:var(--accent);flex:1;min-height:44px}
 .volgrp{display:flex;align-items:center;gap:6px}
 .vol{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:var(--radius-sm);border:2px solid var(--line);background:transparent;color:var(--text);font:inherit;font-weight:700;font-size:22px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .vol:hover{border-color:var(--text);background:var(--surface-2)}
+input[type="range"].vol{width:120px;height:44px;min-width:0;min-height:44px;border:none;background:transparent;cursor:pointer;accent-color:var(--accent);padding:0}
 .vol:active{background:#382a31}
 .volread{min-width:44px;text-align:center;font-weight:600;color:var(--text);font-size:14px;font-variant-numeric:tabular-nums}
 .time{color:var(--muted);font-size:15px}

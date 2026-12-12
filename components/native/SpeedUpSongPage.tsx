@@ -10,7 +10,7 @@ export default function SpeedUpSongPage({ content, config }: PageProps) {
       <SiteHeader config={config} />
       <main id="main">
         <section className="page-head">
-          <h1>{content.h1}</h1>
+          <h1 className="text-display">{content.h1}</h1>
           <div className="lede">
             <RichText text={content.heroText ?? ""} />
           </div>
