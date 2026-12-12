@@ -198,9 +198,12 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     const ready = account.status === "signed-out" && account.signInReady;
     return (
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
-        {ready
-          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
-          : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{account.status === "loading" ? words.signIn : words.comingSoon}</button>}
+        {/* An anchor whenever sign-in is not known to be unavailable: the control works
+            from the server-rendered HTML with no fetch, so a click always reaches Google.
+            Only /api/auth/config answering sign_in_ready:false keeps the disabled button. */}
+        {account.status !== "signed-out" || account.signInReady
+          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here || "/")}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
+          : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{words.comingSoon}</button>}
       </div>
     );
   }

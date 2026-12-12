@@ -40,7 +40,7 @@ export default function PricingPage({ content, config }: PageProps) {
                     <RichText text={item.body ?? ""} />
                     {paid ? (
                       <a className="btn-primary plan-btn" href={`/api/pay/checkout?plan=${planId}`} data-shipsite-checkout="true" data-product={planId}>
-                        Get {isPlus ? "Plus" : "Studio"}
+                        {isPlus ? "Get Plus — $2.99/month" : "Get Studio — $4.99/month"}
                       </a>
                     ) : (
                       <a className="btn-primary plan-btn" href="/#nightcore-tool">Make a nightcore</a>
