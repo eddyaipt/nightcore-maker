@@ -1,6 +1,6 @@
 {
   "title": "Nightcore Maker – Make Nightcore Songs Online Free",
-  "description": "Turn any song you own into nightcore right in your browser. Raise speed and pitch together, listen to a preview, and download the full track as MP3 or WAV. No sign-up.",
+  "description": "Turn any song you own into nightcore right in your browser. Raise speed and pitch together, listen to a preview, and download the full track as MP3 or WAV. Preview free, no sign-up; sign in with Google to download.",
   "h1": "Nightcore Maker – Make Nightcore Songs Online Free",
   "heroText": "Raise a song's speed and pitch in this browser tab, then download the full MP3 or WAV.",
   "ctas": [
@@ -52,7 +52,7 @@
     {
       "id": "limits",
       "title": "What the free tier gives you",
-      "body": "Use it free, without an account: 30 songs a month, files up to 15 minutes. The paid plans raise those ceilings; the [pricing page](/pricing/) has the numbers."
+      "body": "Previewing is free, with no account and no sign-up: 3 full songs a month to download once you sign in, files up to 15 minutes. The paid plans raise those ceilings; the [pricing page](/pricing/) has the numbers."
     },
     {
       "id": "try",
@@ -67,7 +67,7 @@
     },
     {
       "question": "Do I need an account to make a nightcore song?",
-      "answer": "No. The free tier runs in your browser with no sign-up: choose a file, preview the sped-up result, and download it. An account is only for the paid plans, which raise the monthly and file-length ceilings."
+      "answer": "Previewing needs no account: choose a file and hear the sped-up result right in your browser. Signing in with Google unlocks the full WAV and MP3 downloads — 3 songs a month on the free tier. The paid plans raise the monthly and file-length ceilings."
     },
     {
       "question": "Where is my song processed?",
@@ -117,7 +117,7 @@
             "name": "Do I need an account to make a nightcore song?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. The free tier runs in your browser with no sign-up: choose a file, preview the sped-up result, and download it. An account is only for the paid plans."
+              "text": "No. Previewing needs no account: choose a file and hear the sped-up result right in your browser. Signing in with Google unlocks the downloads. The paid plans raise the limits."
             }
           },
           {

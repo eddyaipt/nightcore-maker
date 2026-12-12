@@ -34,7 +34,8 @@ const PLANS = [
     amount_usd: 0,
     period: "month",
     entitlements: [
-      "Whole songs rendered free in your browser, no account needed",
+      "Preview and play whole songs free in your browser, no account needed",
+      "3 songs a month to download — sign in with Google to download",
       "1 song in one batch",
       "Whole-song WAV and 320 kbps MP3 download, no watermark",
       "No saved setups, no treble lift",
@@ -46,7 +47,7 @@ const PLANS = [
     amount_usd: 2.99,
     period: "month",
     entitlements: [
-      "60 nightcores a month, up from 30 on the free tier",
+      "60 nightcores a month, up from 3 on the free tier",
       "Songs up to 20 minutes long, up from 15",
       "20 saved speed-and-pitch setups",
       "Light treble lift at export",
@@ -74,10 +75,10 @@ const PLANS = [
 ];
 
 /* The pricing contract's own numbers, per tier — the same ones the pricing
-   page's comparison table shows (songs per month 30/60/200, songs per batch
+   page's comparison table shows (songs per month 3/60/200, songs per batch
    1/1/20, longest file 15/20/30 minutes, saved setups 0/20/100). */
 const TIER_LIMITS = {
-  free: { songsPerMonth: 30, batch: 1, maxFileMinutes: 15, setups: 0, effects: 0, treble: false },
+  free: { songsPerMonth: 3, batch: 1, maxFileMinutes: 15, setups: 0, effects: 0, treble: false },
   plus: { songsPerMonth: 60, batch: 1, maxFileMinutes: 20, setups: 20, effects: 1, treble: true },
   studio: { songsPerMonth: 200, batch: 20, maxFileMinutes: 30, setups: 100, effects: 1, treble: true },
 };
@@ -866,6 +867,69 @@ async function handleSetups(request, env, path) {
   return json({ deleted: true, id });
 }
 
+/* ------------------------------------------------ monthly download usage */
+
+/* Per-account monthly download usage: the free plan's 3 songs/month and the
+   paid quotas are enforced here, per account, per calendar month (UTC).
+   Previews are free and never counted; only downloads consume a song. */
+function usageMonth() {
+  const now = new Date();
+  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+async function handleUsage(request, env) {
+  if (!env.DB) return json({ error: "db_unavailable" }, 503);
+  const auth = await requireAccount(request, env);
+  if (auth.error) return auth.error;
+  const { session, plan } = auth;
+  const month = usageMonth();
+  const limit = TIER_LIMITS[tierOf(plan)]?.songsPerMonth ?? 0;
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS monthly_usage (account_id TEXT NOT NULL, month TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL, PRIMARY KEY (account_id, month))",
+  ).run();
+  if (request.method === "GET") {
+    const row = await env.DB.prepare(
+      "SELECT count FROM monthly_usage WHERE account_id = ? AND month = ?",
+    )
+      .bind(session.account_id, month)
+      .first();
+    const count = Number(row?.count || 0);
+    return json({ month, count, limit, remaining: Math.max(0, limit - count), plan });
+  }
+  if (request.method === "POST") {
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {
+      body = {};
+    }
+    if (body?.action !== "consume") return json({ error: "invalid_action" }, 400);
+    await env.DB.prepare(
+      "INSERT INTO monthly_usage (account_id, month, count, updated_at) VALUES (?, ?, 0, ?) ON CONFLICT (account_id, month) DO NOTHING",
+    )
+      .bind(session.account_id, month, new Date().toISOString())
+      .run();
+    /* Atomic consume: the row only moves when count < limit, so two tabs
+       cannot both spend the last song of the month. */
+    const bump = await env.DB.prepare(
+      "UPDATE monthly_usage SET count = count + 1, updated_at = ? WHERE account_id = ? AND month = ? AND count < ? RETURNING count",
+    )
+      .bind(new Date().toISOString(), session.account_id, month, limit)
+      .run();
+    const nextCount = bump.meta?.changes ? Number(bump.results?.[0]?.count) : null;
+    if (nextCount === null || !Number.isFinite(nextCount)) {
+      const row = await env.DB.prepare(
+        "SELECT count FROM monthly_usage WHERE account_id = ? AND month = ?",
+      )
+        .bind(session.account_id, month)
+        .first();
+      return json({ error: "monthly_limit_reached", count: Number(row?.count || 0), limit }, 403);
+    }
+    return json({ month, count: nextCount, limit, remaining: Math.max(0, limit - nextCount) });
+  }
+  return json({ error: "method_not_allowed" }, 405);
+}
+
 /* ---------------------------------------------------------------- payments */
 
 /* What is on sale: Plus $2.99/mo and Studio $4.99/mo, monthly only (owner
@@ -1523,6 +1587,7 @@ export async function handleApi(request, env) {
     if (path === "/api/setups" || path.startsWith("/api/setups/")) {
       return await handleSetups(request, env, path);
     }
+    if (path === "/api/usage") return await handleUsage(request, env);
     if (path === "/api/pay/plan") {
       /* The limits answer every caller with the limits of their own plan —
          the free one too — from the same numbers the Worker enforces. */
