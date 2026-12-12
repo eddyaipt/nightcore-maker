@@ -180,6 +180,34 @@
       "lastModified": "2026-12-07"
     },
     {
+      "path": "/refunds/",
+      "contentKey": "refund",
+      "title": "Refund Policy – Nightcore Maker",
+      "description": "Nightcore Maker refunds: cancel your plan anytime, and how to request a refund for a charge you did not intend.",
+      "index": true,
+      "canonical": "/refunds/",
+      "navLabel": "Refunds",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:a4041fdd119639c9b7ac23521b76d58dd6a40f39774578a3ffba2e5e3c3d9602",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
       "path": "/contact/",
       "contentKey": "contact",
       "title": "Contact – Nightcore Maker",
@@ -1348,7 +1376,7 @@
         },
         {
           "label": "Refunds",
-          "href": "/refund/"
+          "href": "/refunds/"
         }
       ]
     }
