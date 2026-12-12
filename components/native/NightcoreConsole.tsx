@@ -660,7 +660,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           terms: (
             <>
               Monthly subscription, cancel anytime from the billing portal · Refunds follow the{" "}
-              <a href="/refund/">refund policy</a>.
+              <a href="/refunds">refund policy</a>.
             </>
           ),
           href: paymentsReady ? "/api/pay/checkout?plan=studio" : null,
@@ -672,7 +672,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           terms: (
             <>
               Monthly subscription, cancel anytime from the billing portal · Refunds follow the{" "}
-              <a href="/refund/">refund policy</a>.
+              <a href="/refunds">refund policy</a>.
             </>
           ),
           href: paymentsReady ? "/api/pay/checkout?plan=plus" : null,
@@ -1125,7 +1125,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             <button type="button" className="linkish" onClick={() => void loadExample("/demo/blow-the-man-down.mp3", "blow-the-man-down.mp3")}>
               {ui.exampleBlow}
             </button>
-            <span>{ui.examplePublicCredit}</span>
+            <span>{ui.exampleBlowCredit}</span>
           </li>
         </ul>
       </div>

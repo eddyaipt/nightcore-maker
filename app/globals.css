@@ -158,8 +158,8 @@ dl.faq dd{margin:0;color:var(--muted)}
 .closing .btn-primary{width:auto;display:inline-flex;align-items:center;text-decoration:none}
 
 /* Legal / reading pages */
-.page-head{padding:var(--s5) 0 0;max-width:65ch;margin-left:auto;margin-right:auto}
-.prose{max-width:65ch;margin-left:auto;margin-right:auto}
+.page-head{padding:var(--s5) 0 0;max-width:65ch}
+.prose{max-width:65ch}
 .sec{padding:var(--s5) 0}
 .cards.cards-5{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s2);margin-top:var(--s4)}
 .cards-5 .card:nth-child(-n+3){grid-column:span 2}
@@ -284,7 +284,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,output:focus-visible,[t
 .outname { margin-top: 0.6rem; word-break: break-word; }
 .sec{padding:var(--s5) 0}
 .page-head{padding:var(--s5) 0 var(--s2)}
-.prose,.reading,.page-head{max-width:32.5rem;margin-left:auto;margin-right:auto}
+.prose,.reading,.page-head{max-width:32.5rem}
 .cards-5{grid-template-columns:repeat(6,1fr)}
 .cards-5 .card:nth-child(-n+3){grid-column:span 2}
 .cards-5 .card:nth-child(4){grid-column:2 / span 2}

@@ -70,6 +70,33 @@ export function CopySectionBlock({ section }: { section: CopySection }): ReactNo
           ))}
         </div>
       ) : null}
+      {section.table ? (
+        <div className="table-box">
+          <table>
+            {section.table.caption ? <caption>{section.table.caption}</caption> : null}
+            <thead>
+              <tr>
+                {section.table.columns.map((column) => (
+                  <th key={column} scope="col">{column}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {section.table.rows.map((row) => (
+                <tr key={row.cells[0]}>
+                  {row.cells.map((cell, index) =>
+                    index === 0 ? (
+                      <th key={index} scope="row">{cell}</th>
+                    ) : (
+                      <td key={index}>{cell}</td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
       {section.steps?.length ? (
         <ol className="steps">
           {section.steps.map((step) => (

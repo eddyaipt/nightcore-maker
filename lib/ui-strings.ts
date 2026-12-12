@@ -45,6 +45,7 @@ export interface UiStrings {
   exampleAnchors: string;
   exampleBlow: string;
   examplePublicCredit: string;
+  exampleBlowCredit: string;
   errTooBig: string;
   errUnreadable: string;
   errExport: string;
@@ -97,6 +98,7 @@ const en: UiStrings = {
   exampleAnchors: "Anchors Aweigh",
   exampleBlow: "Blow the Man Down",
   examplePublicCredit: "U.S. Navy Band, public domain (Wikimedia Commons).",
+  exampleBlowCredit: "U.S. Naval Academy Midshipmen Glee Club, public domain (Wikimedia Commons).",
   errTooBig: "This file is over the 100 MB a browser can hold. Trim it or use a smaller file.",
   errUnreadable: "This file could not be read — try MP3, WAV, MP4, M4A, OGG, FLAC or WebM.",
   errExport: "The download failed. Your preview is still here.",
