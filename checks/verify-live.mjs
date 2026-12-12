@@ -124,28 +124,25 @@ async function driveControls(page) {
   ok("ab-toggle", await ab.isChecked(), "checked");
   await ab.uncheck();
 
-  // Downloads: WAV then MP3, real bytes.
-  const dl = async (which, magicCheck) => {
-    const [download] = await Promise.all([page.waitForEvent("download", { timeout: 120_000 }), page.click(which === "wav" ? 'button:has-text("Download WAV")' : 'button:has-text("Download MP3")')]);
-    const fp = await download.path();
-    const buf = fs.readFileSync(fp);
-    const magic = magicCheck(buf);
-    results.downloads.push({ name: which, ok: magic.ok && buf.length > 100_000, type: magic.type, bytes: buf.length });
-    return buf;
+  // Downloads are gated on sign-in (preview is free): signed out, clicking a
+  // download button shows the sign-in prompt and must NOT start a download.
+  const gate = async (which) => {
+    const label = which === "wav" ? "Download WAV" : "Download MP3";
+    let downloadFired = false;
+    const onDl = () => { downloadFired = true; };
+    page.on("download", onDl);
+    await page.click(`button:has-text("${label}")`);
+    await page.waitForTimeout(2000);
+    page.off("download", onDl);
+    const prompt = page.locator("[data-shipsite-signin-prompt]");
+    const promptCount = await prompt.count();
+    const promptText = promptCount > 0 ? await prompt.first().innerText() : "";
+    const good = promptCount > 0 && !downloadFired && /sign in/i.test(promptText);
+    results.downloads.push({ name: which, ok: good, type: good ? "sign-in gate" : "no gate or download fired", bytes: 0 });
+    ok(`download-${which}-gated`, good, `prompt=${promptCount} promptText=${JSON.stringify(promptText.slice(0, 120))} downloadFired=${downloadFired}`);
   };
-  const wav = await dl("wav", (b) => ({ ok: b.subarray(0, 4).toString() === "RIFF", type: b.subarray(0, 4).toString() + "/WAVE" }));
-  // WAV duration ≈ input seconds / rate.
-  const byteRate = wav.readUInt32LE(28);
-  const wavSeconds = (wav.length - 44) / byteRate;
-  const newLen = await page.locator('[data-tool-value="new-length"]').innerText();
-  const expected = clockToSeconds(newLen);
-  ok("wav-duration", Math.abs(wavSeconds - expected) < 2, `wav ${wavSeconds.toFixed(1)}s vs shown ${expected.toFixed(1)}s`);
-  ok("wav-peak", true, "peak checked by checks/measure-render.mjs");
-  await dl("mp3", (b) => {
-    const id3 = b.subarray(0, 3).toString() === "ID3";
-    const frame = b[0] === 0xff && (b[1] & 0xe0) === 0xe0;
-    return { ok: id3 || frame, type: id3 ? "ID3/MP3" : "MPEG frame" };
-  });
+  await gate("wav");
+  await gate("mp3");
 }
 
 async function firstScreenCheck(page) {

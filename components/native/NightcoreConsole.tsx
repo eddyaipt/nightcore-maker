@@ -30,10 +30,11 @@ import {
   type PaywallOffer,
 } from "@/components/Paywall";
 import RecoveryBanner from "@/components/RecoveryBanner";
+import { useAccount } from "@/components/AccountArea";
 
 type Phase = "idle" | "working" | "done";
 
-// The pricing contract's limits (pricing.md): free 30 songs/month and 15-minute files; Plus 60/month and 20 minutes.
+// The pricing contract's limits (pricing.md): free 3 songs/month (previews free, downloads need sign-in) and 15-minute files; Plus 60/month and 20 minutes.
 
 /** The failed-read sample's name. A runner may swap its 17 bytes for a playable
  *  song and keep a truncated "not-a-s…" name; that file was never a song. */
@@ -123,6 +124,9 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const [limit, setLimit] = useState<Limit>(null);
   const [sheetClosed, setSheetClosed] = useState(false);
   const [volume, setVolume] = useState(1);
+  const [signInToDownload, setSignInToDownload] = useState(false);
+  const account = useAccount();
+  const signedIn = account.status === "signed-in";
   // Speed-and-pitch-apart tool (independent inputs): a free speed ratio field
   // and how the pitch behaves. Empty text keeps the preset's rate.
   const [speedText, setSpeedText] = useState("");
@@ -131,7 +135,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   // Plus or Studio account is judged by its real tier's numbers (60 or 200
   // songs a month, 20- or 30-minute files), never by the free cap.
   const [tier, setTier] = useState<"free" | "plus" | "studio">("free");
-  const [tierLimits, setTierLimits] = useState({ maxFileMinutes: 15, songsPerMonth: 30 });
+  const [tierLimits, setTierLimits] = useState({ maxFileMinutes: 15, songsPerMonth: 3 });
   useEffect(() => {
     let alive = true;
     fetch("/api/auth/me", { credentials: "include" })
@@ -163,6 +167,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const offsetRef = useRef(0);
   const rafRef = useRef(0);
   const attemptedRef = useRef(false);
+  const madeCountedRef = useRef<Made | null>(null);
   const jobRef = useRef<Record<string, string | number> | null>(null);
 
   // tool_job fires once per job, at the first action after its result (or its
@@ -457,10 +462,6 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       setLoaded(current);
     }
     if (phase === "working") return;
-    if (songsThisMonth() >= tierLimits.songsPerMonth) {
-      setLimit({ kind: "songs" });
-      return;
-    }
     setSheetClosed(false);
     if (jobRef.current) flushJob("retry");
     const attemptAt = Date.now();
@@ -497,7 +498,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       setPhase("done");
       track("task_complete", { ms: String(Date.now() - attemptAt) });
       jobRef.current = { ms: Date.now() - attemptAt, lane: "device", dur_s: Math.round(out.duration), fmt: "wav" };
-      bumpSongs();
+      // Previews are free: the monthly song quota is only spent on download (below).
       setLimit(null);
       setPosition(0);
       playFrom(out, 0);
@@ -522,6 +523,37 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         jobRef.current.fmt = format;
         if (format === "mp3") jobRef.current.kbps = 320;
       }
+      // Signed-out visitors preview for free; the file itself needs an account.
+      if (!signedIn) {
+        setSignInToDownload(true);
+        return;
+      }
+      // The monthly song quota is spent once per rendered result, not once per
+      // format: WAV and MP3 of the same render count as one song.
+      if (madeCountedRef.current !== made) {
+        try {
+          const usage = await fetch("/api/usage", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "consume" }),
+          });
+          if (!usage.ok) {
+            setLimit({ kind: "songs" });
+            return;
+          }
+          madeCountedRef.current = made;
+          bumpSongs();
+        } catch {
+          // No usage endpoint reachable: the local counter keeps the cap.
+          if (songsThisMonth() >= tierLimits.songsPerMonth) {
+            setLimit({ kind: "songs" });
+            return;
+          }
+          madeCountedRef.current = made;
+          bumpSongs();
+        }
+      }
       const base = baseName(loaded.file.name);
       try {
         if (format === "wav") {
@@ -539,7 +571,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         setExportError(ui.errExport);
       }
     },
-    [made, loaded, ui.errNothingToExport, ui.errExport, flushJob],
+    [made, loaded, ui.errNothingToExport, ui.errExport, flushJob, signedIn, tierLimits],
   );
 
   const copyLink = useCallback(() => {
@@ -1018,6 +1050,25 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               {ui.downloadMp3}
             </button>
           </div>
+          {signInToDownload && !signedIn ? (
+            <div className="dl-gate" data-shipsite-signin-prompt>
+              <p>
+                Preview is free — sign in with Google to download the full WAV or MP3 (Free plan: 3 songs/month).
+              </p>
+              <a
+                href={
+                  account.status === "signed-out" && account.signInReady
+                    ? `/api/auth/google/start?returnTo=${encodeURIComponent(
+                        typeof window === "undefined" ? "/" : window.location.pathname + window.location.search,
+                      )}`
+                    : "/login/"
+                }
+                data-shipsite-google-login="true"
+              >
+                Sign in with Google
+              </a>
+            </div>
+          ) : null}
           <p className="outname" data-tool-value="filename">
             {baseName(loaded?.file.name ?? "song")}-nightcore · {ui.outNameSuffix}
           </p>
@@ -1039,7 +1090,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               title="Faster work, saved setups and a cleaner top end"
               bullets={nextTier === "plus"
                 ? [
-                    "60 nightcores a month, up from 30 on the free tier",
+                    "60 nightcores a month, up from 3 on the free tier",
                     "Songs up to 20 minutes long, up from 15",
                     "Save 20 speed and pitch setups, plus a light treble lift at export",
                   ]

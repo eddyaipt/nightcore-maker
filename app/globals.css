@@ -124,6 +124,10 @@ input[type="range"].vol{width:120px;height:44px;min-width:0;min-height:44px;bord
 .filecard{background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--s1) var(--s2);display:flex;justify-content:space-between;gap:var(--s2);font-size:15px;overflow-wrap:anywhere}
 .filecard span{color:var(--muted)}
 .errline{margin:0;color:#ffb3c6;font-size:15px;background:#3a1d27;border-radius:var(--radius-sm);padding:10px var(--s2)}
+.dl-gate{display:flex;flex-direction:column;gap:var(--s2);align-items:flex-start;background:var(--surface-2);border:2px solid var(--line);border-radius:var(--radius-sm);padding:12px var(--s2)}
+.dl-gate p{margin:0;font-size:15px;color:var(--text)}
+.dl-gate a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s2);border-radius:var(--radius-sm);background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;text-decoration:none}
+.dl-gate a:hover{background:#ff6fa0}
 .tool-caption{margin:var(--s2) 0 0;color:var(--muted);font-size:15px;max-width:72ch}
 .tool-caption strong{color:var(--text)}
 
