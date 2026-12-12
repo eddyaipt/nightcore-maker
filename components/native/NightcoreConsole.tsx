@@ -902,6 +902,46 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             </output>
           </div>
           ) : null}
+          {made ? (
+          <label className="pillfield">
+            <span>{ui.abOriginal}</span>
+            <input
+              type="checkbox"
+              name="ab-original"
+              checked={hearOriginal}
+              onChange={(event) => {
+                setHearOriginal(event.target.checked);
+                if (playing) {
+                  const at = Math.min(position / made.rate, made.original.duration);
+                  playFrom(event.target.checked ? made.original : made.nightcore, at, made.original.duration);
+                }
+              }}
+            />
+          </label>
+          ) : null}
+          <label className="pillfield" htmlFor="volume">
+            <span>{ui.volumeLabel}</span>
+            <input
+              id="volume"
+              name="volume"
+              data-tool-value="volume"
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={volume}
+              onChange={(event) => {
+                changeVolume(Number(event.target.value) - volume);
+              }}
+              onKeyDown={nudgeRange}
+            />
+            <output htmlFor="volume">{Math.round(volume * 100)}%</output>
+          </label>
+          {made ? (
+            <button className="quiet-link" type="button" onClick={copyLink}>
+              {copied ? ui.copyLinkDone : ui.copyLink}
+            </button>
+          ) : null}
         </div>
 
       {error ? (
@@ -1009,33 +1049,6 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               }}
               onKeyDown={nudgeRange}
             />
-            <label>
-              <input
-                type="checkbox"
-                checked={hearOriginal}
-                onChange={(event) => {
-                  const next = event.target.checked;
-                  setHearOriginal(next);
-                  if (playing && made) {
-                    playFrom(next ? made.original : made.nightcore, position, made.newSeconds);
-                  }
-                }}
-              />{" "}
-              {ui.abOriginal}
-            </label>
-            <input
-              type="range"
-              className="vol"
-              aria-label={ui.volumeLabel}
-              min={0}
-              max={1}
-              step={0.1}
-              value={volume}
-              onChange={(event) => changeVolume(Number(event.target.value) - volume)}
-            />
-            <span className="volread" aria-live="polite">
-              {Math.round(volume * 100)}%
-            </span>
           </div>
           {exportError ? (
             <p className="errline" role="alert">
@@ -1072,9 +1085,6 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           <p className="outname" data-tool-value="filename">
             {baseName(loaded?.file.name ?? "song")}-nightcore · {ui.outNameSuffix}
           </p>
-          <button className="quiet-link" type="button" onClick={copyLink}>
-            {copied ? ui.copyLinkDone : ui.copyLink}
-          </button>
           {/* Result-moment entry offer: the contract's Plus entitlements. No wait offer: the pricing contract
               has no faster paid path (waitOffered is absent; "faster free tier" is a forbidden claim). */}
           <BottomSheet

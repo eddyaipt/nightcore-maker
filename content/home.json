@@ -53,11 +53,6 @@
       "id": "limits",
       "title": "What the free tier gives you",
       "body": "Previewing is free, with no account and no sign-up: 3 full songs a month to download once you sign in, files up to 15 minutes. The paid plans raise those ceilings; the [pricing page](/pricing/) has the numbers."
-    },
-    {
-      "id": "try",
-      "title": "Ready when you are",
-      "body": "Pick a track and hear the nightcore version in seconds."
     }
   ],
   "faq": [
@@ -67,7 +62,7 @@
     },
     {
       "question": "Do I need an account to make a nightcore song?",
-      "answer": "Previewing needs no account: choose a file and hear the sped-up result right in your browser. Signing in with Google unlocks the full WAV and MP3 downloads — 3 songs a month on the free tier. The paid plans raise the monthly and file-length ceilings."
+      "answer": "Previewing needs no account: choose a file and hear the sped-up result right in your browser. Signing in with Google unlocks the full WAV and MP3 downloads; the free tier's monthly song count is listed [above](#limits), and the [pricing page](/pricing/) has the paid plans' numbers."
     },
     {
       "question": "Where is my song processed?",

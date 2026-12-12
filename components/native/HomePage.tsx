@@ -7,7 +7,7 @@ import type { PageProps } from "./types";
 export default function HomePage({ content, config }: PageProps) {
   const brand = config.brandName;
   const language = config.language ?? "en";
-  const [getBack, answer, howItWorks, limits, ready] = content.sections;
+  const [, answer, howItWorks, limits] = content.sections;
   return (
     <div className="wrap">
       <SiteHeader config={config} />
@@ -20,19 +20,6 @@ export default function HomePage({ content, config }: PageProps) {
           </div>
           <NightcoreConsole ui={uiStringsFor(language)} />
         </section>
-
-        {getBack ? (
-          <section className="sec" id={getBack.id}>
-            <div className="prose">
-              <h2>{getBack.title}</h2>
-              {getBack.body ? <RichText text={getBack.body} /> : null}
-              <figure className="guide-figure">
-                <img src="/images/speed-length.svg" alt="A 3:00 song drawn as a full bar, and the same song at 1.25× ending at 2:24" width={760} height={220} />
-                <figcaption>At 1.25× a three-minute song ends about 36 seconds sooner.</figcaption>
-              </figure>
-            </div>
-          </section>
-        ) : null}
 
         {answer ? (
           <section className="sec" id={answer.id}>
@@ -87,16 +74,6 @@ export default function HomePage({ content, config }: PageProps) {
                   ))}
                 </ol>
               </div>
-            </div>
-          </section>
-        ) : null}
-
-        {ready ? (
-          <section className="sec" id="try">
-            <div className="reading">
-              <h2>{ready.title}</h2>
-              <p className="prose">{ready.body}</p>
-              <a className="cta" href="#nightcore-tool">Make my nightcore</a>
             </div>
           </section>
         ) : null}
