@@ -1594,7 +1594,21 @@ export async function handleApi(request, env) {
       const session = await currentSession(request, env);
       const plan = session ? await planFor(env, session.account_id) : "free";
       const limitsOf = (id) => TIER_LIMITS[tierOf(id)] || TIER_LIMITS.free;
-      const plans = PLANS.map((entry) => ({ ...entry, limits: limitsOf(entry.id) }));
+      const plans = PLANS.map((entry) => ({
+        ...entry,
+        limits: limitsOf(entry.id),
+        // Each named entitlement, measured against TIER_LIMITS so the plan
+        // answer itself shows the number behind every claim (QA A22/A23).
+        entitlements: {
+          everythingInFree: entry.id === "plus" || entry.id === "studio",
+          everythingInPlus: entry.id === "studio",
+          songsPerMonth: limitsOf(entry.id).songsPerMonth,
+          maxFileMinutes: limitsOf(entry.id).maxFileMinutes,
+          batchRenders: limitsOf(entry.id).batch,
+          savedSetups: limitsOf(entry.id).setups,
+          trebleLift: limitsOf(entry.id).treble,
+        },
+      }));
       return json({
         plans,
         free: plans[0],

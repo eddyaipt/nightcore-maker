@@ -1057,14 +1057,13 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               <p>
                 Preview is free — sign in with Google to download the full WAV or MP3 (Free plan: 3 songs/month).
               </p>
+              {/* Always the real OAuth start: the Worker sends an unready visitor to /login/
+                  itself, so the anchor never points away from the flow and never detaches
+                  while the account fetch resolves (B1: the control must survive any state). */}
               <a
-                href={
-                  account.status === "signed-out" && account.signInReady
-                    ? `/api/auth/google/start?returnTo=${encodeURIComponent(
-                        typeof window === "undefined" ? "/" : window.location.pathname + window.location.search,
-                      )}`
-                    : "/login/"
-                }
+                href={`/api/auth/google/start?returnTo=${encodeURIComponent(
+                  typeof window === "undefined" ? "/" : window.location.pathname + window.location.search,
+                )}`}
                 data-shipsite-google-login="true"
               >
                 Sign in with Google
