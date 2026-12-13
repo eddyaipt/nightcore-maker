@@ -28,7 +28,7 @@ export default function HomePage({ content, config }: PageProps) {
               {getBack.body ? <RichText text={getBack.body} /> : null}
               <figure className="guide-figure">
                 <img src="/images/speed-length.svg" alt="A 3:00 song drawn as a full bar, and the same song at 1.25× ending at 2:24" width={760} height={220} />
-                <figcaption>At 1.25× a three-minute song ends about 36 seconds sooner.</figcaption>
+                <figcaption>At 1.25× a three-minute track ends about 36 seconds sooner.</figcaption>
               </figure>
             </div>
           </section>

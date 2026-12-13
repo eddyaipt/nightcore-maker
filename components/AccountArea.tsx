@@ -195,15 +195,13 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
 
   if (account.status !== "signed-in") {
-    const ready = account.status === "signed-out" && account.signInReady;
     return (
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
-        {/* An anchor whenever sign-in is not known to be unavailable: the control works
-            from the server-rendered HTML with no fetch, so a click always reaches Google.
-            Only /api/auth/config answering sign_in_ready:false keeps the disabled button. */}
-        {account.status !== "signed-out" || account.signInReady
-          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here || "/")}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
-          : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{words.comingSoon}</button>}
+        {/* Always an anchor: the control works from the server-rendered HTML
+            with no fetch, so a click always reaches Google. When /api/auth/config
+            has not yet answered (or answers sign_in_ready:false) the anchor still
+            renders and hands off to the login route rather than a dead button. */}
+        <a href={(account.status === "signed-out" ? account.signInReady : false) ? `/api/auth/google/start?returnTo=${encodeURIComponent(here || "/")}` : "/login/"} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
       </div>
     );
   }

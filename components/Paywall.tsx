@@ -42,7 +42,7 @@ export type PaywallOffer = {
   id: string;
   /** The plan's tier id (data-product). */
   tierId: string;
-  /** The button's words with today's price: "Get Studio — $2 first month". */
+  /** The button's words with today's price: "Get Plus — $2.99/month". */
   button: string;
   /** The terms line under it, with the plan's cancellation and refund terms; null when nothing follows today's price. */
   terms: ReactNode | null;
