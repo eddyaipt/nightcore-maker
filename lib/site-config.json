@@ -342,10 +342,6 @@
     {
       "label": "Pricing",
       "href": "/pricing/"
-    },
-    {
-      "label": "Sign in",
-      "href": "/login/"
     }
   ],
   "navGroups": [],

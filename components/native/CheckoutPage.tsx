@@ -1,5 +1,5 @@
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { CopySectionBlock, FaqList, RichText } from "@/components/site/Sections";
+import { CopySectionBlock, FaqList, RichInline, RichText } from "@/components/site/Sections";
 import type { PageProps } from "./types";
 
 /** /checkout/ — pick a plan, pay on Waffo's hosted checkout. */
@@ -12,9 +12,9 @@ export default function CheckoutPage({ content, config }: PageProps) {
       <main id="main">
         <section className="page-head">
           <h1>{content.h1}</h1>
-          <p className="lede">
+          <div className="lede">
             <RichText text={content.heroText ?? ""} />
-          </p>
+          </div>
         </section>
 
         <section className="sec" id={plans.id}>
@@ -29,7 +29,7 @@ export default function CheckoutPage({ content, config }: PageProps) {
                 const planId = item.title === "Plus" ? "plus" : item.title === "Studio" ? "studio" : "";
                 return (
                   <li key={item.title}>
-                    <strong>{item.title}</strong> — <RichText text={item.body ?? ""} />{" "}
+                    <strong>{item.title}</strong> — <RichInline text={item.body ?? ""} />{" "}
                     {planId ? (
                       <a className="btn-primary plan-btn" href={`/api/pay/checkout?plan=${planId}`} data-shipsite-checkout="true" data-product={planId}>
                         Get {item.title} — {price}
