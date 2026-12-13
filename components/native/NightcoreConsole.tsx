@@ -30,6 +30,7 @@ import {
   type PaywallOffer,
 } from "@/components/Paywall";
 import RecoveryBanner from "@/components/RecoveryBanner";
+import { PostPurchaseWelcome } from "@/components/PostPurchaseWelcome";
 import { useAccount } from "@/components/AccountArea";
 
 type Phase = "idle" | "working" | "done";
@@ -716,6 +717,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       id="nightcore-tool"
       onSubmit={(event) => event.preventDefault()}
     >
+      <PostPurchaseWelcome />
       <div
         className={`drop${dragOver ? " is-over" : ""}`}
         ref={dropRef}
@@ -730,7 +732,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           <strong>{ui.dropTitle}</strong>
           <span>{ui.dropSub}</span>
         </div>
-        <button className="btn-secondary" type="button" onClick={(event) => {
+        <button className="btn-secondary" type="button" data-tool-chooser="" onClick={(event) => {
           event.stopPropagation();
           fileInputRef.current?.click();
         }}>

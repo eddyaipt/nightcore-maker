@@ -1,6 +1,7 @@
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { CopySectionBlock, FaqList, RichInline, RichText } from "@/components/site/Sections";
 import type { PageProps } from "./types";
+import { PostPurchaseWelcome } from "@/components/PostPurchaseWelcome";
 
 /** /checkout/ — pick a plan, pay on Waffo's hosted checkout. */
 export default function CheckoutPage({ content, config }: PageProps) {
@@ -10,6 +11,7 @@ export default function CheckoutPage({ content, config }: PageProps) {
     <div className="wrap">
       <SiteHeader config={config} />
       <main id="main">
+        <PostPurchaseWelcome />
         <section className="page-head">
           <h1>{content.h1}</h1>
           <div className="lede">
