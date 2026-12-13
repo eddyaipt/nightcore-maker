@@ -254,7 +254,8 @@ footer{border-top:1px solid var(--line);padding:var(--s4) 0;color:var(--muted);f
   .cards-2{grid-template-columns:1fr}
 }
 @media (max-width:700px){
-  .bar-account{display:none!important}
+  .bar-account{min-width:0;flex-shrink:0}
+  .header-row{gap:var(--s1)}
   dl.faq{columns:1}
 }
 @media (prefers-reduced-motion:reduce){.wave i{animation:none;transform:none}}
