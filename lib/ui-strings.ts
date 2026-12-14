@@ -50,6 +50,8 @@ export interface UiStrings {
   errExport: string;
   errNothingToExport: string;
   fileAdded: string;
+  downloadNoticeFree: string;
+  downloadNoticeSignIn: string;
 }
 
 const en: UiStrings = {
@@ -102,6 +104,8 @@ const en: UiStrings = {
   errExport: "The download failed. Your preview is still here.",
   errNothingToExport: "Make a nightcore first, then download it.",
   fileAdded: "Song added",
+  downloadNoticeFree: "Your first full download is free — no sign-in needed. After that, the full WAV or MP3 needs a free Google sign-in, which gives you 3 full-quality songs a month.",
+  downloadNoticeSignIn: "The full WAV or MP3 needs a free Google sign-in. Signing in unlocks full-quality downloads — 3 songs a month on the free plan.",
 };
 
 const strings: Record<string, UiStrings> = { en };
