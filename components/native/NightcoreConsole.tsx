@@ -126,6 +126,26 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const [sheetClosed, setSheetClosed] = useState(false);
   const [volume, setVolume] = useState(1);
   const [signInToDownload, setSignInToDownload] = useState(false);
+  // The backend's free-download capability (lib/capabilities.ts): one full
+  // download per visitor without sign-in. Read once on mount so the download
+  // notice can say, before any click, whether sign-in is needed. Unknown until
+  // the status answer arrives; a failed answer counts as unavailable.
+  const [freeFullDownload, setFreeFullDownload] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/download/grant", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { freeFullDownloadAvailable?: boolean; consumed?: boolean } | null) => {
+        if (!alive) return;
+        setFreeFullDownload(Boolean(data?.freeFullDownloadAvailable) && !data?.consumed);
+      })
+      .catch(() => {
+        if (alive) setFreeFullDownload(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const account = useAccount();
   const signedIn = account.status === "signed-in";
   // Speed-and-pitch-apart tool (independent inputs): a free speed ratio field
@@ -524,10 +544,36 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         jobRef.current.fmt = format;
         if (format === "mp3") jobRef.current.kbps = 320;
       }
-      // Signed-out visitors preview for free; the file itself needs an account.
+      // Signed-out visitors preview for free. One full download per visitor is
+      // free without sign-in (/api/download/grant); when it is still granted,
+      // consume it here and deliver the complete file with no sign-in prompt.
+      // Once consumed (or unavailable), the file needs an account.
       if (!signedIn) {
-        setSignInToDownload(true);
-        return;
+        if (freeFullDownload === true) {
+          try {
+            const grant = await fetch("/api/download/grant", {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "consume" }),
+            });
+            const data = await grant.json().catch(() => null);
+            if (!grant.ok || data?.granted === false) {
+              setFreeFullDownload(false);
+              setSignInToDownload(true);
+              return;
+            }
+            setFreeFullDownload(false);
+            // fall through: the full file is downloaded directly below.
+          } catch {
+            setFreeFullDownload(false);
+            setSignInToDownload(true);
+            return;
+          }
+        } else {
+          setSignInToDownload(true);
+          return;
+        }
       }
       // The monthly song quota is spent once per rendered result, not once per
       // format: WAV and MP3 of the same render count as one song.
@@ -572,7 +618,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         setExportError(ui.errExport);
       }
     },
-    [made, loaded, ui.errNothingToExport, ui.errExport, flushJob, signedIn, tierLimits],
+    [made, loaded, ui.errNothingToExport, ui.errExport, flushJob, signedIn, tierLimits, freeFullDownload],
   );
 
   const copyLink = useCallback(() => {
@@ -1042,6 +1088,11 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
           {exportError ? (
             <p className="errline" role="alert">
               {exportError}
+            </p>
+          ) : null}
+          {freeFullDownload !== null ? (
+            <p className="dl-note" data-shipsite-download-notice>
+              {freeFullDownload ? ui.downloadNoticeFree : ui.downloadNoticeSignIn}
             </p>
           ) : null}
           <div className="transport">
