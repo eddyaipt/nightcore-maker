@@ -111,7 +111,7 @@ export const capabilityContracts: CapabilityContract[] = [
     ],
     "limits": {
       "maxInputBytes": 104857600,
-      "notes": "100 MB browser-memory cap, stated in the drop zone; processing stays in the browser."
+      "notes": "100 MB browser-memory cap, stated in the drop zone; processing stays in the browser. One free full download per visitor without sign-in (/api/download/grant, freeFullDownloadAvailable/consumed); further downloads need sign-in — the free plan's 3 songs/month limit is unchanged."
     },
     "telemetry": [
       "nightcore-render-run"
