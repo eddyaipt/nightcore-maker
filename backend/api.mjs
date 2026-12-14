@@ -24,6 +24,11 @@ const SESSION_COOKIE = "nc_session";
 const OAUTH_STATE_COOKIE = "nc_oauth_state";
 const OAUTH_RETURN_COOKIE = "nc_oauth_return";
 const HINT_COOKIE = "shipsite_session_hint";
+/* One free full download for an anonymous visitor, before any sign-in wall.
+   The token cookie names the visitor's grant; its consumed state lives in D1
+   (and the cookie survives as the fallback marker when D1 is unreachable). */
+const FREE_DOWNLOAD_COOKIE = "nc_free_dl";
+const FREE_DOWNLOAD_DAYS = 365;
 const SESSION_DAYS = 30;
 
 /** Every plan the pricing page sells, with what each one gives. */
@@ -716,12 +721,14 @@ async function handleGoogleCallback(request, env) {
 async function handleMe(request, env) {
   const session = await currentSession(request, env);
   if (!session) {
+    const grant = await freeDownloadState(env, cookieValue(request, FREE_DOWNLOAD_COOKIE));
     return json({
       account: null,
       signedIn: false,
       plan: "free",
       payments: paymentsConfigured(env),
       google: googleConfigured(env),
+      freeFullDownload: { available: grant.available, consumed: grant.consumed },
     });
   }
   /* A session whose purchase failed its post-write check is healed here before the
@@ -927,6 +934,107 @@ async function handleUsage(request, env) {
     }
     return json({ month, count: nextCount, limit, remaining: Math.max(0, limit - nextCount) });
   }
+  return json({ error: "method_not_allowed" }, 405);
+}
+
+/* --------------------------------------------- anonymous free download grant */
+
+function freeDownloadCookie(token, maxAge) {
+  return [
+    `${FREE_DOWNLOAD_COOKIE}=${encodeURIComponent(token)}`,
+    "Path=/",
+    "HttpOnly",
+    "Secure",
+    "SameSite=Lax",
+    `Max-Age=${maxAge}`,
+  ].join("; ");
+}
+
+/** Deterministic capability state the UI reads: has this visitor's one free
+    full download been used? A visitor with no token yet has it available. */
+async function freeDownloadState(env, token) {
+  if (!token) return { available: true, consumed: false };
+  if (!env.DB) return { available: true, consumed: false };
+  try {
+    const row = await env.DB.prepare(
+      "SELECT token FROM anonymous_downloads WHERE token = ?",
+    )
+      .bind(token)
+      .first();
+    return row
+      ? { available: false, consumed: true }
+      : { available: true, consumed: false };
+  } catch {
+    /* table not migrated yet: the grant is still available */
+    return { available: true, consumed: false };
+  }
+}
+
+/** GET answers the capability state; POST spends the one free full download
+    and flips it consumed. Signed-in downloads never touch this: their quota
+    is the per-account monthly_usage one, unchanged. */
+async function handleDownloadGrant(request, env) {
+  let token = cookieValue(request, FREE_DOWNLOAD_COOKIE);
+  const fresh = !token;
+  if (fresh) token = randomHex(16);
+
+  if (request.method === "GET") {
+    const state = await freeDownloadState(env, token);
+    const headers = new Headers(JSON_HEADERS);
+    if (fresh) headers.append("set-cookie", freeDownloadCookie(token, FREE_DOWNLOAD_DAYS * 86400));
+    return new Response(
+      JSON.stringify({
+        freeFullDownloadAvailable: state.available,
+        freeFullDownloadConsumed: state.consumed,
+      }),
+      { status: 200, headers },
+    );
+  }
+
+  if (request.method === "POST") {
+    let recorded = false;
+    if (env.DB) {
+      try {
+        await env.DB.prepare(
+          "CREATE TABLE IF NOT EXISTS anonymous_downloads (token TEXT PRIMARY KEY, month TEXT NOT NULL, consumed_at TEXT NOT NULL)",
+        ).run();
+        /* Atomic consume: the row only appears for an unconsumed token, so a
+           second attempt from the same visitor cannot spend the grant twice. */
+        const insert = await env.DB.prepare(
+          "INSERT INTO anonymous_downloads (token, month, consumed_at) VALUES (?, ?, ?) ON CONFLICT (token) DO NOTHING",
+        )
+          .bind(token, usageMonth(), new Date().toISOString())
+          .run();
+        recorded = Boolean(insert.meta?.changes);
+      } catch {
+        /* no store: the cookie below still marks this browser's grant */
+      }
+    }
+    const headers = new Headers(JSON_HEADERS);
+    headers.append("set-cookie", freeDownloadCookie(token, FREE_DOWNLOAD_DAYS * 86400));
+    if (!recorded) {
+      const state = await freeDownloadState(env, token);
+      if (state.consumed) {
+        return new Response(
+          JSON.stringify({
+            error: "free_download_used",
+            freeFullDownloadAvailable: false,
+            freeFullDownloadConsumed: true,
+          }),
+          { status: 403, headers },
+        );
+      }
+    }
+    return new Response(
+      JSON.stringify({
+        granted: true,
+        freeFullDownloadAvailable: false,
+        freeFullDownloadConsumed: true,
+      }),
+      { status: 200, headers },
+    );
+  }
+
   return json({ error: "method_not_allowed" }, 405);
 }
 
@@ -1588,6 +1696,7 @@ export async function handleApi(request, env) {
       return await handleSetups(request, env, path);
     }
     if (path === "/api/usage") return await handleUsage(request, env);
+    if (path === "/api/download/grant") return await handleDownloadGrant(request, env);
     if (path === "/api/pay/plan") {
       /* The limits answer every caller with the limits of their own plan —
          the free one too — from the same numbers the Worker enforces. */
