@@ -139,11 +139,18 @@ export function canonicalHostRedirectFor(requestUrl, method, env) {
   };
 }
 
-// - The refund document answers on /refund/ (the plan's legal path, the one
-//   the footer, /checkout/ and /contact/ link). It serves the document in one
-//   request with 200 and carries its own canonical; there is no legacy slug
-//   left to redirect.
-const legacyPaths = {};
+// - Legal/contact slugs visitors and crawlers still type but this site never
+//   had (/imprint, /impressum, /contact-us answered 404 — clarity session
+//   2026-12-14) move to the pages that exist here: the terms document and
+//   the contact page. Exact match on the lowercased path with the trailing
+//   slash normalized away; the query string survives (url.pathname is the
+//   only thing rewritten). Always 308 so a method and a body survive, and
+//   unmatched paths fall through to handleApi / ASSETS untouched.
+const legacyPaths = {
+  "/imprint": "/terms/",
+  "/impressum": "/terms/",
+  "/contact-us": "/contact/",
+};
 
 export function legacyPathRedirectFor(requestUrl, method) {
   let url;
@@ -154,7 +161,7 @@ export function legacyPathRedirectFor(requestUrl, method) {
   url.pathname = target;
   return {
     location: url.toString(),
-    status: method === "GET" || method === "HEAD" ? 301 : 308,
+    status: 308,
   };
 }
 
