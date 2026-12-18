@@ -24,7 +24,7 @@
     {
       "id": "answer",
       "title": "What this does",
-      "body": "Nightcore is a faster song with a higher pitch. This page makes that version on your device: nothing is uploaded, and the free download is the whole track as MP3 or WAV, with no watermark."
+      "body": "Nightcore is a faster song with a higher pitch. This page makes that version on your device: nothing is uploaded, and the free download is the whole track as MP3 or WAV, with no watermark.\n\nMaking a nightcore song online means running the speed-up in a browser tool instead of an installed program. A quotable example: *Nightcore Maker is a free nightcore online tool — drop in a track you own, set the speed to about 1.35×, preview it and download the full song.* If you want a page that goes deeper on speeding up any song, the [speed up a song guide](/speed-up-song/) covers the whole process step by step."
     },
     {
       "id": "how-it-works",
@@ -57,7 +57,7 @@
     {
       "id": "try",
       "title": "Ready when you are",
-      "body": "Pick a track and hear the nightcore version in seconds."
+      "body": "Pick a track and hear the nightcore version in seconds. Need the longer walkthrough first? Read [how to speed up a song online](/speed-up-song/)."
     }
   ],
   "faq": [
@@ -80,6 +80,10 @@
     {
       "question": "MP3 or WAV: which export should I pick?",
       "answer": "Both give you the complete sped-up song. MP3 is the smaller, share-friendly file most short-video editors want. WAV is lossless, so it is the better pick if you will process the track further in a DAW."
+    },
+    {
+      "question": "How do I make a nightcore song online?",
+      "answer": "Use a browser-based nightcore tool rather than installing software. The [speed up a song guide](/speed-up-song/) walks through it: add the file, set the speed to about 1.35× so the pitch rises with it, preview, then export the MP3 or WAV. This page's tool does the same job right here."
     },
     {
       "question": "Something looks wrong with my result. What now?",
@@ -142,6 +146,14 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Both give the complete sped-up song. MP3 is the smaller, share-friendly file most short-video editors want; WAV is lossless and better if you will process the track further."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I make a nightcore song online?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use a browser-based nightcore tool rather than installing software: add the file, set the speed to about 1.35x so the pitch rises with it, preview, then export the MP3 or WAV."
             }
           },
           {
