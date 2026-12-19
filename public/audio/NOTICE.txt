@@ -1,0 +1,32 @@
+public/audio/nightcore-demo-125.mp3
+===================================
+
+What this file is
+  A short audio demo rendered at 1.25× speed with the pitch raised
+  accordingly (the "classic" nightcore setting), used as the try-it
+  example on the /what-is-nightcore page.
+
+Source material
+  The source audio was generated from scratch for this site: a short
+  original melodic sequence synthesized programmatically (sine/saw
+  oscillator tones with a simple envelope). No third-party recordings,
+  samples, or copyrighted material of any kind were used.
+
+License basis
+  Public domain (CC0 1.0). The site author waives all copyright and
+  related rights in both the source audio and this 1.25× rendering, so
+  the demo may be used, redistributed, and modified without attribution
+  or permission.
+
+How the 1.25× version was made
+  The source was resampled at a 1.25× playback rate, which raises both
+  tempo and pitch together — the same mechanism as the "Classic 1.25×"
+  preset in this site's tool (see lib/nightcore.ts, PRESET_RATES) —
+  then peak-limited and encoded to MP3 (44.1 kHz stereo) using the
+  repo's lib/mp3-encode.ts (@breezystack/lamejs) at a modest bitrate to
+  keep the file under 1 MB.
+
+Verification
+  Because the source is fully original and released under CC0, no
+  third-party license check is needed; this notice is the complete
+  attribution/licensing record.
