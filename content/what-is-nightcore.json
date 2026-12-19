@@ -1,0 +1,25 @@
+{
+  "title": "What Is Nightcore? – Nightcore Maker",
+  "description": "Nightcore is a sped-up remix style with the pitch raised along with the tempo. Learn where the word came from, what the sound is, and hear a 1.25× public-domain example.",
+  "h1": "What is Nightcore?",
+  "primaryKeyword": "what is nightcore",
+  "heroText": "Nightcore is a song sped up with its pitch raised to match — here is what it sounds like, where the word came from, and how to make your own.",
+  "sections": [
+    {
+      "id": "definition",
+      "title": "The definition: a sped-up, pitched-up remix style",
+      "body": "Nightcore is a remix style in which an existing track is sped up, typically to around 1.25×–1.35× of its original tempo, with the pitch raised along with the speed. The result is shorter, brighter and higher than the original: vocals sound chipmunk-like, and the whole mix feels more energetic.\n\nSpeeding up a track in a simple player shortens it without changing pitch. Nightcore raises the pitch with the speed, which is what gives the style its signature bright, hyper sound. The Nightcore Maker tool does exactly this in the browser: it shifts the tempo and the pitch together, so the output is nightcore rather than just a faster song."
+    },
+    {
+      "id": "origin",
+      "title": "Where the word comes from",
+      "body": "The name comes from Nightcore, a Norwegian duo who in the early 2000s released sped-up, pitch-raised versions of trance and dance tracks. Their releases around 2001–2002 are generally credited as the origin of the style, and the name stuck to the sound itself.\n\nFrom there the style spread through file-sharing sites, then YouTube and SoundCloud, where sped-up edits of pop and anime songs were uploaded under the nightcore label. Today \"nightcore\" describes the whole genre of sped-up, pitched-up remixes, and sped-up edits of songs are a staple format on short-video platforms."
+    },
+    {
+      "id": "sound",
+      "title": "What nightcore sounds like",
+      "body": "Three things define the nightcore sound:\n\n- Faster tempo: the track is noticeably shorter, often finishing 20–30% sooner than the original.\n- Raised pitch: vocals and instruments sit several semitones higher — roughly four semitones at 1.25×.\n- Brighter vocals: the lifted pitch makes singers sound lighter and sharper, which is the trait listeners recognize first.\n\nYou can hear all three in the example below, a public-domain recording rendered at 1.25×. To turn one of your own songs into nightcore, the [maker on the homepage](/#nightcore-tool) does it in one step."
+    }
+  ],
+  "primaryCta": { "label": "Make a nightcore song", "href": "/#nightcore-tool" }
+}
