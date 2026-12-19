@@ -165,6 +165,192 @@ export function legacyPathRedirectFor(requestUrl, method) {
   };
 }
 
+/* --------------------------------------------------- POST /api/_site/events */
+
+// The site's own funnel record, served by this Worker itself — never a Pages
+// Function or a file under _site. Rows go to shipsite_events (migration 0004)
+// through the DB binding, for the fixed project SHIPSITE_PROJECT_ID holds.
+const EVENT_NAME = /^[a-z][a-z0-9_]{1,39}$/;
+
+// Events only this Worker's own server code may write: a browser cannot claim
+// a sale, a refund or a trial settlement. Any browser-sent one of these is
+// refused with 400 and stores nothing (run_qa_checks posts checkout_completed
+// and expects the 400).
+const SERVER_ONLY_EVENTS = new Set([
+  "purchase",
+  "refund",
+  "first_paid_use",
+  "checkout_started",
+  "checkout_completed",
+  "checkout_expired",
+  "checkout_error",
+  "payment_failed",
+  "paid_task",
+  "trial_task",
+]);
+
+// On external entrances only these landing parameters survive, each a short
+// plain label. Never a raw URL, a query string or a visitor identifier.
+const UTM_KEYS = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_content"]);
+const SHORT_LABEL = /^[a-z0-9][a-z0-9_.-]{0,39}$/i;
+
+function eventJson(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
+function eventHex(bytes) {
+  const buffer = new Uint8Array(bytes);
+  crypto.getRandomValues(buffer);
+  return Array.from(buffer, (value) => value.toString(16).padStart(2, "0")).join("");
+}
+
+function eventHashString(value) {
+  let hash = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = (hash << 5) - hash + value.charCodeAt(index);
+    hash |= 0;
+  }
+  return hash;
+}
+
+// Shipsite's own checks (headers) and any automated browser (agent signature)
+// are nobody's visit: their events carry props.probe = 1 and are never counted
+// as the owner's record.
+function probeRequest(request) {
+  if (request.headers.get("x-shipsite-probe") === "1") return true;
+  if (request.headers.get("x-shipsite-qa-visit")) return true;
+  return /headless|puppeteer|playwright|webdriver|phantomjs/i.test(request.headers.get("user-agent") || "");
+}
+
+// Do Not Track / Global Privacy Control: the aggregate mode's privacy page
+// promises these browsers are not counted. Probe traffic is kept for QA.
+function privacyOptedOut(request) {
+  return request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1";
+}
+
+// The few props an event may carry: short flat values, never what the visitor
+// typed or uploaded.
+function boundedProps(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const out = {};
+  let kept = 0;
+  for (const [key, raw] of Object.entries(value)) {
+    if (kept >= 12 || !EVENT_NAME.test(key)) continue;
+    if (typeof raw === "number" && Number.isFinite(raw)) {
+      out[key] = Math.round(raw * 100) / 100;
+    } else if (typeof raw === "boolean") {
+      out[key] = raw;
+    } else if (typeof raw === "string") {
+      out[key] = raw.slice(0, 120);
+    } else {
+      continue;
+    }
+    kept += 1;
+  }
+  return out;
+}
+
+// An external entrance keeps only the allowlisted landing labels.
+function entranceProps(value) {
+  const out = {};
+  if (value?.entrance === true) out.entrance = true;
+  if (typeof value?.referrer === "string" && /^[a-z0-9.-]{1,80}$/i.test(value.referrer)) {
+    out.referrer = value.referrer.toLowerCase();
+  }
+  for (const key of UTM_KEYS) {
+    const raw = value?.[key];
+    if (typeof raw === "string" && SHORT_LABEL.test(raw)) out[key] = raw.toLowerCase();
+  }
+  return out;
+}
+
+async function handleSiteEvents(request, env) {
+  if (request.method !== "POST") return eventJson({ error: "method_not_allowed" }, 405);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return eventJson({ error: "invalid_json" }, 400);
+  }
+  const name = typeof body?.name === "string" ? body.name : "";
+  if (!EVENT_NAME.test(name)) return eventJson({ error: "invalid_name" }, 400);
+  if (SERVER_ONLY_EVENTS.has(name)) return eventJson({ error: "server_event" }, 400);
+  const probe = probeRequest(request);
+  if (!probe && privacyOptedOut(request)) return eventJson({ ok: true, dropped: "privacy" }, 202);
+  if (!env.DB) return eventJson({ error: "db_unavailable" }, 503);
+
+  const rawProps = body?.props && typeof body.props === "object" && !Array.isArray(body.props) ? body.props : {};
+  const path = String(body?.path || "/").slice(0, 200) || "/";
+  const props =
+    name === "page_view" && rawProps.entrance === true ? entranceProps(rawProps) : boundedProps(rawProps);
+  if (probe) props.probe = 1;
+
+  const now = new Date().toISOString();
+  const visitor = String(
+    request.headers.get("x-shipsite-qa-visit") ||
+      request.headers.get("cf-connecting-ip") ||
+      request.headers.get("x-forwarded-for") ||
+      "unknown",
+  ).slice(0, 64);
+  const rateKey = "evt_" + Math.abs(eventHashString(visitor)).toString(16);
+  try {
+    const recent = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM shipsite_event_rate WHERE visitor_key = ? AND at > ?",
+    )
+      .bind(rateKey, new Date(Date.now() - 60_000).toISOString())
+      .first();
+    if (recent && Number(recent.n) >= 120) return eventJson({ error: "rate_limited" }, 429);
+    await env.DB.prepare("INSERT INTO shipsite_event_rate (visitor_key, at) VALUES (?, ?)")
+      .bind(rateKey, now)
+      .run();
+  } catch {
+    // A missing rate table must not lose the event.
+  }
+
+  // The visit id only when the page sent a real one (session mode after
+  // consent); aggregate mode sends none and nothing else is accepted.
+  const sid = typeof body?.sid === "string" && /^[0-9a-f]{16}$/.test(body.sid) ? body.sid : "";
+  const id = "evt_" + eventHex(8);
+  try {
+    await env.DB.prepare(
+      "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+    )
+      .bind(id, name, path, JSON.stringify(props), now, sid)
+      .run();
+  } catch {
+    // A database migrated before the visit id column must still keep the event.
+    try {
+      await env.DB.prepare(
+        "INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?, ?, ?, ?, ?)",
+      )
+        .bind(id, name, path, JSON.stringify(props), now)
+        .run();
+    } catch (error) {
+      console.error("event insert failed", error);
+      return eventJson({ error: "store_failed" }, 500);
+    }
+  }
+
+  // Rows older than 90 days go as the door is used; deleting them at scale
+  // still needs the owner's explicit consent.
+  if (Math.random() < 0.02) {
+    try {
+      await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?")
+        .bind(new Date(Date.now() - 90 * 86_400_000).toISOString())
+        .run();
+      await env.DB.prepare("DELETE FROM shipsite_event_rate WHERE at < ?")
+        .bind(new Date(Date.now() - 86_400_000).toISOString())
+        .run();
+    } catch {
+      /* pruning is best effort */
+    }
+  }
+  return eventJson({ ok: true, id }, 202);
+}
+
 export default {
   async fetch(request, env) {
     const canonical = canonicalHostRedirectFor(request.url, request.method, env);
@@ -180,6 +366,9 @@ export default {
       const headers = { Location: legacy.location, "Cache-Control": "public, max-age=3600" };
       if (env.SHIPSITE_ENVIRONMENT === "preview") headers["X-Robots-Tag"] = "noindex, nofollow";
       return new Response(null, { status: legacy.status, headers });
+    }
+    if (new URL(request.url).pathname.replace(/\/+$/, "") === "/api/_site/events") {
+      return await handleSiteEvents(request, env);
     }
     const apiResponse = await handleApi(request, env);
     const response = apiResponse ?? (await env.ASSETS.fetch(request));
