@@ -3,6 +3,7 @@
   "description": "Speed up a song in your browser from 1.05× to 2.0×, hear the shorter track at once, and download the full MP3 or WAV. Pitch can rise with the speed or stay put.",
   "h1": "Speed up a song",
   "primaryKeyword": "speed up song",
+  "directAnswer": "To speed up song files online, open the Nightcore Maker on the homepage, drop in an MP3, WAV, M4A, or MP4 you own, and drag the speed control from 1.05× to 2.0×. The browser shortens the track in seconds, plays the new length at once, and lets you download the full MP3 or WAV for free.",
   "heroText": "Pick an MP3 or WAV you own. Nightcore Maker shortens it in this tab, from a small lift at 1.05× up to twice as fast, and you hear the new length before you download.",
   "sections": [
     {
@@ -22,6 +23,22 @@
     }
   ],
   "faq": [
+    {
+      "question": "How do I speed up a song online?",
+      "answer": "Open the maker on the [homepage](/#nightcore-tool), drop in an MP3, WAV, or MP4 you own, and move the speed control. The sped-up song plays in the same tab, and Download saves the full MP3 or WAV. Nothing is uploaded to a server to be sped up."
+    },
+    {
+      "question": "Where is the fastest speed up song online tool?",
+      "answer": "It is the maker at the top of this site's [homepage](/#nightcore-tool). There is no install and no sign-up to try your first download: pick a file, set a speed from 1.05× to 2.0×, and the new length is ready in seconds."
+    },
+    {
+      "question": "Can I speed up audio files, not just songs?",
+      "answer": "Yes. Any MP3, WAV, M4A, or MP4 up to 100 MB works — voice memos, podcasts, instrument practice tracks. Speed and pitch choices apply the same way, and free covers files up to 15 minutes."
+    },
+    {
+      "question": "What does song speed up change besides the length?",
+      "answer": "At nightcore settings the pitch rises with the speed, about four semitones at 1.25×. Choose Holds steady under More options to keep the original key while the track still gets shorter."
+    },
     {
       "question": "Can I speed a song up without making it nightcore?",
       "answer": "Yes. Choose Holds steady under More options after the song loads. Speed still shortens the track. Pitch stays at the original key."

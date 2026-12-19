@@ -95,7 +95,9 @@ export default function HomePage({ content, config }: PageProps) {
           <section className="sec" id="try">
             <div className="reading">
               <h2>{ready.title}</h2>
-              <p className="prose">{ready.body}</p>
+              <div className="prose">
+                <RichText text={ready.body} />
+              </div>
               <a className="cta" href="#nightcore-tool">Make my nightcore</a>
             </div>
           </section>

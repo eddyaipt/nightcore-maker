@@ -70,6 +70,8 @@ export type PageContent = {
   description?: string;
   eyebrow?: string;
   h1: string;
+  primaryKeyword?: string;
+  directAnswer?: string;
   heroText: string;
   ctas: PageCta[];
   sections: PageSection[];

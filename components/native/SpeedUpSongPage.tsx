@@ -26,6 +26,11 @@ export default function SpeedUpSongPage({ content, config }: PageProps) {
           <figcaption>At 1.25× a three-minute song ends forty seconds sooner. The tool’s length bar shows the same cut.</figcaption>
         </figure>
         <div className="reading">
+          {content.directAnswer ? (
+            <div className="prose">
+              <RichText text={content.directAnswer} />
+            </div>
+          ) : null}
           {sections.map((section, index) => (
             <div key={section.id}>
               <CopySectionBlock section={section} />

@@ -9,8 +9,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Nightcore Maker – Make Nightcore Songs Online Free",
-      "description": "Turn any song you own into nightcore right in your browser. Raise speed and pitch together, listen to a preview, and download the full track as MP3 or WAV. No sign-up.",
+      "title": "Nightcore Maker App – Make Nightcore Songs Online Free",
+      "description": "The free nightcore maker app in your browser: raise a song's speed and pitch, hear it instantly, download the full MP3 or WAV. Nothing uploaded, no sign-up.",
       "index": true,
       "canonical": "/",
       "navLabel": "Nightcore Maker",
@@ -42,7 +42,7 @@
       "copyContractRef": "copy:26cc90f915a82f22f91dc7977eca6263f69254d6754edcd2bc8ab7680f413fd8",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-07"
+      "lastModified": "2026-12-19"
     },
     {
       "path": "/speed-up-song/",
@@ -64,7 +64,7 @@
       "copyContractRef": null,
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-08"
+      "lastModified": "2026-12-19"
     },
     {
       "path": "/pricing/",
