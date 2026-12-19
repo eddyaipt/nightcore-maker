@@ -1,0 +1,80 @@
+{
+  "title": "Online Pitch Shifter – Change Song Key & Semitones Free",
+  "description": "Free online pitch shifter for MP3, WAV, and MP4. Raise or lower a song's key from -12 to +12 semitones without changing tempo, preview instantly, and export.",
+  "h1": "Online Audio Pitch Shifter",
+  "primaryKeyword": "pitch shifter",
+  "directAnswer": "Change the musical key of any MP3, WAV, or MP4 in your browser from -12 to +12 semitones without changing its speed or BPM. Everything processes locally on your device: choose a track, move the pitch slider, preview the full song, and download the WAV or MP3.",
+  "heroText": "Shift any song's pitch up or down in semitones while holding the original tempo steady. No server upload, full-track preview, and clean WAV or MP3 download.",
+  "sections": [
+    {
+      "id": "pitch-without-speed",
+      "title": "Shift song key without changing speed",
+      "body": "Unlike a standard tape speed control, this pitch shifter holds playback speed at 1.00× and applies overlap-add time compensation so the BPM stays locked while vocals or instruments move cleanly by whole semitones.\n\nSingers, guitarists, and editors use +1 or -2 semitones to match vocal range or avoid transposing chords. If you want speed and pitch to move together instead, use the [nightcore maker](/#nightcore-tool), [daycore maker](/daycore/), or [speed up a song](/speed-up-song/) tool."
+    },
+    {
+      "id": "semitone-guide",
+      "title": "Quick semitone reference",
+      "body": "±1 to ±2 semitones fits subtle vocal key adjustments with minimal tonal coloration. ±3 to ±5 semitones shifts between contrasting keys for mashups or cover practice. ±12 semitones jumps a full octave up or down."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I change the pitch of an MP3 without changing speed?",
+      "answer": "Drop your MP3, WAV, or MP4 into this pitch shifter. Speed starts locked at 1.00× with pitch mode set to Holds steady, so moving the semitone slider shifts the key without speeding up or slowing down the track."
+    },
+    {
+      "question": "How many semitones can I shift up or down?",
+      "answer": "You can shift from -12 semitones (one octave lower) to +12 semitones (one octave higher) in 1-semitone steps, and optionally adjust speed too under More options."
+    },
+    {
+      "question": "Can I use this pitch shifter on YouTube clips or MP4 videos?",
+      "answer": "Nightcore Maker does not fetch URLs from streaming sites, but any downloaded MP4, MOV, WEBM, MP3, or WAV file you own up to 100 MB loads directly in the browser."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Online Audio Pitch Shifter",
+        "url": "https://nightcoremaker.app/pitch-shifter/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any web browser",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I change the pitch of an MP3 without changing speed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Load an MP3, WAV, or MP4 into the pitch shifter. With speed at 1.00x and pitch mode set to Holds steady, the semitone slider shifts key without changing BPM."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many semitones can I shift up or down?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can shift from -12 to +12 semitones in 1-semitone steps."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use this pitch shifter on MP4 videos?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, any local MP4, MOV, WEBM, MP3, M4A, or WAV file up to 100 MB works directly in your browser."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

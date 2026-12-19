@@ -1,0 +1,132 @@
+{
+  "title": "What Is Nightcore? Meaning, History & How It Works – Nightcore Maker",
+  "description": "What is nightcore? Learn the meaning, tempo and pitch rules (about 1.25×–1.40× speed), how it compares to daycore and slowed + reverb, and how to make a nightcore song in your browser.",
+  "h1": "What is nightcore?",
+  "primaryKeyword": "what is nightcore",
+  "directAnswer": "Nightcore is a remix style that speeds up an existing track by roughly 20% to 40% while raising its pitch along with the tempo, giving vocals and synths an upbeat, energetic lift. You can hear the effect right away with the free browser [nightcore maker](/#nightcore-tool) on any MP3, WAV, or MP4 you own.",
+  "heroText": "Nightcore takes an existing song, increases its playback speed, and lets the pitch rise naturally with the tempo. The result sounds faster, brighter, and more intense than a standard speed-up.",
+  "ctas": [
+    {
+      "label": "Make a nightcore song free",
+      "href": "/#nightcore-tool",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "meaning",
+      "title": "The core nightcore meaning: speed and pitch move together",
+      "body": "When most audio players speed up a song, they stretch time while forcing pitch to stay flat. Nightcore does the opposite: it resamples the audio so tempo and pitch climb together.\n\nAt 1.25× speed, a track rises by about 3.9 semitones and trims a 3:00 song down to 2:24. At 1.35× to 1.40×, the pitch climbs roughly 5 to 5.8 semitones, creating the classic anime-era dance edit sound. If you only want tempo without the higher voice, use the [speed up a song guide](/speed-up-song/) or switch pitch behaviour to Holds steady."
+    },
+    {
+      "id": "comparison",
+      "title": "Nightcore vs. Daycore vs. Slowed and Reverb",
+      "body": "All three edits come from the same speed-and-pitch family, just pushed in opposite directions.",
+      "table": {
+        "caption": "How nightcore compares to daycore and slowed + reverb",
+        "columns": ["Style", "Typical speed", "Pitch effect", "Try in browser"],
+        "rows": [
+          { "cells": ["Nightcore", "1.15× to 1.40×", "Raises pitch +2.4 to +5.8 semitones", "Nightcore Maker (Homepage)"] },
+          { "cells": ["Daycore (Anti-Nightcore)", "0.75× to 0.90×", "Lowers pitch -1.8 to -5.0 semitones", "Daycore Maker (/daycore/)"] },
+          { "cells": ["Slowed + Reverb", "0.72× to 0.90×", "Lower pitch plus spacious room reverb", "Slowed & Reverb (/slowed-and-reverb/)"] },
+          { "cells": ["Pitch Shift Only", "1.00× (unchanged)", "Moves key -12 to +12 semitones without tempo shift", "Pitch Shifter (/pitch-shifter/)"] }
+        ]
+      }
+    },
+    {
+      "id": "origin",
+      "title": "Where nightcore started",
+      "body": "The name comes from a Norwegian duo, Thomas S. Nilsen and Steffen Ojala Søderholm, who released sped-up Eurodance and trance tracks under the moniker Nightcore in the early 2000s.\n\nBy the late 2000s and 2010s, creators on YouTube and SoundCloud adopted the formula for pop, rock, and electronic songs, turning \"nightcore\" into a full micro-genre. Because everything runs with the browser's built-in Web Audio API today, you no longer need heavy desktop software to preview or export a clean WAV or MP3 version."
+    },
+    {
+      "id": "make-your-own",
+      "title": "How to make nightcore from any file you own",
+      "body": "Four quick steps in your browser tab — nothing is uploaded to a server.",
+      "steps": [
+        {
+          "title": "Load a track",
+          "body": "Open the [nightcore maker](/#nightcore-tool) and choose an MP3, WAV, M4A, or MP4 file up to 100 MB (free supports files up to 15 minutes)."
+        },
+        {
+          "title": "Pick a speed preset",
+          "body": "Choose Mild (1.15×), Classic (1.25×), or Extreme (1.40×), or enter any custom speed ratio from 1.05× to 2.0× under More options."
+        },
+        {
+          "title": "Preview the full track",
+          "body": "Click Make my nightcore, listen across the waveform, and flip between Nightcore and Original to check the energy lift."
+        },
+        {
+          "title": "Download WAV or MP3",
+          "body": "Export the full sped-up song with zero watermark. Your first full download is free without sign-in; Google sign-in unlocks 3 free downloads per month."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "What does nightcore mean in music?",
+      "answer": "Nightcore means speeding up an existing song by roughly 20% to 40% so its pitch rises alongside the tempo, producing brighter vocals and a faster beat."
+    },
+    {
+      "question": "What speed and pitch is standard nightcore?",
+      "answer": "Most classic nightcore edits sit between 1.25× and 1.35× speed, which naturally lifts the pitch by about 3.9 to 5.2 semitones without any robotic artifacts."
+    },
+    {
+      "question": "What is the opposite of nightcore?",
+      "answer": "The opposite is [daycore](/daycore/) (sometimes called anti-nightcore), which slows the track down to around 0.80×–0.90× and deepens the pitch, often paired with [slowed and reverb](/slowed-and-reverb/)."
+    },
+    {
+      "question": "Is nightcore copyrighted?",
+      "answer": "Speeding up a track does not remove copyright from the original recording. Always use music you created, licensed, or have permission to remix."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "What is nightcore?",
+        "url": "https://nightcoremaker.app/what-is-nightcore/",
+        "datePublished": "2026-12-19",
+        "dateModified": "2026-12-19"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does nightcore mean in music?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nightcore means speeding up an existing song by roughly 20% to 40% so its pitch rises alongside the tempo, producing brighter vocals and a faster beat."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What speed and pitch is standard nightcore?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Most classic nightcore edits sit between 1.25x and 1.35x speed, which naturally lifts the pitch by about 3.9 to 5.2 semitones."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the opposite of nightcore?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The opposite is daycore (anti-nightcore), which slows the track down to around 0.80x-0.90x and deepens the pitch, often paired with slowed and reverb."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is nightcore copyrighted?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Speeding up a track does not remove copyright from the original recording. Use music you created, licensed, or have permission to remix."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

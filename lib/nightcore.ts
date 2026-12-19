@@ -16,10 +16,15 @@ export const PRESET_LABELS: Record<PresetId, string> = {
   extreme: "Extreme 1.40×",
 };
 
-export const RATE_MIN = 1;
-export const RATE_MAX = 1.6;
+export const RATE_MIN = 0.6;
+export const RATE_MAX = 2;
 export const MAX_FILE_BYTES = 100 * 1024 * 1024;
 export const SAMPLE_RATE = 44100;
+
+export function clampReverb(value?: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return 0;
+  return Math.min(1, Math.max(0, Math.round(value * 100) / 100));
+}
 
 export function clampRate(value: number): number {
   if (!Number.isFinite(value)) return PRESET_RATES.classic;
@@ -176,7 +181,60 @@ export interface RenderOptions {
   /** Extra semitones moved independently of speed (0 keeps them locked). */
   semitoneOffset?: number;
   treble?: boolean;
+  /** Wet/dry reverb mix from 0 (dry) to 1 (lush room tail). */
+  reverb?: number;
   onProgress?: (fraction: number, stage: RenderStage) => void;
+}
+
+/** Deterministic stereo impulse response for browser-only slowed + reverb rendering. */
+function buildReverbImpulse(
+  ctx: BaseAudioContext,
+  durationSeconds = 2.0,
+  decay = 2.8,
+): AudioBuffer {
+  const length = Math.max(1, Math.round(ctx.sampleRate * durationSeconds));
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  let seed = 0x12345678;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return (seed / 0xffffffff) * 2 - 1;
+  };
+  for (let ch = 0; ch < 2; ch += 1) {
+    const data = impulse.getChannelData(ch);
+    for (let i = 0; i < length; i += 1) {
+      const env = Math.pow(1 - i / length, decay);
+      data[i] = nextRand() * env;
+    }
+  }
+  return impulse;
+}
+
+async function applyReverb(buffer: AudioBuffer, amount: number): Promise<AudioBuffer> {
+  const mix = clampReverb(amount);
+  if (mix <= 0.01) return buffer;
+  const tailFrames = Math.round(buffer.sampleRate * 1.1);
+  const channels = Math.min(2, Math.max(1, buffer.numberOfChannels));
+  const ctx = new OfflineAudioContext(channels, buffer.length + tailFrames, buffer.sampleRate);
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+
+  const dry = ctx.createGain();
+  dry.gain.value = 1 - mix * 0.25;
+
+  const convolver = ctx.createConvolver();
+  convolver.buffer = buildReverbImpulse(ctx);
+
+  const wet = ctx.createGain();
+  wet.gain.value = mix * 0.65;
+
+  src.connect(dry);
+  dry.connect(ctx.destination);
+  src.connect(convolver);
+  convolver.connect(wet);
+  wet.connect(ctx.destination);
+
+  src.start();
+  return limitPeak(await ctx.startRendering());
 }
 
 export async function renderNightcore(
@@ -185,6 +243,7 @@ export async function renderNightcore(
 ): Promise<AudioBuffer> {
   const rate = clampRate(options.rate);
   const semitones = options.semitoneOffset ?? 0;
+  const reverb = clampReverb(options.reverb);
   // Resampling raises pitch and speed together; a separate pitch offset moves
   // the resample factor and is compensated afterwards by the time scale.
   const resample = rate * Math.pow(2, semitones / 12);
@@ -210,14 +269,13 @@ export async function renderNightcore(
   node.start();
   options.onProgress?.(0.15, "decode");
   const rendered = await ctx.startRendering();
-  options.onProgress?.(0.7, "render");
-  if (Math.abs(semitones) < 0.05) {
-    options.onProgress?.(1, "encode");
-    return limitPeak(rendered);
-  }
-  const stretched = limitPeak(timeStretch(rendered, Math.pow(2, semitones / 12)));
+  options.onProgress?.(0.65, "render");
+  const scaled = Math.abs(semitones) < 0.05
+    ? limitPeak(rendered)
+    : limitPeak(timeStretch(rendered, Math.pow(2, semitones / 12)));
+  const finalBuffer = reverb > 0.01 ? await applyReverb(scaled, reverb) : scaled;
   options.onProgress?.(1, "encode");
-  return stretched;
+  return finalBuffer;
 }
 
 /** Scale the render down when it peaks above the ceiling, so nothing hard-clips. */
@@ -292,7 +350,7 @@ export function peaksFor(buffer: AudioBuffer, count = 160): number[] {
   return peaks.map((p) => Math.min(1, p / max));
 }
 
-export type ShareState = { rate: number; semitones: number; treble: boolean };
+export type ShareState = { rate: number; semitones: number; treble: boolean; reverb?: number };
 
 export function readShare(search: string): ShareState | null {
   if (!search) return null;
@@ -300,10 +358,12 @@ export function readShare(search: string): ShareState | null {
   const rate = Number(params.get("rate"));
   if (!Number.isFinite(rate) || rate <= 0) return null;
   const semitones = Number(params.get("pitch"));
+  const reverb = Number(params.get("reverb"));
   return {
     rate: clampRate(rate),
     semitones: Number.isFinite(semitones) ? semitones : 0,
     treble: params.get("treble") === "1",
+    reverb: Number.isFinite(reverb) ? clampReverb(reverb / 100) : 0,
   };
 }
 
@@ -312,5 +372,6 @@ export function shareHref(base: string, state: ShareState): string {
   params.set("rate", state.rate.toFixed(2));
   if (state.semitones) params.set("pitch", state.semitones.toFixed(1));
   if (state.treble) params.set("treble", "1");
-  return `${base}?${params.toString()}#tool`;
+  if (state.reverb && state.reverb > 0) params.set("reverb", String(Math.round(state.reverb * 100)));
+  return `${base}?${params.toString()}#nightcore-tool`;
 }

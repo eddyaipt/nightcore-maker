@@ -1,0 +1,80 @@
+{
+  "title": "Slowed and Reverb Maker – Free Online Generator",
+  "description": "Make slowed and reverb songs online free in your browser. Slow down any MP3, WAV, or MP4, dial in smooth room reverb, preview instantly, and download the full track.",
+  "h1": "Slowed and Reverb Maker – Free Online Tool",
+  "primaryKeyword": "slowed and reverb",
+  "directAnswer": "Use this free slowed and reverb maker in your browser to slow any MP3, WAV, or MP4 to 0.72×–0.90× speed and blend in smooth stereo room reverb. Nothing is uploaded to a server: adjust speed and reverb live, listen before saving, and download the complete WAV or MP3.",
+  "heroText": "Drop in an audio or MP4 file from your device, choose a slowed + reverb preset, dial the reverb slider to taste, and download the full song with no watermark.",
+  "sections": [
+    {
+      "id": "how-slowed-reverb-works",
+      "title": "How slowed and reverb works in your browser",
+      "body": "Two controls shape the classic slowed + reverb sound: a gentle tempo drop (usually 0.80× to 0.85×, which naturally lowers pitch by 2.8 to 3.9 semitones) and a lush stereo convolution reverb tail.\n\nBecause rendering happens inside your tab via Web Audio API, your song never leaves your device. Prefer dry deep edits without reverb? Switch to the [daycore maker](/daycore/). Want higher speed and brighter vocals? Open the [nightcore maker](/#nightcore-tool) or [speed up a song](/speed-up-song/)."
+    },
+    {
+      "id": "tips",
+      "title": "Tips for clean slowed + reverb exports",
+      "body": "Keep reverb between 25% and 45% for vocal-heavy tracks so lyrics stay clear instead of muddy. For ambient synths or lo-fi beats, push speed toward 0.72× and reverb toward 55%, then export WAV if you plan to bring the track into a video editor or DAW."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I make a song slowed and reverb online for free?",
+      "answer": "Open this page, pick an MP3, WAV, or MP4 from your device, choose a slowed preset such as Classic 0.82× with 40% reverb, click Make slowed + reverb, and download the full WAV or MP3."
+    },
+    {
+      "question": "Can I adjust the reverb amount separately from speed?",
+      "answer": "Yes. Use the Reverb slider directly inside the tool card from 0% (dry [daycore](/daycore/)) up to 100%, and preview updates automatically after your first render."
+    },
+    {
+      "question": "Does slowed and reverb upload my audio files?",
+      "answer": "No. Decoding, resampling, and reverb convolution run locally inside your browser tab on files up to 100 MB (free up to 15 minutes; Plus 20 minutes; Studio 30 minutes)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Slowed and Reverb Maker",
+        "url": "https://nightcoremaker.app/slowed-and-reverb/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any web browser",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I make a song slowed and reverb online for free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pick an MP3, WAV, or MP4 from your device, select a slowed preset and reverb percentage, click Make slowed + reverb, preview, and download the full WAV or MP3."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I adjust the reverb amount separately from speed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The Reverb slider adjusts wet/dry mix from 0% to 100% independently of speed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does slowed and reverb upload my audio files?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All audio processing and reverb rendering happen locally in your browser."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -8,6 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
+- 2026-12-19 · SEO 扩页只做真实解惑页与浏览器真音频工具页，跳过纯竞品品牌词落地页：站内已主动建成 `/what-is-nightcore/`、`/daycore/`、`/slowed-and-reverb/`、`/pitch-shifter/` 与 `/speed-up-song/`；后续每日增长不要排期 `nightcore studio homepage`、`nightcore maker homepage competitor` 这类纯竞品首页导航词页面，优先持续强化既有页面排位及高意向长尾。 — owner's words: "跳过纯竞品导航词，优先把 /what-is-nightcore 与相邻真工具页做起来" — why: 避免把新建页面额度浪费在几乎无转化的竞品首页杂词上，集中做真实有搜索需求且复用现有 Web Audio 引擎的工具落地页。
 - 2026-12-07 · 收款只用 Waffo：退款等一切与收款相关的文案只以 Waffo 平台说明为准，不得出现 Stripe、PayPal 等其他支付平台；用户支付成功后必须实测权益已生效（会员等级不再是 Free）才能算通过。 — owner's words: "支付平台接入的 是waffo 退款说明都要以waffo平台说明为准，不要出现其他支付平台，还有用户支付成功后一定要测试用户的权益是否生效 ，不要出现用户购买了套餐，还出现 Plan:还是 Free，一定要慎重" — examples, not rules: 退款页、结账说明、隐私说明里的支付平台表述; 支付回调后的会员等级与额度自检; 买完套餐后账户区不得显示 Plan: Free — why: 站长明确要求慎重处理收款与权益，防止付费后仍显示 Free，或文案提及第三方支付平台。 (from dijiang:turn_cf4196fb9c204197a0c2)
 
 ## Never do

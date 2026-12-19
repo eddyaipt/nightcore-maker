@@ -1,0 +1,80 @@
+{
+  "title": "Daycore Maker – Free Online Anti-Nightcore Tool",
+  "description": "Free online daycore maker in your browser: slow down any MP3, WAV, or MP4, drop the pitch naturally to 0.75×–0.90×, add optional light reverb, and download the full track.",
+  "h1": "Daycore Maker – Slow & Deepen Songs Online",
+  "primaryKeyword": "daycore maker",
+  "directAnswer": "A daycore maker is the opposite of nightcore: it slows a song down (typically 0.85× speed) and lowers its pitch together for a deeper, calmer sound. Drop an MP3, WAV, or MP4 into this browser tool, preview immediately with nothing uploaded, and download the full WAV or MP3.",
+  "heroText": "Turn any song on your device into daycore (anti-nightcore): lower speed and pitch together in seconds, add optional room reverb, and export the full MP3 or WAV.",
+  "sections": [
+    {
+      "id": "what-is-daycore",
+      "title": "What is daycore?",
+      "body": "Daycore — also known as anti-nightcore — reverses the [nightcore](/what-is-nightcore/) formula. Instead of speeding up a track, daycore drops playback speed to around 0.75×–0.90× and lets the pitch fall by 2 to 5 semitones.\n\nIf you want a heavy atmospheric wash behind the deeper vocals, try our [slowed and reverb generator](/slowed-and-reverb/), or use the [online pitch shifter](/pitch-shifter/) when you want deeper pitch without slowing down the beat."
+    },
+    {
+      "id": "presets",
+      "title": "Choosing your daycore speed",
+      "body": "Three starting points cover most tracks cleanly:\n\nGentle 0.90× lowers pitch by about 1.8 semitones for a subtle chill feel without dragging vocals. Classic 0.85× (~2.8 semitones lower) is the sweet spot for pop and R&B. Deep 0.75× (~5 semitones lower) adds 15% light reverb for late-night edits."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How is daycore different from slowed and reverb?",
+      "answer": "Daycore focuses on slowing tempo and lowering pitch cleanly (often dry or with minimal ambience). Slowed and reverb pairs that slower, deeper sound with noticeable hall reverb — you can switch straight to the [slowed and reverb tool](/slowed-and-reverb/) anytime."
+    },
+    {
+      "question": "What audio formats work in this daycore generator?",
+      "answer": "You can load MP3, WAV, M4A, MP4, AAC, OGG, FLAC, or WEBM files up to 100 MB directly in your browser tab without uploading to any server."
+    },
+    {
+      "question": "Is downloading the daycore track free?",
+      "answer": "Yes. Previewing is unlimited and free, your first full WAV or MP3 export needs no sign-in, and signing in with Google unlocks 3 free full downloads per month (Plus and Studio raise monthly and length caps)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Daycore Maker",
+        "url": "https://nightcoremaker.app/daycore/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any web browser",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How is daycore different from slowed and reverb?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Daycore focuses on slowing tempo and lowering pitch cleanly, whereas slowed and reverb pairs that slower, deeper sound with pronounced room reverb."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What audio formats work in this daycore generator?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "MP3, WAV, M4A, MP4, AAC, OGG, FLAC, and WEBM files up to 100 MB run locally in your browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is downloading the daycore track free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Previewing is unlimited, your first full download needs no sign-in, and Google sign-in unlocks 3 free downloads per month."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

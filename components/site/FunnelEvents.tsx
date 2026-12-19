@@ -17,12 +17,30 @@ export default function FunnelEvents() {
       if (!target?.closest) return;
       const checkout = target.closest("[data-shipsite-checkout]") as HTMLElement | null;
       if (checkout) {
-        track("checkout", { plan: checkout.getAttribute("data-product") ?? "" });
+        const plan = checkout.getAttribute("data-product") ?? "";
+        track("checkout", { plan });
+        track("click", { target: plan ? `checkout_${plan}` : "checkout" });
+        if (!checkout.hasAttribute("data-shipsite-cta")) {
+          track("cta_click", { offer_id: plan, moment: "page" });
+        }
         return;
       }
       const exported = target.closest("[data-shipsite-export]") as HTMLElement | null;
       if (exported) {
-        track("export", { format: exported.getAttribute("data-shipsite-export") ?? "" });
+        const format = exported.getAttribute("data-shipsite-export") ?? "";
+        track("export", { format });
+        track("click", { target: format ? `export_${format}` : "export" });
+        return;
+      }
+      const action = target.closest("button[data-tool-action], button[data-shipsite-example], a.cta, a.btn-primary, [data-shipsite-cta]") as HTMLElement | null;
+      if (action) {
+        const label =
+          action.getAttribute("data-tool-action") ||
+          (action.hasAttribute("data-shipsite-example") ? "example" : "") ||
+          action.getAttribute("data-shipsite-offer") ||
+          action.getAttribute("href")?.slice(0, 40) ||
+          "cta";
+        track("click", { target: label });
       }
     };
     document.addEventListener("click", onClick, true);

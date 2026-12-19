@@ -47,7 +47,15 @@ export default function PricingPage({ content, config }: PageProps) {
                     <h3>{item.title}</h3>
                     <RichText text={item.body ?? ""} />
                     {paid ? (
-                      <a className="btn-primary plan-btn" href={`/api/pay/checkout?plan=${planId}`} data-shipsite-checkout="true" data-product={planId}>
+                      <a
+                        className="btn-primary plan-btn"
+                        href={`/api/pay/checkout?plan=${planId}`}
+                        data-shipsite-checkout="true"
+                        data-shipsite-cta="true"
+                        data-shipsite-moment="page"
+                        data-shipsite-offer={planId}
+                        data-product={planId}
+                      >
                         {isPlus ? "Get Plus — $2.99/month" : "Get Studio — $4.99/month"}
                       </a>
                     ) : (

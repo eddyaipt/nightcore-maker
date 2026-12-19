@@ -7,6 +7,8 @@ import {
   PRESET_LABELS,
   PRESET_ORDER,
   PRESET_RATES,
+  RATE_MAX,
+  RATE_MIN,
   type PresetId,
   acceptedAudioFile,
   decodeAudioBytes,
@@ -105,13 +107,60 @@ function baseName(fileName: string): string {
   return fileName.replace(/\.[a-z0-9]+$/i, "") || "song";
 }
 
-export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
+export type PresetOption = {
+  id: string;
+  label: string;
+  rate: number;
+  pitch?: number;
+  reverb?: number;
+};
+
+export type ToolPresetConfig = {
+  mode: "nightcore" | "daycore" | "slowed-reverb" | "pitch-shifter";
+  presets?: PresetOption[];
+  presetLabel?: string;
+  defaultRate?: number;
+  defaultPitchMode?: "follow" | "steady";
+  defaultApart?: boolean;
+  defaultPitch?: number;
+  defaultReverb?: number;
+  showReverb?: boolean;
+  showPitchInline?: boolean;
+  goLabel?: string;
+  fileSuffix?: string;
+};
+
+const DEFAULT_PRESETS: PresetOption[] = PRESET_ORDER.map((id: PresetId) => ({
+  id,
+  label: PRESET_LABELS[id],
+  rate: PRESET_RATES[id],
+}));
+
+function formatSignedSt(value: number, digits = 1): string {
+  const fixed = value.toFixed(digits);
+  return value >= 0 ? `+${fixed}` : fixed;
+}
+
+export default function NightcoreConsole({
+  ui,
+  presetConfig,
+}: {
+  ui: UiStrings;
+  presetConfig?: ToolPresetConfig;
+}) {
+  const presets = presetConfig?.presets ?? DEFAULT_PRESETS;
+  const initialRate = presetConfig?.defaultRate ?? PRESET_RATES.classic;
+  const initialPreset = presets.find((p) => Math.abs(p.rate - initialRate) < 0.005)?.id ?? presets[0]?.id ?? "classic";
+  const fileSuffix = presetConfig?.fileSuffix ?? "nightcore";
+
   const [phase, setPhase] = useState<Phase>("idle");
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [made, setMade] = useState<Made | null>(null);
-  const [rate, setRate] = useState<number>(PRESET_RATES.classic);
-  const [apart, setApart] = useState(false);
-  const [pitch, setPitch] = useState(2);
+  const [selectedPreset, setSelectedPreset] = useState<string>(initialPreset);
+  const [rate, setRate] = useState<number>(initialRate);
+  const [apart, setApart] = useState(presetConfig?.defaultApart ?? false);
+  const [pitch, setPitch] = useState(presetConfig?.defaultPitch ?? 2);
+  const [reverb, setReverb] = useState(presetConfig?.defaultReverb ?? 0);
   const [progress, setProgress] = useState(0);
   const [stage, setStage] = useState<RenderStage>("decode");
   const [error, setError] = useState<string | null>(null);
@@ -151,7 +200,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   // Speed-and-pitch-apart tool (independent inputs): a free speed ratio field
   // and how the pitch behaves. Empty text keeps the preset's rate.
   const [speedText, setSpeedText] = useState("");
-  const [pitchMode, setPitchMode] = useState<"follow" | "steady">("follow");
+  const [pitchMode, setPitchMode] = useState<"follow" | "steady">(presetConfig?.defaultPitchMode ?? "follow");
   // The visitor's own plan, read once on mount from the session. A signed-in
   // Plus or Studio account is judged by its real tier's numbers (60 or 200
   // songs a month, 20- or 30-minute files), never by the free cap.
@@ -214,7 +263,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
 
   const effectiveRate = useMemo(() => {
     const parsed = Number.parseFloat(speedText);
-    if (Number.isFinite(parsed) && parsed >= 1.05 && parsed <= 2) return parsed;
+    if (Number.isFinite(parsed) && parsed >= RATE_MIN && parsed <= RATE_MAX) return parsed;
     return rate;
   }, [speedText, rate]);
   const totalShift = useMemo(
@@ -497,6 +546,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       const out = await renderNightcore(current.source, {
         rate: eff,
         semitoneOffset: offset,
+        reverb: reverb / 100,
         onProgress: (fraction, st) => {
           setProgress(Math.round(fraction * 100));
           setStage(st);
@@ -531,7 +581,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       jobRef.current = { ms: Date.now() - attemptAt, lane: "device", dur_s: Math.round(current.seconds), reason: "render_failed" };
       setError(ui.errUnreadable);
     }
-  }, [loaded, phase, apart, pitch, rate, effectiveRate, pitchMode, resolveFile, stopPlayback, playFrom, ui.errUnreadable, tierLimits]);
+  }, [loaded, phase, apart, pitch, rate, reverb, effectiveRate, pitchMode, resolveFile, stopPlayback, playFrom, ui.errUnreadable, tierLimits]);
 
   const download = useCallback(
     async (format: "wav" | "mp3") => {
@@ -604,13 +654,13 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
       const base = baseName(loaded.file.name);
       try {
         if (format === "wav") {
-          saveBlob(wavBlob(made.nightcore), `${base}-nightcore.wav`);
+          saveBlob(wavBlob(made.nightcore), `${base}-${fileSuffix}.wav`);
           flushJob("download");
         } else {
           const bytes = await encodeMp3Async(made.nightcore, 320);
           saveBlob(
             new Blob([bytes.buffer as ArrayBuffer], { type: "audio/mpeg" }),
-            `${base}-nightcore.mp3`,
+            `${base}-${fileSuffix}.mp3`,
           );
           flushJob("download");
         }
@@ -618,20 +668,21 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         setExportError(ui.errExport);
       }
     },
-    [made, loaded, ui.errNothingToExport, ui.errExport, flushJob, signedIn, tierLimits, freeFullDownload],
+    [made, loaded, fileSuffix, ui.errNothingToExport, ui.errExport, flushJob, signedIn, tierLimits, freeFullDownload],
   );
 
   const copyLink = useCallback(() => {
-    const href = shareHref(window.location.origin + "/", {
+    const href = shareHref(window.location.origin + window.location.pathname, {
       rate: effectiveRate,
       semitones: totalShift,
       treble: false,
+      reverb: reverb / 100,
     });
     void navigator.clipboard?.writeText(href).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     });
-  }, [effectiveRate, totalShift]);
+  }, [effectiveRate, totalShift, reverb]);
 
   useEffect(() => () => stopPlayback(), [stopPlayback]);
 
@@ -669,7 +720,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
   const madeRef = useRef(made);
   madeRef.current = made;
   const liveKey = made
-    ? `${effectiveRate}|${pitchMode}|${apart ? pitch : 0}|${loaded?.file.name ?? ""}`
+    ? `${effectiveRate}|${pitchMode}|${apart ? pitch : 0}|${reverb}|${loaded?.file.name ?? ""}`
     : "";
   const liveSkip = useRef("");
   useEffect(() => {
@@ -839,40 +890,100 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
 
       <div className="pills">
         <label className="pillfield">
-          <span>{ui.startingPoint}</span>
+          <span>{presetConfig?.presetLabel ?? ui.startingPoint}</span>
           <select
             name="preset"
             data-tool-input="preset"
-            value={String(rate)}
+            value={presetConfig?.presets ? selectedPreset : String(rate)}
             onChange={(event) => {
-              setRate(Number(event.target.value));
+              if (presetConfig?.presets) {
+                const chosen = presets.find((p) => p.id === event.target.value);
+                if (chosen) {
+                  setSelectedPreset(chosen.id);
+                  setRate(chosen.rate);
+                  if (typeof chosen.pitch === "number") setPitch(chosen.pitch);
+                  if (typeof chosen.reverb === "number") setReverb(chosen.reverb);
+                }
+              } else {
+                setRate(Number(event.target.value));
+              }
               setSpeedText("");
             }}
           >
-            {PRESET_ORDER.map((id: PresetId) => (
-              <option key={id} value={String(PRESET_RATES[id])}>
-                {PRESET_LABELS[id]}
+            {presets.map((entry) => (
+              <option key={entry.id} value={presetConfig?.presets ? entry.id : String(entry.rate)}>
+                {entry.label}
               </option>
             ))}
           </select>
         </label>
       </div>
 
+      {presetConfig?.showPitchInline ? (
+        <div className="pitch-row">
+          <label htmlFor="pitch-inline">{ui.pitchOffset}</label>
+          <input
+            type="range"
+            id="pitch-inline"
+            onKeyDown={nudgeRange}
+            name="pitch-inline"
+            min={-12}
+            max={12}
+            step={1}
+            value={pitch}
+            onChange={(event) => setPitch(Number(event.target.value))}
+          />
+          <output htmlFor="pitch-inline" data-tool-value="pitch">
+            {pitch >= 0 ? `+${pitch}` : pitch} {ui.semitoneUnit}
+          </output>
+        </div>
+      ) : null}
+
+      {presetConfig?.showReverb ? (
+        <div className="pitch-row">
+          <label htmlFor="reverb-inline">Reverb</label>
+          <input
+            type="range"
+            id="reverb-inline"
+            onKeyDown={nudgeRange}
+            name="reverb"
+            min={0}
+            max={100}
+            step={5}
+            value={reverb}
+            onChange={(event) => setReverb(Number(event.target.value))}
+          />
+          <output htmlFor="reverb-inline" data-tool-value="reverb">
+            {reverb}%
+          </output>
+        </div>
+      ) : null}
+
       {loaded ? (
       <div className="readout">
         <span className="ratio" data-tool-value="ratio">{effectiveRate.toFixed(2)}×</span>
         <span className="semi" data-tool-value="shift">
           {pitchMode === "steady"
-            ? ui.pitchSteadyNote
+            ? apart
+              ? `${pitch >= 0 ? "+" : ""}${pitch} st (${ui.pitchSteadyNote.toLowerCase()})`
+              : ui.pitchSteadyNote
             : apart
-              ? `about +${semitonesFor(effectiveRate)} st from speed, +${pitch} st apart`
-              : `about +${semitonesFor(effectiveRate)} semitones higher`}
+              ? `about ${formatSignedSt(semitonesFor(effectiveRate))} st from speed, ${pitch >= 0 ? "+" : ""}${pitch} st apart`
+              : `about ${formatSignedSt(semitonesFor(effectiveRate))} semitones`}
         </span>
       </div>
       ) : null}
       {loaded ? (
       <div className="lenbar" aria-hidden="true">
-        <i style={{ width: loaded ? `${Math.max(8, 100 - (newSeconds / Math.max(loaded.seconds, 1)) * 100)}%` : "80%" }} />
+        <i
+          style={{
+            width: loaded
+              ? effectiveRate >= 1
+                ? `${Math.max(8, 100 - (newSeconds / Math.max(loaded.seconds, 1)) * 100)}%`
+                : `${Math.min(100, Math.max(30, Math.round((loaded.seconds / Math.max(newSeconds, 0.1)) * 100)))}%`
+              : "80%",
+          }}
+        />
       </div>
       ) : null}
 
@@ -896,8 +1007,8 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               type="number"
               name="speed"
               data-tool-input="speed"
-              min={1.05}
-              max={2}
+              min={RATE_MIN}
+              max={RATE_MAX}
               step={0.01}
               placeholder={rate.toFixed(2)}
               value={speedText}
@@ -937,8 +1048,8 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               id="pitch"
               onKeyDown={nudgeRange}
               name="pitch"
-              min={1}
-              max={7}
+              min={-12}
+              max={12}
               step={1}
               value={pitch}
               onChange={(event) => {
@@ -946,7 +1057,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
               }}
             />
             <output htmlFor="pitch" data-tool-value="pitch">
-              +{pitch} {ui.semitoneUnit}
+              {pitch >= 0 ? `+${pitch}` : pitch} {ui.semitoneUnit}
             </output>
           </div>
           ) : null}
@@ -969,7 +1080,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
         disabled={phase === "working"}
         onClick={() => void start()}
       >
-        {phase === "working" ? "Working…" : ui.goReady}
+        {phase === "working" ? "Working…" : (presetConfig?.goLabel ?? ui.goReady)}
       </button>
 
       {phase === "working" ? (
@@ -1017,7 +1128,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             </div>
             <div className="fig">
               <span>{ui.shift}</span>
-              <b data-tool-value="shift-figure">+{made.shift.toFixed(1)} st</b>
+              <b data-tool-value="shift-figure">{formatSignedSt(made.shift)} st</b>
             </div>
             <div className="fig">
               <span>{ui.speed}</span>
@@ -1123,7 +1234,7 @@ export default function NightcoreConsole({ ui }: { ui: UiStrings }) {
             </div>
           ) : null}
           <p className="outname" data-tool-value="filename">
-            {baseName(loaded?.file.name ?? "song")}-nightcore · {ui.outNameSuffix}
+            {baseName(loaded?.file.name ?? "song")}-{fileSuffix} · {ui.outNameSuffix}
           </p>
           <button className="quiet-link" type="button" onClick={copyLink}>
             {copied ? ui.copyLinkDone : ui.copyLink}

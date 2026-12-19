@@ -6,6 +6,8 @@ import type { PageContent } from "../../lib/content";
 
 import HomePage from "./HomePage";
 import SpeedUpSongPage from "./SpeedUpSongPage";
+import ToolPresetPage from "./ToolPresetPage";
+import GuidePage from "./GuidePage";
 import AccountPage from "./AccountPage";
 import CheckoutPage from "./CheckoutPage";
 import ContactPage from "./ContactPage";
@@ -28,6 +30,10 @@ export type NativeRouteProps = {
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
   "/speed-up-song/": SpeedUpSongPage,
+  "/what-is-nightcore/": GuidePage,
+  "/daycore/": ToolPresetPage,
+  "/slowed-and-reverb/": ToolPresetPage,
+  "/pitch-shifter/": ToolPresetPage,
   "/account/": AccountPage,
   "/checkout/": CheckoutPage,
   "/contact/": ContactPage,
