@@ -7,7 +7,7 @@
 // document head when its key is present in the config.
 import { useEffect } from "react";
 import { siteConfig } from "../../lib/site-config";
-import { installShipsiteFunnel, reportPageView, track } from "../../lib/events";
+import SiteEvents from "../SiteEvents";
 
 type AnalyticsTags = {
   ga4?: string;
@@ -90,12 +90,9 @@ export default function AnalyticsTags() {
     }
   }, []);
 
-  // The funnel's one delegate and the page's page_view, on preview and
-  // production alike (they are anonymous counts, not vendor tags).
-  useEffect(() => {
-    reportPageView();
-    installShipsiteFunnel(track);
-  }, []);
-
-  return null;
+  // The kit's one watcher (page_view, the funnel delegate, tool steps,
+  // export, consent/DNT/GPC gating and probe marking) on every page:
+  // AnalyticsTags is mounted by the shared layout, so mounting it here covers
+  // the site without a second helper.
+  return <SiteEvents />;
 }

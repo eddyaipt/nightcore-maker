@@ -73,7 +73,14 @@ export function privacySignal(nav: any = win()?.navigator): boolean {
  */
 export function automated(nav: any = win()?.navigator): boolean {
   try {
-    return nav?.webdriver === true;
+    if (nav?.webdriver === true) return true;
+    const w = win();
+    // A page loaded under x-shipsite-probe: 1 is a probe too. A client page
+    // cannot read its own navigation headers, so the harness or the server
+    // marks it with window.__shipsiteProbe or data-shipsite-probe="1" on the
+    // document element; neither is ever a visitor-controlled signal.
+    if (w?.__shipsiteProbe === true) return true;
+    return w?.document?.documentElement?.getAttribute?.("data-shipsite-probe") === "1";
   } catch {
     return false;
   }
@@ -259,8 +266,20 @@ export function pageView(): void {
   if (first && host !== w.location.hostname && navigation?.type !== "reload") {
     props.entrance = true;
     if (host) props.referrer = host;
-    const utm = new URLSearchParams(w.location.search).get("utm_source");
-    if (utm && /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(utm)) props.utm_source = utm.toLowerCase();
+    // Only the allowlisted short utm labels of an external entrance — never
+    // a raw URL, a query string or a visitor identifier.
+    const utm = new URLSearchParams(w.location.search);
+    const LABEL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
+    const PLACEMENT = /^[a-z0-9][a-z0-9_.-]{0,39}$/i;
+    for (const [key, pattern] of [
+      ["utm_source", LABEL],
+      ["utm_medium", LABEL],
+      ["utm_campaign", LABEL],
+      ["utm_content", PLACEMENT],
+    ] as const) {
+      const value = utm.get(key);
+      if (value && pattern.test(value)) props[key] = value.toLowerCase();
+    }
   }
   // Record the entrance before the visitor can open checkout, even if
   // navigation happens during the usual own-helper detection delay.
